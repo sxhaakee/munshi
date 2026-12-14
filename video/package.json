@@ -1,0 +1,17 @@
+{
+  "name": "munshi-film",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render MunshiFilm out/munshi-film.mp4 --codec h264 --crf 20 && remotion render MunshiFilm out/munshi-film.webm --codec vp9 --crf 32 && remotion still MunshiFilm out/poster.jpg --frame 150",
+    "render:vertical": "remotion render MunshiVertical out/munshi-vertical.mp4 --codec h264 --crf 20"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "@remotion/google-fonts": "4.0.548",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {"typescript": "^5", "@types/react": "^19"}
+}
