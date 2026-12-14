@@ -21,11 +21,11 @@ export function StepChecklist({ steps, streaming = false }: StepChecklistProps) 
   }
 
   return (
-    <div className="rounded-xl border border-stone-200 bg-stone-50/80 px-4 py-3">
-      <div className="flex items-center justify-between text-xs font-medium text-stone-500">
+    <div className="rounded-xl border border-zari/45 bg-khadi/65 px-4 py-3">
+      <div className="flex items-center justify-between text-xs font-medium text-ink-soft">
         <span>{streaming ? "Working through your question..." : "Agent steps"}</span>
         {steps.length > 0 && (
-          <span>
+          <span className="font-mono">
             {Math.round(steps.reduce((sum, step) => sum + step.ms, 0))} ms total
           </span>
         )}
@@ -40,12 +40,12 @@ export function StepChecklist({ steps, streaming = false }: StepChecklistProps) 
               key={`${step.node}-${idx}`}
               className="flex items-center justify-between gap-3 text-sm"
             >
-              <span className="flex items-center gap-2.5 text-stone-800">
+              <span className="flex items-center gap-2.5 text-ink">
                 <span
                   className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
                     isError
-                      ? "bg-amber-100 text-amber-700"
-                      : "bg-emerald-100 text-emerald-700"
+                      ? "bg-sindoor/15 text-sindoor"
+                      : "bg-mor/15 text-mor"
                   }`}
                 >
                   {isError ? (
@@ -60,7 +60,7 @@ export function StepChecklist({ steps, streaming = false }: StepChecklistProps) 
                 </span>
                 <span>{label}</span>
               </span>
-              <span className="font-mono text-xs text-stone-500">
+              <span className="font-mono text-xs text-ink-soft">
                 {Math.round(step.ms)} ms
               </span>
             </li>
@@ -68,8 +68,8 @@ export function StepChecklist({ steps, streaming = false }: StepChecklistProps) 
         })}
 
         {streaming && (
-          <li className="flex items-center gap-2.5 text-sm text-stone-500">
-            <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-emerald-600 ml-0.5" />
+          <li className="flex items-center gap-2.5 text-sm text-ink-soft">
+            <span className="ml-0.5 h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-mor" />
             <span>Running next step...</span>
           </li>
         )}

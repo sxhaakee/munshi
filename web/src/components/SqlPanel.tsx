@@ -21,12 +21,12 @@ export function SqlPanel({ sql }: SqlPanelProps) {
   }
 
   return (
-    <div className="rounded-xl border border-stone-200 bg-white">
+    <div className="rounded-xl border border-zari/45 bg-ivory">
       <div className="flex items-center justify-between px-4 py-2.5">
         <button
           type="button"
           onClick={() => setOpen((prev) => !prev)}
-          className="inline-flex items-center gap-2 text-xs font-medium text-stone-700 hover:text-stone-900"
+          className="inline-flex items-center gap-2 text-xs font-medium text-neel hover:text-ink"
         >
           <svg
             width="14"
@@ -45,15 +45,15 @@ export function SqlPanel({ sql }: SqlPanelProps) {
         <button
           type="button"
           onClick={handleCopy}
-          className="rounded-lg border border-stone-200 px-2.5 py-1 text-xs font-medium text-stone-600 transition-colors hover:bg-stone-50 hover:text-stone-900"
+          className="rounded-lg border border-zari/45 bg-khadi/60 px-2.5 py-1 text-xs font-medium text-ink-soft transition-colors hover:border-sindoor hover:text-ink"
         >
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
 
       {open && (
-        <div className="border-t border-stone-200 bg-stone-50 px-4 py-3">
-          <pre className="overflow-x-auto font-mono text-xs leading-relaxed text-stone-800">
+        <div className="border-t border-zari/35 bg-khadi px-4 py-3">
+          <pre className="overflow-x-auto font-mono text-xs leading-relaxed text-ink">
             <code>{sql}</code>
           </pre>
         </div>

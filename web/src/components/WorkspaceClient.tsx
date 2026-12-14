@@ -366,14 +366,14 @@ export function WorkspaceClient() {
   }
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-white">
-      <div className="border-b border-stone-200 p-4">
+    <div className="flex h-full flex-col bg-ivory">
+      <div className="border-b border-zari/40 p-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-neel">
             Datasets
           </h2>
           {me && (
-            <span className="text-xs text-stone-500">
+            <span className="font-mono text-xs text-ink-soft">
               {me.usage.datasets_used} / {me.usage.datasets_limit}
             </span>
           )}
@@ -391,7 +391,7 @@ export function WorkspaceClient() {
             type="button"
             disabled={uploadingDataset}
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-60"
+            className="btn-sindoor inline-flex w-full items-center justify-center rounded-xl px-3 py-2 text-xs font-medium disabled:opacity-60"
           >
             {uploadingDataset ? "Uploading..." : "Upload CSV or Excel"}
           </button>
@@ -399,41 +399,41 @@ export function WorkspaceClient() {
             type="button"
             disabled={loadingDemo}
             onClick={handleLoadDemo}
-            className="inline-flex w-full items-center justify-center rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-700 transition-colors hover:bg-stone-50 disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center rounded-xl border border-zari/55 bg-khadi px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-sindoor hover:bg-khadi-deep disabled:opacity-60"
           >
             {loadingDemo ? "Loading demo data..." : "Load demo retail data"}
           </button>
         </div>
 
         {sidebarError && (
-          <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+          <div className="mt-3 rounded-xl border border-sindoor/35 bg-sindoor/10 px-3 py-2 text-xs text-sindoor">
             {sidebarError}
           </div>
         )}
 
         <ul className="mt-3 max-h-52 space-y-1.5 overflow-y-auto">
           {datasets.length === 0 ? (
-            <li className="rounded-xl border border-dashed border-stone-200 px-3 py-2.5 text-xs text-stone-500">
+            <li className="rounded-xl border border-dashed border-zari/50 px-3 py-2.5 text-xs text-ink-soft">
               No datasets uploaded yet.
             </li>
           ) : (
             datasets.map((ds) => (
               <li
                 key={ds.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-xl border border-zari/45 bg-khadi/65 px-3 py-2"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="truncate text-xs font-medium text-stone-900">
+                    <span className="truncate text-xs font-medium text-ink">
                       {ds.name}
                     </span>
                     {ds.is_demo && (
-                      <span className="shrink-0 rounded bg-stone-200 px-1.5 py-0.5 text-[10px] font-medium text-stone-700">
+                      <span className="shrink-0 rounded border border-zari/40 bg-haldi/20 px-1.5 py-0.5 text-[10px] font-medium text-ink">
                         Demo
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-stone-500">
+                  <p className="font-mono text-[11px] text-ink-soft">
                     {formatNumber(ds.row_count)} rows · {ds.columns.length} cols
                   </p>
                 </div>
@@ -441,7 +441,7 @@ export function WorkspaceClient() {
                   type="button"
                   onClick={() => handleDeleteDataset(ds.name)}
                   aria-label={`Delete dataset ${ds.name}`}
-                  className="shrink-0 rounded-lg p-1 text-stone-400 transition-colors hover:bg-stone-200/70 hover:text-stone-700"
+                  className="shrink-0 rounded-lg p-1 text-ink-soft transition-colors hover:bg-khadi-deep hover:text-sindoor"
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
@@ -455,14 +455,14 @@ export function WorkspaceClient() {
 
       <div className="flex min-h-0 flex-1 flex-col p-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-neel">
             Threads
           </h2>
           <button
             type="button"
             disabled={creatingThread || streaming}
             onClick={handleCreateThread}
-            className="rounded-lg border border-stone-200 px-2.5 py-1 text-xs font-medium text-stone-700 transition-colors hover:bg-stone-50 disabled:opacity-50"
+            className="rounded-lg border border-zari/50 bg-khadi/60 px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:border-sindoor hover:bg-khadi-deep disabled:opacity-50"
           >
             New chat
           </button>
@@ -470,7 +470,7 @@ export function WorkspaceClient() {
 
         <ul className="mt-3 flex-1 space-y-1 overflow-y-auto">
           {threads.length === 0 ? (
-            <li className="px-2 py-2 text-xs text-stone-500">
+            <li className="px-2 py-2 text-xs text-ink-soft">
               Ask a question to start a thread.
             </li>
           ) : (
@@ -483,8 +483,8 @@ export function WorkspaceClient() {
                     onClick={() => handleSelectThread(thread.id)}
                     className={`w-full truncate rounded-xl px-3 py-2 text-left text-xs font-medium transition-colors ${
                       selected
-                        ? "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-600/20"
-                        : "text-stone-700 hover:bg-stone-100"
+                        ? "bg-mor/12 text-mor ring-1 ring-mor/30"
+                        : "text-ink-soft hover:bg-khadi hover:text-ink"
                     }`}
                   >
                     {thread.title}
@@ -500,21 +500,21 @@ export function WorkspaceClient() {
 
   if (loadingWorkspace) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-stone-50 text-sm text-stone-500">
+      <div className="flex min-h-screen items-center justify-center bg-khadi text-sm text-ink-soft">
         Loading workspace...
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-stone-50">
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-stone-200 bg-white px-4 sm:px-6">
+    <div className="flex h-screen flex-col overflow-hidden bg-khadi text-ink">
+      <header className="flex h-14 shrink-0 items-center justify-between border-b border-zari/45 bg-ivory px-4 sm:px-6">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => setMobileSidebarOpen(true)}
             aria-label="Open sidebar"
-            className="rounded-lg p-1.5 text-stone-600 hover:bg-stone-100 md:hidden"
+            className="rounded-lg p-1.5 text-ink-soft hover:bg-khadi md:hidden"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M4 6h16M4 12h16M4 18h16" />
@@ -525,11 +525,11 @@ export function WorkspaceClient() {
 
         <div className="flex items-center gap-2.5 sm:gap-3">
           {me && (
-            <div className="flex items-center gap-2 text-xs text-stone-600">
-              <span className="rounded-full bg-stone-100 px-2.5 py-1 font-medium text-stone-800">
+            <div className="flex items-center gap-2 text-xs text-ink-soft">
+              <span className="rounded-full border border-zari/50 bg-khadi px-2.5 py-1 font-medium text-neel">
                 {formatPlanName(me.plan)}
               </span>
-              <span className="hidden sm:inline">
+              <span className="hidden font-mono sm:inline">
                 {formatNumber(me.usage.questions_used)} / {formatNumber(me.usage.questions_limit)} questions
               </span>
             </div>
@@ -537,7 +537,7 @@ export function WorkspaceClient() {
 
           <Link
             href="/billing"
-            className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-emerald-700"
+            className="btn-sindoor rounded-xl px-3 py-1.5 text-xs font-medium"
           >
             Upgrade
           </Link>
@@ -545,7 +545,7 @@ export function WorkspaceClient() {
           <button
             type="button"
             onClick={handleSignOut}
-            className="rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:bg-stone-50"
+            className="rounded-xl border border-zari/55 bg-khadi px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-sindoor hover:bg-khadi-deep"
           >
             Sign out
           </button>
@@ -553,17 +553,17 @@ export function WorkspaceClient() {
       </header>
 
       <div className="flex min-h-0 flex-1">
-        <aside className="hidden w-72 shrink-0 border-r border-stone-200 md:block">
+        <aside className="hidden w-72 shrink-0 border-r border-zari/40 md:block">
           {sidebarContent}
         </aside>
 
         {mobileSidebarOpen && (
           <div className="fixed inset-0 z-40 flex md:hidden">
             <div
-              className="fixed inset-0 bg-stone-900/40"
+              className="fixed inset-0 bg-ink/45"
               onClick={() => setMobileSidebarOpen(false)}
             />
-            <aside className="relative z-50 h-full w-72 max-w-[85vw] border-r border-stone-200 bg-white shadow-xl">
+            <aside className="relative z-50 h-full w-72 max-w-[85vw] border-r border-zari/45 bg-ivory shadow-xl">
               {sidebarContent}
             </aside>
           </div>
@@ -573,15 +573,15 @@ export function WorkspaceClient() {
           <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
             <div className="mx-auto max-w-3xl space-y-6">
               {loadingMessages ? (
-                <div className="py-12 text-center text-sm text-stone-500">
+                <div className="py-12 text-center text-sm text-ink-soft">
                   Loading conversation...
                 </div>
               ) : turns.length === 0 ? (
-                <div className="rounded-xl border border-stone-200 bg-white p-6 sm:p-8">
-                  <h1 className="text-lg font-semibold text-stone-900">
+                <div className="rounded-2xl border border-zari/55 bg-ivory p-6 shadow-2xs sm:p-8">
+                  <h1 className="font-display text-xl font-semibold text-neel">
                     Ask your business data anything.
                   </h1>
-                  <p className="mt-2 text-sm leading-6 text-stone-600">
+                  <p className="mt-2 text-sm leading-6 text-ink-soft">
                     {datasets.length === 0
                       ? "Upload a CSV or Excel sheet from the sidebar, or load the sample retail dataset to try Munshi right away."
                       : "Ask a question in plain English. Munshi writes read-only SQL, verifies safety, and charts the result."}
@@ -593,14 +593,14 @@ export function WorkspaceClient() {
                         type="button"
                         disabled={loadingDemo}
                         onClick={handleLoadDemo}
-                        className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+                        className="btn-sindoor rounded-xl px-4 py-2 text-sm font-medium disabled:opacity-60"
                       >
                         {loadingDemo ? "Loading demo data..." : "Load demo retail data"}
                       </button>
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
+                        className="rounded-xl border border-zari/60 bg-khadi px-4 py-2 text-sm font-medium text-ink hover:border-sindoor hover:bg-khadi-deep"
                       >
                         Upload CSV or Excel
                       </button>
@@ -612,7 +612,7 @@ export function WorkspaceClient() {
                           key={sample}
                           type="button"
                           onClick={() => void submitQuestion(sample)}
-                          className="rounded-xl border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:border-emerald-600/40 hover:bg-emerald-50 hover:text-emerald-800"
+                          className="rounded-xl border border-zari/50 bg-khadi px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-mor/50 hover:bg-mor/10 hover:text-mor"
                         >
                           {sample}
                         </button>
@@ -627,7 +627,7 @@ export function WorkspaceClient() {
             </div>
           </div>
 
-          <div className="shrink-0 border-t border-stone-200 bg-white px-4 py-4 sm:px-8">
+          <div className="shrink-0 border-t border-zari/45 bg-ivory px-4 py-4 sm:px-8">
             <form onSubmit={handleFormSubmit} className="mx-auto flex max-w-3xl items-end gap-3">
               <textarea
                 rows={1}
@@ -636,12 +636,12 @@ export function WorkspaceClient() {
                 onKeyDown={handleKeyDown}
                 disabled={streaming}
                 placeholder="Ask a question about your sales, inventory, or expenses..."
-                className="max-h-36 min-h-[44px] flex-1 resize-none rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 disabled:bg-stone-50"
+                className="max-h-36 min-h-[44px] flex-1 resize-none rounded-xl border border-zari/60 bg-white px-4 py-2.5 text-sm text-ink placeholder:text-ink-soft/60 focus:border-sindoor focus:outline-none focus:ring-2 focus:ring-haldi/35 disabled:bg-khadi"
               />
               <button
                 type="submit"
                 disabled={streaming || questionInput.trim().length === 0}
-                className="inline-flex h-[44px] shrink-0 items-center justify-center rounded-xl bg-emerald-600 px-5 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="btn-sindoor inline-flex h-[44px] shrink-0 items-center justify-center rounded-xl px-5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {streaming ? "Running..." : "Send"}
               </button>

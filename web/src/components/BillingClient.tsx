@@ -161,7 +161,7 @@ export function BillingClient() {
         name: "Munshi",
         description: `${formatPlanName(planId)} subscription`,
         prefill: me ? { name: me.name, email: me.email } : undefined,
-        theme: { color: "#059669" },
+        theme: { color: "#B3261E" },
         handler: () => {
           setStatusMessage("Payment received, your plan updates in a few seconds");
           startPollingMe(planId);
@@ -176,7 +176,7 @@ export function BillingClient() {
   }
 
   return (
-    <div className="min-h-screen bg-stone-50">
+    <div className="min-h-screen bg-khadi text-ink">
       <Script
         src="https://checkout.razorpay.com/v1/checkout.js"
         strategy="afterInteractive"
@@ -184,12 +184,12 @@ export function BillingClient() {
         onError={() => setError("Unable to load Razorpay Checkout script.")}
       />
 
-      <header className="border-b border-stone-200 bg-white">
+      <header className="border-b border-zari/45 bg-ivory">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
           <BrandLogo href="/app" />
           <Link
             href="/app"
-            className="rounded-xl border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
+            className="rounded-xl border border-zari/60 bg-khadi px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-sindoor hover:bg-khadi-deep"
           >
             Back to workspace
           </Link>
@@ -197,17 +197,17 @@ export function BillingClient() {
       </header>
 
       <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-stone-900">
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-neel">
           Billing &amp; Plan
         </h1>
-        <p className="mt-1.5 text-sm text-stone-600">
+        <p className="mt-1.5 text-sm text-ink-soft">
           Manage your Munshi subscription and monthly usage limits.
         </p>
 
         {statusMessage && (
           <div
             role="status"
-            className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
+            className="mt-6 rounded-xl border border-mor/35 bg-mor/10 px-4 py-3 text-sm text-ink"
           >
             {statusMessage}
           </div>
@@ -216,29 +216,29 @@ export function BillingClient() {
         {error && (
           <div
             role="alert"
-            className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+            className="mt-6 rounded-xl border border-sindoor/35 bg-sindoor/10 px-4 py-3 text-sm text-sindoor"
           >
             {error}
           </div>
         )}
 
         {loading || !me ? (
-          <div className="mt-8 rounded-xl border border-stone-200 bg-white p-6 text-sm text-stone-500">
+          <div className="mt-8 rounded-2xl border border-zari/50 bg-ivory p-6 text-sm text-ink-soft">
             Loading billing details...
           </div>
         ) : (
           <>
-            <section className="mt-6 rounded-xl border border-stone-200 bg-white p-6">
+            <section className="mt-6 rounded-2xl border border-zari/55 bg-ivory p-6">
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                  <span className="text-xs font-medium uppercase tracking-wider text-stone-500">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-ink-soft">
                     Current plan
                   </span>
                   <div className="mt-1 flex items-center gap-2.5">
-                    <span className="text-xl font-semibold text-stone-900">
+                    <span className="font-display text-2xl font-semibold text-neel">
                       {formatPlanName(me.plan)}
                     </span>
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                    <span className="rounded-full border border-mor/30 bg-mor/10 px-2.5 py-0.5 text-xs font-medium text-mor">
                       Active
                     </span>
                   </div>
@@ -246,14 +246,14 @@ export function BillingClient() {
 
                 <div className="grid grid-cols-2 gap-6 text-sm">
                   <div>
-                    <div className="text-xs text-stone-500">Questions this month</div>
-                    <div className="mt-1 font-medium text-stone-900">
+                    <div className="text-xs text-ink-soft">Questions this month</div>
+                    <div className="mt-1 font-mono font-medium text-ink">
                       {formatNumber(me.usage.questions_used)} / {formatNumber(me.usage.questions_limit)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-stone-500">Datasets uploaded</div>
-                    <div className="mt-1 font-medium text-stone-900">
+                    <div className="text-xs text-ink-soft">Datasets uploaded</div>
+                    <div className="mt-1 font-mono font-medium text-ink">
                       {formatNumber(me.usage.datasets_used)} / {formatNumber(me.usage.datasets_limit)}
                     </div>
                   </div>
@@ -270,32 +270,32 @@ export function BillingClient() {
                 return (
                   <div
                     key={plan.id}
-                    className={`flex flex-col justify-between rounded-xl border bg-white p-6 ${
+                    className={`flex flex-col justify-between rounded-2xl border bg-ivory p-6 ${
                       isCurrent
-                        ? "border-emerald-600 ring-1 ring-emerald-600/20"
-                        : "border-stone-200"
+                        ? "border-zari ring-1 ring-zari/45"
+                        : "border-zari/45"
                     }`}
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
-                        <h2 className="text-lg font-semibold text-stone-900">{plan.name}</h2>
+                        <h2 className="font-display text-xl font-semibold text-neel">{plan.name}</h2>
                         {isCurrent && (
-                          <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                          <span className="rounded-full border border-mor/30 bg-mor/10 px-2.5 py-0.5 text-xs font-medium text-mor">
                             Current
                           </span>
                         )}
                       </div>
 
-                      <div className="mt-4 flex items-baseline gap-1">
-                        <span className="text-3xl font-semibold tracking-tight text-stone-900">
+                      <div className="mt-4 flex items-baseline gap-1 border-b border-zari/30 pb-4">
+                        <span className="font-mono text-3xl font-semibold tracking-tight text-ink">
                           {formatInr(plan.price_inr)}
                         </span>
                         {plan.price_inr > 0 && (
-                          <span className="text-sm text-stone-500">/mo</span>
+                          <span className="text-sm text-ink-soft">/mo</span>
                         )}
                       </div>
 
-                      <ul className="mt-6 space-y-2.5 text-sm text-stone-600">
+                      <ul className="mt-5 space-y-2.5 text-sm text-ink-soft">
                         <li>{formatNumber(plan.questions_per_month)} questions / month</li>
                         <li>
                           Up to {formatNumber(plan.max_datasets)}{" "}
@@ -310,7 +310,7 @@ export function BillingClient() {
                         <button
                           type="button"
                           disabled
-                          className="w-full rounded-xl border border-stone-200 bg-stone-50 px-4 py-2.5 text-sm font-medium text-stone-500"
+                          className="w-full rounded-xl border border-zari/40 bg-khadi px-4 py-2.5 text-sm font-medium text-ink-soft"
                         >
                           Current plan
                         </button>
@@ -319,7 +319,7 @@ export function BillingClient() {
                           type="button"
                           disabled={subscribingPlan !== null}
                           onClick={() => void handleUpgrade(paidId)}
-                          className="w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-60"
+                          className="btn-sindoor w-full rounded-xl px-4 py-2.5 text-sm font-medium disabled:opacity-60"
                         >
                           {subscribingPlan === paidId
                             ? "Opening checkout..."
@@ -329,7 +329,7 @@ export function BillingClient() {
                         <button
                           type="button"
                           disabled
-                          className="w-full rounded-xl border border-stone-200 bg-stone-50 px-4 py-2.5 text-sm font-medium text-stone-500"
+                          className="w-full rounded-xl border border-zari/40 bg-khadi px-4 py-2.5 text-sm font-medium text-ink-soft"
                         >
                           Included by default
                         </button>

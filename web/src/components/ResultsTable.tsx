@@ -30,11 +30,11 @@ export function ResultsTable({ result }: ResultsTableProps) {
   const clipped = result.rows.length > MAX_VISIBLE_ROWS || result.truncated;
 
   return (
-    <div className="rounded-xl border border-stone-200 bg-white">
+    <div className="rounded-xl border border-zari/45 bg-ivory">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex w-full items-center justify-between px-4 py-2.5 text-left text-xs font-medium text-stone-700 hover:text-stone-900"
+        className="flex w-full items-center justify-between px-4 py-2.5 text-left text-xs font-medium text-neel hover:text-ink"
       >
         <span className="inline-flex items-center gap-2">
           <svg
@@ -50,17 +50,17 @@ export function ResultsTable({ result }: ResultsTableProps) {
           </svg>
           <span>Results ({result.rows.length} {result.rows.length === 1 ? "row" : "rows"})</span>
         </span>
-        <span className="text-stone-400">{open ? "Hide" : "Show"}</span>
+        <span className="text-ink-soft">{open ? "Hide" : "Show"}</span>
       </button>
 
       {open && (
-        <div className="border-t border-stone-200">
+        <div className="border-t border-zari/35">
           {visibleRows.length === 0 ? (
-            <p className="px-4 py-3 text-xs text-stone-500">Query returned 0 rows.</p>
+            <p className="px-4 py-3 text-xs text-ink-soft">Query returned 0 rows.</p>
           ) : (
             <div className="max-h-80 overflow-auto">
-              <table className="min-w-full divide-y divide-stone-200 text-left text-xs">
-                <thead className="sticky top-0 bg-stone-50 text-stone-600">
+              <table className="min-w-full divide-y divide-zari/35 text-left text-xs">
+                <thead className="sticky top-0 bg-khadi-deep/75 text-neel">
                   <tr>
                     {result.columns.map((column) => (
                       <th key={column} className="whitespace-nowrap px-4 py-2.5 font-medium">
@@ -69,9 +69,9 @@ export function ResultsTable({ result }: ResultsTableProps) {
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100 bg-white text-stone-800">
+                <tbody className="divide-y divide-zari/20 bg-ivory text-ink">
                   {visibleRows.map((row, rowIdx) => (
-                    <tr key={rowIdx} className="hover:bg-stone-50/70">
+                    <tr key={rowIdx} className="hover:bg-khadi/60">
                       {result.columns.map((col, colIdx) => (
                         <td key={col} className="whitespace-nowrap px-4 py-2 font-mono">
                           {formatCell(row[colIdx] ?? null)}
@@ -84,7 +84,7 @@ export function ResultsTable({ result }: ResultsTableProps) {
             </div>
           )}
           {clipped && (
-            <div className="border-t border-stone-100 bg-stone-50 px-4 py-2 text-xs text-stone-500">
+            <div className="border-t border-zari/25 bg-khadi px-4 py-2 text-xs text-ink-soft">
               Showing up to {MAX_VISIBLE_ROWS} rows.
             </div>
           )}

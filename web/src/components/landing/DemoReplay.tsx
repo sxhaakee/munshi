@@ -1,0 +1,243 @@
+"use client";
+
+import { useRef } from "react";
+import { ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
+
+const DEMO_STEPS = [
+  { label: "Finding the right tables", ms: "38 ms" },
+  { label: "Writing SQL", ms: "284 ms" },
+  { label: "Safety check", ms: "4 ms" },
+  { label: "Running query", ms: "16 ms" },
+  { label: "Drawing chart", ms: "2 ms" },
+  { label: "Writing answer", ms: "198 ms" },
+];
+
+const DEMO_BARS = [
+  { month: "Jan", value: "₹48k", height: 34 },
+  { month: "Feb", value: "₹52k", height: 38 },
+  { month: "Mar", value: "₹94k", height: 76 },
+  { month: "Apr", value: "₹41k", height: 30 },
+];
+
+export function DemoReplay() {
+  const scopeRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: reduce)", () => {
+        gsap.from("[data-demo-window]", {
+          opacity: 0,
+          duration: 0.45,
+          ease: "power2.out",
+        });
+      });
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        void ScrollTrigger;
+
+        const tl = gsap.timeline({
+          repeat: -1,
+          repeatDelay: 2.8,
+          scrollTrigger: {
+            trigger: scopeRef.current,
+            start: "top 80%",
+            toggleActions: "play pause resume pause",
+          },
+        });
+
+        tl.fromTo(
+          "[data-demo-q]",
+          { opacity: 0, y: 10 },
+          { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" },
+        )
+          .fromTo(
+            "[data-demo-step]",
+            { opacity: 0, x: -8 },
+            { opacity: 1, x: 0, duration: 0.35, stagger: 0.16, ease: "expo.out" },
+            "+=0.15",
+          )
+          .fromTo(
+            "[data-demo-answer]",
+            { opacity: 0, y: 10 },
+            { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" },
+            "+=0.1",
+          )
+          .fromTo(
+            "[data-demo-bar]",
+            { scaleY: 0, transformOrigin: "bottom center" },
+            { scaleY: 1, duration: 0.55, stagger: 0.08, ease: "expo.out" },
+            "-=0.25",
+          )
+          .fromTo(
+            "[data-demo-sql]",
+            { opacity: 0 },
+            { opacity: 1, duration: 0.4, ease: "power2.out" },
+            "-=0.2",
+          );
+      });
+    },
+    { scope: scopeRef },
+  );
+
+  return (
+    <section
+      ref={scopeRef}
+      className="border-b border-zari/35 bg-khadi py-16 sm:py-24"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="mx-auto max-w-2xl text-center">
+          <span className="text-xs font-semibold uppercase tracking-[0.18em] text-sindoor">
+            Inside the workspace
+          </span>
+          <h2 className="font-display mt-2.5 text-3xl font-semibold tracking-tight text-neel sm:text-4xl">
+            Every answer shows its working.
+          </h2>
+          <p className="mt-3 text-base text-ink-soft">
+            A live replay of how Munshi traces each step, charts your sheet, and
+            exposes the read-only SQL underneath.
+          </p>
+        </div>
+
+        <div
+          data-demo-window
+          aria-label="Non-interactive product preview of a Munshi chat response"
+          className="mx-auto mt-10 max-w-4xl overflow-hidden rounded-2xl border border-zari/65 bg-ivory shadow-[0_20px_50px_-20px_rgba(31,26,23,0.22)]"
+        >
+          {/* Window chrome */}
+          <div className="flex items-center justify-between border-b border-zari/40 bg-khadi-deep/65 px-5 py-3">
+            <div className="flex items-center gap-2">
+              <span className="h-2.5 w-2.5 rounded-full bg-sindoor/75" />
+              <span className="h-2.5 w-2.5 rounded-full bg-haldi/85" />
+              <span className="h-2.5 w-2.5 rounded-full bg-mor/80" />
+            </div>
+            <span className="font-mono text-[11px] text-ink-soft">
+              munshi.in/app · Retail Demo Ledger
+            </span>
+            <span className="rounded-full border border-mor/30 bg-mor/10 px-2 py-0.5 font-mono text-[10px] font-medium text-mor">
+              542 ms total
+            </span>
+          </div>
+
+          <div className="space-y-5 p-5 sm:p-7">
+            {/* User question bubble */}
+            <div data-demo-q className="flex justify-end">
+              <div className="rounded-xl rounded-br-xs bg-sindoor px-4 py-2.5 text-sm font-medium text-khadi">
+                Why did returns go up in March?
+              </div>
+            </div>
+
+            {/* Assistant card */}
+            <div className="space-y-4 rounded-xl border border-zari/45 bg-khadi/35 p-4 sm:p-5">
+              {/* Step checklist */}
+              <div className="rounded-xl border border-zari/40 bg-khadi/70 px-4 py-3">
+                <div className="flex items-center justify-between text-xs font-medium text-ink-soft">
+                  <span>Agent steps</span>
+                  <span className="font-mono">542 ms total</span>
+                </div>
+                <ul className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                  {DEMO_STEPS.map((step) => (
+                    <li
+                      key={step.label}
+                      data-demo-step
+                      className="flex items-center justify-between rounded-lg bg-ivory/80 px-2.5 py-1.5 text-xs"
+                    >
+                      <span className="flex items-center gap-2 text-ink">
+                        <span className="flex h-4 w-4 items-center justify-center rounded-full bg-mor/15 text-mor">
+                          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+                            <path d="M20 6L9 17l-5-5" />
+                          </svg>
+                        </span>
+                        <span>{step.label}</span>
+                      </span>
+                      <span className="font-mono text-[11px] text-ink-soft">
+                        {step.ms}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Narrative + Chart grid */}
+              <div className="grid gap-5 md:grid-cols-12 md:items-center">
+                <div data-demo-answer className="space-y-2 md:col-span-6">
+                  <p className="text-sm leading-6 text-ink">
+                    Returns spiked to <strong className="font-semibold text-neel">₹94,000 in March</strong> (+80.7%
+                    over February), driven largely by size-exchange returns on festive ethnic wear
+                    shipped to Bengaluru and Pune.
+                  </p>
+                  <p className="text-xs text-ink-soft">
+                    Checked against 1,420 return rows · customer phones and emails excluded.
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-zari/40 bg-ivory p-3.5 md:col-span-6">
+                  <div className="mb-2 flex items-center justify-between text-[11px] font-medium text-ink-soft">
+                    <span>monthly_returns by month</span>
+                    <span className="font-mono uppercase text-mor">BAR</span>
+                  </div>
+                  <svg viewBox="0 0 240 100" className="h-24 w-full" aria-hidden="true">
+                    <line x1="12" y1="82" x2="228" y2="82" stroke="#E5DAC6" strokeWidth="1" />
+                    {DEMO_BARS.map((bar, idx) => {
+                      const x = 22 + idx * 54;
+                      const isPeak = bar.month === "Mar";
+                      return (
+                        <g key={bar.month}>
+                          <text
+                            x={x + 17}
+                            y={82 - bar.height - 5}
+                            textAnchor="middle"
+                            className={`font-mono text-[9px] font-semibold ${
+                              isPeak ? "fill-sindoor" : "fill-mor"
+                            }`}
+                          >
+                            {bar.value}
+                          </text>
+                          <rect
+                            data-demo-bar
+                            x={x}
+                            y={82 - bar.height}
+                            width="34"
+                            height={bar.height}
+                            rx="4"
+                            fill={isPeak ? "#B3261E" : "#0F6E6E"}
+                            fillOpacity={isPeak ? 0.92 : 0.78}
+                          />
+                          <text
+                            x={x + 17}
+                            y="95"
+                            textAnchor="middle"
+                            className="fill-ink-soft font-mono text-[9px]"
+                          >
+                            {bar.month}
+                          </text>
+                        </g>
+                      );
+                    })}
+                  </svg>
+                </div>
+              </div>
+
+              {/* SQL Preview */}
+              <div
+                data-demo-sql
+                className="rounded-xl border border-zari/40 bg-khadi px-3.5 py-2.5"
+              >
+                <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-neel">
+                  <span>SQL (verified read-only)</span>
+                  <span className="font-mono text-mor">LIMIT 100</span>
+                </div>
+                <pre className="overflow-x-auto font-mono text-[11px] text-ink">
+                  <code>
+                    SELECT strftime(return_date, &apos;%b&apos;) AS month, SUM(amount) AS monthly_returns FROM returns GROUP BY 1 ORDER BY MIN(return_date) LIMIT 100;
+                  </code>
+                </pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

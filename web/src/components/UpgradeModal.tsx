@@ -29,22 +29,22 @@ export function UpgradeModal({ open, message, onClose }: UpgradeModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="upgrade-modal-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-xl border border-stone-200 bg-white p-6 shadow-lg"
+        className="w-full max-w-md rounded-2xl border border-zari/65 bg-ivory p-6 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+            <span className="inline-flex items-center rounded-full border border-zari/50 bg-haldi/20 px-2.5 py-0.5 text-xs font-medium text-ink">
               Plan limit reached
             </span>
-            <h2 id="upgrade-modal-title" className="mt-2 text-lg font-semibold text-stone-900">
+            <h2 id="upgrade-modal-title" className="font-display mt-2 text-xl font-semibold text-neel">
               Upgrade your Munshi plan
             </h2>
           </div>
@@ -52,7 +52,7 @@ export function UpgradeModal({ open, message, onClose }: UpgradeModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close upgrade dialog"
-            className="rounded-lg p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-600"
+            className="rounded-lg p-1 text-ink-soft hover:bg-khadi hover:text-ink"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M18 6L6 18M6 6l12 12" />
@@ -60,18 +60,18 @@ export function UpgradeModal({ open, message, onClose }: UpgradeModalProps) {
           </button>
         </div>
 
-        <p className="mt-3 text-sm leading-6 text-stone-600">
+        <p className="mt-3 text-sm leading-6 text-ink-soft">
           {message || "You have reached your current plan quota. Upgrade to Pro or Business to continue asking questions and uploading larger datasets."}
         </p>
 
-        <div className="mt-4 rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm text-stone-700">
+        <div className="mt-4 rounded-xl border border-zari/45 bg-khadi/80 p-4 text-sm text-ink">
           <div className="flex items-center justify-between">
-            <span className="font-medium text-stone-900">Pro</span>
-            <span className="font-medium text-emerald-700">1,000 questions/mo — ₹999/mo</span>
+            <span className="font-medium text-neel">Pro</span>
+            <span className="font-mono text-xs font-semibold text-mor">1,000 questions/mo — ₹999/mo</span>
           </div>
           <div className="mt-2 flex items-center justify-between">
-            <span className="font-medium text-stone-900">Business</span>
-            <span className="font-medium text-emerald-700">10,000 questions/mo — ₹4,999/mo</span>
+            <span className="font-medium text-neel">Business</span>
+            <span className="font-mono text-xs font-semibold text-mor">10,000 questions/mo — ₹4,999/mo</span>
           </div>
         </div>
 
@@ -79,13 +79,13 @@ export function UpgradeModal({ open, message, onClose }: UpgradeModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
+            className="rounded-xl border border-zari/55 bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-khadi"
           >
             Not now
           </button>
           <Link
             href="/billing"
-            className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+            className="btn-sindoor rounded-xl px-4 py-2 text-sm font-medium"
           >
             View billing plans
           </Link>

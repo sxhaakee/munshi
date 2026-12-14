@@ -1,19 +1,108 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fafaf9;
-  --foreground: #1c1917;
+  --khadi: #F6EFE3;
+  --khadi-deep: #EDE2CF;
+  --ink: #1F1A17;
+  --ink-soft: #5B5048;
+  --sindoor: #B3261E;
+  --sindoor-deep: #8F1D17;
+  --haldi: #E3A018;
+  --marigold: #F28C28;
+  --neel: #23395B;
+  --mor: #0F6E6E;
+  --mor-deep: #0B5555;
+  --zari: #C9A227;
+  --ivory: #FFFDF9;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
-  --font-mono: var(--font-jetbrains-mono);
+  --color-khadi: var(--khadi);
+  --color-khadi-deep: var(--khadi-deep);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-sindoor: var(--sindoor);
+  --color-sindoor-deep: var(--sindoor-deep);
+  --color-haldi: var(--haldi);
+  --color-marigold: var(--marigold);
+  --color-neel: var(--neel);
+  --color-mor: var(--mor);
+  --color-mor-deep: var(--mor-deep);
+  --color-zari: var(--zari);
+  --color-ivory: var(--ivory);
+
+  --color-background: var(--khadi);
+  --color-foreground: var(--ink);
+
+  --font-display: var(--font-fraunces), Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-devanagari: var(--font-devanagari), "Noto Sans Devanagari", serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background-color: var(--khadi);
+  color: var(--ink);
   font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+.font-display {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-variation-settings: "SOFT" 45, "opsz" 72;
+}
+
+.font-devanagari {
+  font-family: var(--font-devanagari), "Noto Sans Devanagari", serif;
+}
+
+.btn-sindoor {
+  background-color: var(--sindoor);
+  color: var(--khadi);
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 39, 0.25), 0 1px 2px rgba(31, 26, 23, 0.14);
+  transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.btn-sindoor:hover:not(:disabled) {
+  background-color: var(--sindoor-deep);
+  box-shadow: inset 0 0 0 1.5px rgba(201, 162, 39, 0.72), 0 4px 12px rgba(143, 29, 23, 0.22);
+}
+
+.btn-sindoor:focus-visible {
+  outline: 2px solid var(--haldi);
+  outline-offset: 2px;
+}
+
+.link-haldi {
+  text-decoration-line: underline;
+  text-decoration-color: var(--haldi);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  transition: text-decoration-thickness 150ms ease, color 150ms ease;
+}
+
+.link-haldi:hover {
+  text-decoration-thickness: 3px;
+  color: var(--sindoor);
+}
+
+.ledger-ruled-paper {
+  background-color: #fbf5ea;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    rgba(35, 57, 91, 0.09) 31px,
+    rgba(35, 57, 91, 0.09) 32px
+  );
 }

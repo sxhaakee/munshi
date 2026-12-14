@@ -34,72 +34,74 @@ export function ResultChart({ chart, result }: ResultChartProps) {
   }));
 
   return (
-    <div className="rounded-xl border border-stone-200 bg-white p-4">
-      <div className="mb-3 flex items-center justify-between text-xs font-medium text-stone-500">
+    <div className="rounded-xl border border-zari/45 bg-ivory p-4">
+      <div className="mb-3 flex items-center justify-between text-xs font-medium text-ink-soft">
         <span>
           {chart.y} by {chart.x}
         </span>
-        <span className="uppercase tracking-wider">{chart.type}</span>
+        <span className="font-mono uppercase tracking-wider text-mor">{chart.type}</span>
       </div>
 
       <div className="h-64 w-full min-w-0">
         <ResponsiveContainer width="100%" height={256} minWidth={0}>
           {chart.type === "line" ? (
             <LineChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E5DAC6" />
               <XAxis
                 dataKey={chart.x}
-                tick={{ fontSize: 12, fill: "#57534e" }}
-                axisLine={{ stroke: "#d6d3d1" }}
+                tick={{ fontSize: 12, fill: "#5B5048" }}
+                axisLine={{ stroke: "#C9A227" }}
                 tickLine={false}
               />
               <YAxis
-                tick={{ fontSize: 12, fill: "#57534e" }}
+                tick={{ fontSize: 12, fill: "#5B5048" }}
                 axisLine={false}
                 tickLine={false}
                 width={56}
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: "#ffffff",
-                  borderColor: "#e7e5e4",
+                  backgroundColor: "#FFFDF9",
+                  borderColor: "#C9A227",
                   borderRadius: "0.75rem",
                   fontSize: "12px",
+                  color: "#1F1A17",
                 }}
               />
               <Line
                 type="monotone"
                 dataKey={chart.y}
-                stroke="#059669"
+                stroke="#0F6E6E"
                 strokeWidth={2.5}
-                dot={{ r: 3, fill: "#059669" }}
-                activeDot={{ r: 5, fill: "#047857" }}
+                dot={{ r: 3, fill: "#0F6E6E" }}
+                activeDot={{ r: 5, fill: "#0B5555" }}
               />
             </LineChart>
           ) : (
             <BarChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E5DAC6" vertical={false} />
               <XAxis
                 dataKey={chart.x}
-                tick={{ fontSize: 12, fill: "#57534e" }}
-                axisLine={{ stroke: "#d6d3d1" }}
+                tick={{ fontSize: 12, fill: "#5B5048" }}
+                axisLine={{ stroke: "#C9A227" }}
                 tickLine={false}
               />
               <YAxis
-                tick={{ fontSize: 12, fill: "#57534e" }}
+                tick={{ fontSize: 12, fill: "#5B5048" }}
                 axisLine={false}
                 tickLine={false}
                 width={56}
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: "#ffffff",
-                  borderColor: "#e7e5e4",
+                  backgroundColor: "#FFFDF9",
+                  borderColor: "#C9A227",
                   borderRadius: "0.75rem",
                   fontSize: "12px",
+                  color: "#1F1A17",
                 }}
               />
-              <Bar dataKey={chart.y} fill="#059669" radius={[6, 6, 0, 0]} />
+              <Bar dataKey={chart.y} fill="#0F6E6E" radius={[6, 6, 0, 0]} />
             </BarChart>
           )}
         </ResponsiveContainer>
