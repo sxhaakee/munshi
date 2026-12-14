@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sqlglot
 from sqlglot import exp
-from sqlglot.errors import ParseError
+from sqlglot.errors import ErrorLevel, ParseError, UnsupportedError
 
 _FORBIDDEN_FUNC_PREFIXES = (
     "read_",
@@ -273,4 +273,10 @@ def guard(
         outer_tables=set(),
     )
     _clamp_limit(tree, max_rows)
-    return tree.sql(dialect="duckdb")
+    try:
+        # RAISE, not the default WARN: a lossy rewrite (e.g. Postgres to_char with a format
+        # string) would otherwise run a different query than the model wrote and return a
+        # wrong answer silently. Raising sends it to fix_sql instead.
+        return tree.sql(dialect="duckdb", unsupported_level=ErrorLevel.RAISE)
+    except UnsupportedError as exc:
+        raise UnsafeSQL(f"Unsupported in DuckDB: {exc}. Use DuckDB functions such as strftime().") from exc

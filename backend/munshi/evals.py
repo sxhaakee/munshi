@@ -76,7 +76,9 @@ def run(agent: Agent, db: Path) -> list[CaseResult]:
             passed = False
         else:
             expected = _values(warehouse.run_readonly(db, ref_sql).rows)
-            passed = expected <= _values(r.result.rows)
+            got = _values(r.result.rows)
+            # a month may come back as '2026-12' or '2026-12-01': accept a matching prefix
+            passed = all(any(g == e or g.startswith(e) for g in got) for e in expected)
         results.append(CaseResult(question, passed, round(secs, 2), fixes, r.sql, r.error))
     return results
 

@@ -61,3 +61,9 @@ def test_unsafe_queries_rejected(sql):
     with pytest.raises(UnsafeSQL) as e:
         g(sql)
     assert e.value.reason
+
+
+def test_lossy_dialect_rewrite_is_rejected_not_silently_changed():
+    with pytest.raises(UnsafeSQL) as e:
+        g("SELECT to_char(revenue, 'FM999') AS r FROM sales")
+    assert "strftime" in e.value.reason
