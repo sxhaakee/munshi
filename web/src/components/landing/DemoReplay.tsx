@@ -91,7 +91,7 @@ export function DemoReplay() {
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="text-xs font-semibold uppercase tracking-[0.18em] text-sindoor">
+          <span className="eyebrow">
             Inside the workspace
           </span>
           <h2 className="font-display mt-2.5 text-3xl font-semibold tracking-tight text-neel sm:text-4xl">
@@ -167,7 +167,7 @@ export function DemoReplay() {
             <div
               data-demo-window
               aria-label="Non-interactive product preview of a Munshi chat response"
-              className="relative z-10 overflow-hidden rounded-2xl border border-zari/75 bg-ivory shadow-[0_14px_34px_-14px_rgba(31,26,23,0.3)]"
+              className="ledger-card relative z-10 overflow-hidden"
             >
           {/* Window chrome */}
           <div className="flex items-center justify-between border-b border-zari/40 bg-khadi-deep/65 px-5 py-3">
@@ -179,7 +179,7 @@ export function DemoReplay() {
             <span className="font-mono text-[11px] text-ink-soft">
               munshi.in/app · Retail Demo Ledger
             </span>
-            <span className="rounded-full border border-mor/30 bg-mor/10 px-2 py-0.5 font-mono text-[10px] font-medium text-mor">
+            <span className="stamp stamp--mor">
               542 ms total
             </span>
           </div>
@@ -187,15 +187,15 @@ export function DemoReplay() {
           <div className="space-y-5 p-5 sm:p-7">
             {/* User question bubble */}
             <div data-demo-q className="flex justify-end">
-              <div className="rounded-xl rounded-br-xs bg-sindoor px-4 py-2.5 text-sm font-medium text-khadi">
+              <div className="rounded-[2px] rounded-br-xs bg-sindoor px-4 py-2.5 text-sm font-medium text-khadi">
                 Why did returns go up in March?
               </div>
             </div>
 
             {/* Assistant card */}
-            <div className="space-y-4 rounded-xl border border-zari/45 bg-khadi/35 p-4 sm:p-5">
+            <div className="space-y-4 rounded-[2px] border border-zari/45 bg-khadi/35 p-4 sm:p-5">
               {/* Step checklist */}
-              <div className="rounded-xl border border-zari/40 bg-khadi/70 px-4 py-3">
+              <div className="rounded-[2px] border border-zari/40 bg-khadi/70 px-4 py-3">
                 <div className="flex items-center justify-between text-xs font-medium text-ink-soft">
                   <span>Agent steps</span>
                   <span className="font-mono">542 ms total</span>
@@ -205,7 +205,7 @@ export function DemoReplay() {
                     <li
                       key={step.label}
                       data-demo-step
-                      className="flex items-center justify-between rounded-lg bg-ivory/80 px-2.5 py-1.5 text-xs"
+                      className="flex items-center justify-between rounded-[2px] bg-ivory/80 px-2.5 py-1.5 text-xs"
                     >
                       <span className="flex items-center gap-2 text-ink">
                         <span className="flex h-4 w-4 items-center justify-center rounded-full bg-mor/15 text-mor">
@@ -236,7 +236,7 @@ export function DemoReplay() {
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-zari/40 bg-ivory p-3.5 md:col-span-6">
+                <div className="rounded-[2px] border border-zari/40 bg-ivory p-3.5 md:col-span-6">
                   <div className="mb-2 flex items-center justify-between text-[11px] font-medium text-ink-soft">
                     <span>monthly_returns by month</span>
                     <span className="font-mono uppercase text-mor">BAR</span>
@@ -286,7 +286,7 @@ export function DemoReplay() {
               {/* SQL Preview */}
               <div
                 data-demo-sql
-                className="rounded-xl border border-zari/40 bg-khadi px-3.5 py-2.5"
+                className="rounded-[2px] border border-zari/40 bg-khadi px-3.5 py-2.5"
               >
                 <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-neel">
                   <span>SQL (verified read-only)</span>

@@ -161,10 +161,10 @@ export function HowItWorks() {
             alt="Munshi ji points at the three steps with his pen"
             say="Bas teen kadam!"
             from="left"
-            className="w-36 shrink-0 sm:w-44"
+            className="w-44 shrink-0 sm:w-56"
           />
           <div className="max-w-2xl pb-2">
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-sindoor">
+            <span className="eyebrow">
               How it works
             </span>
             <h2 className="font-display mt-2.5 text-3xl font-semibold tracking-tight text-neel sm:text-4xl">
@@ -252,7 +252,7 @@ export function HowItWorks() {
 
           {/* Right: Pinned layered SVG/React composition (desktop) */}
           <div className="hidden md:col-span-7 md:block">
-            <div className="ledger-ruled-paper relative min-h-[430px] overflow-hidden rounded-2xl border border-zari/65 p-8 shadow-[0_18px_40px_-18px_rgba(31,26,23,0.22)]">
+            <div className="ledger-ruled-paper relative min-h-[430px] overflow-hidden rounded-[2px] border border-zari/65 p-8 shadow-[0_18px_40px_-18px_rgba(31,26,23,0.22)]">
               {/* Soft open-ledger marigold editorial background + khadi scrim */}
               <div
                 aria-hidden="true"
@@ -287,7 +287,7 @@ export function HowItWorks() {
                   <span className="font-mono text-xs font-medium uppercase tracking-widest text-neel">
                     Munshi Ledger Pipeline · Step {activeStep + 1} of 3
                   </span>
-                  <span className="rounded-full border border-mor/30 bg-mor/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-mor">
+                  <span className="stamp stamp--mor">
                     {activeStep === 0
                       ? "SCHEMA INDEXED"
                       : activeStep === 1
@@ -331,10 +331,10 @@ function StepOneVisual() {
     <div className="w-full max-w-md space-y-4">
       <div
         data-csv-drop
-        className="flex items-center justify-between rounded-xl border border-zari/70 bg-ivory px-4 py-3 shadow-sm"
+        className="flex items-center justify-between rounded-[2px] border border-zari/70 bg-ivory px-4 py-3 shadow-sm"
       >
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-mor/10 font-mono text-xs font-semibold text-mor">
+          <span className="flex h-10 w-10 items-center justify-center rounded-[2px] bg-mor/10 font-mono text-xs font-semibold text-mor">
             .XLSX
           </span>
           <div>
@@ -346,26 +346,26 @@ function StepOneVisual() {
             </p>
           </div>
         </div>
-        <span className="rounded-full bg-mor/15 px-2.5 py-0.5 text-[11px] font-medium text-mor">
+        <span className="stamp stamp--mor">
           Indexed
         </span>
       </div>
 
-      <div className="rounded-xl border border-zari/45 bg-khadi/80 p-4">
+      <div className="rounded-[2px] border border-zari/45 bg-khadi/80 p-4">
         <p className="text-[11px] font-semibold uppercase tracking-wider text-neel">
           Automatic PII Redaction
         </p>
         <div className="mt-2.5 grid grid-cols-2 gap-2 font-mono text-[11px]">
-          <div className="rounded-lg border border-mor/25 bg-ivory px-2.5 py-1.5 text-ink">
+          <div className="rounded-[2px] border border-mor/25 bg-ivory px-2.5 py-1.5 text-ink">
             city <span className="text-mor">✓ safe</span>
           </div>
-          <div className="rounded-lg border border-mor/25 bg-ivory px-2.5 py-1.5 text-ink">
+          <div className="rounded-[2px] border border-mor/25 bg-ivory px-2.5 py-1.5 text-ink">
             net_amount <span className="text-mor">✓ safe</span>
           </div>
-          <div className="rounded-lg border border-sindoor/30 bg-sindoor/10 px-2.5 py-1.5 text-sindoor">
+          <div className="rounded-[2px] border border-sindoor/30 bg-sindoor/10 px-2.5 py-1.5 text-sindoor">
             customer_phone <span className="font-semibold">masked</span>
           </div>
-          <div className="rounded-lg border border-sindoor/30 bg-sindoor/10 px-2.5 py-1.5 text-sindoor">
+          <div className="rounded-[2px] border border-sindoor/30 bg-sindoor/10 px-2.5 py-1.5 text-sindoor">
             pan_number <span className="font-semibold">masked</span>
           </div>
         </div>
@@ -390,7 +390,7 @@ function StepTwoVisual({
         <div
           role="group"
           aria-label="Preview question language"
-          className="inline-flex rounded-lg border border-zari/60 bg-ivory p-0.5 text-xs"
+          className="inline-flex rounded-[2px] border border-zari/60 bg-ivory p-0.5 text-xs"
         >
           <button
             type="button"
@@ -413,9 +413,9 @@ function StepTwoVisual({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-zari/60 bg-ivory p-5 shadow-xs">
+      <div className="ledger-card p-5">
         <div className="flex justify-end">
-          <div className="rounded-xl rounded-br-xs bg-sindoor px-4 py-2.5 text-sm font-medium text-khadi">
+          <div className="rounded-[2px] rounded-br-xs bg-sindoor px-4 py-2.5 text-sm font-medium text-khadi">
             {lang === "en" ? (
               "Which city had the highest Diwali sales?"
             ) : (
@@ -443,12 +443,12 @@ function StepTwoVisual({
 
 function StepThreeVisual() {
   return (
-    <div className="w-full max-w-md space-y-3 rounded-2xl border border-zari/65 bg-ivory p-4 shadow-xs">
+    <div className="ledger-card w-full max-w-md space-y-3 p-4">
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold text-neel">
           Mangaluru led with ₹3.2 lakh (+18% YoY)
         </span>
-        <span className="inline-flex items-center gap-1 rounded-full border border-mor/40 bg-mor/10 px-2.5 py-0.5 text-[11px] font-medium text-mor">
+        <span className="stamp stamp--mor items-center gap-1">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
             <path d="M20 6L9 17l-5-5" />
           </svg>
@@ -487,7 +487,7 @@ function StepThreeVisual() {
         ))}
       </svg>
 
-      <div className="rounded-lg border border-zari/35 bg-khadi px-3 py-2 font-mono text-[11px] text-ink">
+      <div className="rounded-[2px] border border-zari/35 bg-khadi px-3 py-2 font-mono text-[11px] text-ink">
         SELECT city, SUM(net_amount) AS total FROM sales GROUP BY 1 ORDER BY 2 DESC LIMIT 10;
       </div>
     </div>

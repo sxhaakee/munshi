@@ -84,7 +84,7 @@ export function LandingPricing() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
         <div className="max-w-2xl">
-          <span className="text-xs font-semibold uppercase tracking-[0.18em] text-sindoor">
+          <span className="eyebrow">
             Pricing
           </span>
           <h2 className="font-display mt-2.5 text-3xl font-semibold tracking-tight text-neel sm:text-4xl">

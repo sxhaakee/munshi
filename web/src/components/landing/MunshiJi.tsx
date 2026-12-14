@@ -45,22 +45,22 @@ export function MunshiJi({ pose, alt, say, bubbleSide = "right", className = "w-
         const fig = root.querySelector("[data-figure]");
         const shadow = root.querySelector("[data-shadow]");
         const bubble = root.querySelector("[data-bubble]");
-        const start = from === "below" ? { y: 60 } : { x: from === "left" ? -60 : 60 };
+        const start = from === "below" ? { y: 28 } : { x: from === "left" ? -36 : 36 };
 
         const tl = gsap.timeline({
           scrollTrigger: { trigger: root, start: "top 85%", once: true },
           onComplete: () => onEntered?.(),
         });
-        tl.from(fig, { ...start, opacity: 0, rotate: from === "left" ? -4 : 4, duration: 0.9, ease: "back.out(1.4)" });
+        tl.from(fig, { ...start, opacity: 0, duration: 0.8, ease: "power3.out" });
         if (shadow) tl.from(shadow, { scaleX: 0.3, opacity: 0, duration: 0.6, ease: "power2.out" }, "<0.2");
         if (bubble) {
           tl.from(bubble, { scale: 0.6, opacity: 0, y: 10, duration: 0.5, ease: "back.out(2)", transformOrigin: bubbleSide === "right" ? "0% 100%" : "100% 100%" }, "-=0.25");
         }
 
         // idle "breathing": gentle bob and sway, only while on screen
-        const idle = gsap.timeline({ repeat: -1, yoyo: true, paused: true, defaults: { ease: "sine.inOut", duration: 2.4 } });
-        idle.to(fig, { y: -6, rotate: 0.6 }, 0);
-        if (shadow) idle.to(shadow, { scaleX: 0.92, opacity: 0.75 }, 0);
+        const idle = gsap.timeline({ repeat: -1, yoyo: true, paused: true, defaults: { ease: "sine.inOut", duration: 3.4 } });
+        idle.to(fig, { y: -2, scale: 1.006, transformOrigin: "50% 100%" }, 0); // a breath, not a float
+        if (shadow) idle.to(shadow, { scaleX: 0.97, opacity: 0.9 }, 0);
         tl.call(() => idle.play());
 
         const io = new IntersectionObserver(([e]) => (e.isIntersecting ? idle.resume() : idle.pause()));
@@ -79,8 +79,8 @@ export function MunshiJi({ pose, alt, say, bubbleSide = "right", className = "w-
       {say && (
         <div
           data-bubble
-          className={`absolute -top-2 z-10 w-max max-w-[15rem] -translate-y-full rounded-2xl border border-zari/60 bg-white/95 px-3.5 py-2 font-display text-sm italic leading-snug text-neel shadow-[0_10px_30px_rgba(31,26,23,0.12)] sm:text-base ${
-            bubbleSide === "right" ? "left-1/2 rounded-bl-sm" : "right-1/2 rounded-br-sm"
+          className={`absolute -top-2 z-10 w-max max-w-[15rem] -translate-y-full ledger-slip px-3.5 py-2 font-display text-sm italic leading-snug text-neel sm:text-base ${
+            bubbleSide === "right" ? "left-1/2 -rotate-1" : "right-1/2 rotate-1"
           }`}
         >
           {say}

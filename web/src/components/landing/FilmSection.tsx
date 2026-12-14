@@ -51,7 +51,7 @@ export function FilmSection() {
         <h2 id="film-heading" className="mt-3 font-serif text-3xl text-[var(--ink)] md:text-5xl">
           Watch your munshi work.
         </h2>
-        <div className="relative mt-8 overflow-hidden rounded-2xl border border-[var(--zari)]/60 bg-[var(--ink)] shadow-[0_30px_80px_rgba(31,26,23,0.18)]">
+        <div className="relative mt-8 overflow-hidden rounded-[2px] border border-[var(--zari)]/60 bg-[var(--ink)] shadow-[0_30px_80px_rgba(31,26,23,0.18)]">
           <div className="relative aspect-video w-full">
             <video
               ref={videoRef}

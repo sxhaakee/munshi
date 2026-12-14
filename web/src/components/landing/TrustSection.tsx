@@ -69,7 +69,7 @@ export function TrustSection() {
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="text-xs font-semibold uppercase tracking-[0.18em] text-sindoor">
+          <span className="eyebrow">
             Trust &amp; Guardrails
           </span>
           <h2 className="font-display mt-2.5 text-3xl font-semibold tracking-tight text-neel sm:text-4xl">
@@ -97,17 +97,14 @@ export function TrustSection() {
             ))}
           </div>
 
-          {/* Centre stage: Munshi ji holding the two brass keys */}
-          <div className="order-1 flex flex-col items-center lg:order-2 lg:col-span-4">
-            <div className="relative w-full rounded-t-[999px] rounded-b-3xl border border-zari/65 bg-[radial-gradient(ellipse_at_50%_35%,#FFF6E4_0%,#F3E4C6_60%,#EAD6AF_100%)] px-4 pt-20 shadow-[0_20px_48px_-20px_rgba(31,26,23,0.25)]">
+          {/* Centre stage: Munshi ji holding the two brass keys, rising from the arch's base */}
+          <div className="relative order-1 flex flex-col items-center pt-14 lg:order-2 lg:col-span-4">
+            <p className="absolute left-2 top-0 z-10 -rotate-2 border border-ink/80 bg-ivory px-3 py-1.5 font-display text-base italic text-neel shadow-[3px_3px_0_rgba(31,26,23,0.85)]">
+              “Chaabi sirf aapke paas.”
+            </p>
+            <div className="relative w-full overflow-hidden rounded-t-[999px] border border-ink/70 bg-[radial-gradient(ellipse_at_50%_35%,#FFF6E4_0%,#F3E4C6_60%,#EAD6AF_100%)] px-4 pt-16">
               <div className="flex justify-center">
-                <MunshiJi
-                  pose="keys"
-                  alt="Munshi ji holds up two brass keys"
-                  say="Chaabi sirf aapke paas."
-                  bubbleSide="left"
-                  className="w-56 sm:w-64"
-                />
+                <MunshiJi pose="keys" alt="Munshi ji holds up two brass keys" className="w-64 translate-y-2 sm:w-72" />
               </div>
             </div>
             <p className="mt-4 max-w-xs text-center text-sm leading-6 text-ink-soft">
@@ -132,10 +129,10 @@ function TrustCard({ card }: { card: (typeof TRUST_CARDS)[number] }) {
   return (
     <article
       data-trust-card
-      className="flex flex-col justify-between rounded-2xl border border-zari/55 bg-ivory p-6 shadow-2xs"
+      className="ledger-card flex flex-col justify-between p-6"
     >
       <div>
-        <span className="inline-block rounded-full border border-zari/45 bg-khadi px-2.5 py-0.5 font-mono text-[11px] font-medium text-mor">
+        <span className="stamp stamp--mor">
           {card.tag}
         </span>
         <h3 className="font-display mt-4 text-lg font-semibold text-neel">

@@ -1,7 +1,5 @@
 import { FilmSection } from "@/components/landing/FilmSection";
 import Link from "next/link";
-import { useId } from "react";
-import { BrandLogo } from "@/components/BrandLogo";
 import { MangaloreTiles } from "@/components/bharat";
 import {
   DynamicAmbientLayer,
@@ -17,42 +15,6 @@ import {
   DynamicTrustSection,
 } from "@/components/landing/BelowFoldIslands";
 import { HeroSection } from "@/components/landing/HeroSection";
-
-function NavRangoliUnderline() {
-  const patternId = useId().replace(/:/g, "");
-
-  return (
-    <svg
-      aria-hidden="true"
-      className="block h-[7px] w-full"
-      preserveAspectRatio="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <defs>
-        <pattern
-          id={patternId}
-          width="28"
-          height="7"
-          patternUnits="userSpaceOnUse"
-        >
-          <line
-            x1="0"
-            y1="1.5"
-            x2="28"
-            y2="1.5"
-            stroke="#C9A227"
-            strokeOpacity="0.55"
-            strokeWidth="0.9"
-          />
-          <circle cx="7" cy="4.2" r="1.15" fill="#E3A018" />
-          <path d="M14 2.2 L16.2 4.4 L14 6.6 L11.8 4.4 Z" fill="#B3261E" />
-          <circle cx="21" cy="4.2" r="1.15" fill="#0F6E6E" />
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill={`url(#${patternId})`} />
-    </svg>
-  );
-}
 
 function KolamDivider({
   bgClass = "bg-transparent",
@@ -75,44 +37,38 @@ export default function HomePage() {
     <div className="flex min-h-screen flex-col text-ink">
       <DynamicAmbientLayer />
 
-      <header className="sticky top-0 z-40 bg-khadi/95 backdrop-blur-xs">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <BrandLogo brassChip />
+      <header className="sticky top-0 z-40 bg-khadi/95 backdrop-blur-[3px]">
+        <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between px-4 sm:px-6">
+          <Link href="/" aria-label="Munshi home" className="flex items-center gap-3">
+            <svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true" className="shrink-0">
+              <rect x="1" y="1" width="26" height="32" fill="#B3261E" stroke="#1F1A17" strokeWidth="1.5" />
+              <path d="M6 1v32" stroke="#E3A018" strokeWidth="1.2" strokeDasharray="2.4 2" />
+              <rect x="10" y="7" width="13" height="17" fill="#F6EFE3" stroke="#1F1A17" strokeWidth="1" />
+              <path d="M12.5 11h8M12.5 14h8M12.5 17h5" stroke="#1F1A17" strokeWidth="0.9" opacity="0.55" />
+              <path d="M1 24.5h26" stroke="#E3A018" strokeWidth="1.6" />
+              <circle cx="27" cy="24.5" r="2" fill="#E3A018" stroke="#1F1A17" strokeWidth="0.8" />
+            </svg>
+            <span className="flex flex-col">
+              <span className="font-display text-[1.6rem] font-semibold leading-none tracking-tight text-ink">Munshi</span>
+              <span className="mt-1 flex items-center gap-1.5 leading-none">
+                <span className="font-devanagari text-[0.8rem] text-sindoor">मुंशी</span>
+                <span className="hidden whitespace-nowrap font-mono text-[9px] uppercase tracking-[0.22em] text-ink-soft sm:inline">· Hisaab-kitaab</span>
+              </span>
+            </span>
+          </Link>
 
-          <nav aria-label="Primary navigation" className="flex items-center gap-3 sm:gap-6">
-            <a
-              href="#how-it-works"
-              className="hidden whitespace-nowrap text-sm font-medium text-ink-soft transition-colors hover:text-ink md:inline"
-            >
-              How it works
-            </a>
-            <a
-              href="#trust"
-              className="hidden whitespace-nowrap text-sm font-medium text-ink-soft transition-colors hover:text-ink md:inline"
-            >
-              Trust
-            </a>
-            <a
-              href="#pricing"
-              className="hidden whitespace-nowrap text-sm font-medium text-ink-soft transition-colors hover:text-ink sm:inline"
-            >
-              Pricing
-            </a>
-            <Link
-              href="/login"
-              className="whitespace-nowrap text-sm font-medium text-ink transition-colors hover:text-sindoor"
-            >
-              Sign in
-            </Link>
-            <Link
-              href="/signup"
-              className="btn-sindoor whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-medium sm:px-4"
-            >
+          <nav aria-label="Primary navigation" className="flex items-center gap-4 sm:gap-7">
+            <a href="#how-it-works" className="mast-link hidden md:inline">How it works</a>
+            <a href="#trust" className="mast-link hidden md:inline">Trust</a>
+            <a href="#pricing" className="mast-link hidden sm:inline">Pricing</a>
+            <span aria-hidden="true" className="hidden h-6 w-px bg-ink/30 md:block" />
+            <Link href="/login" className="mast-link">Sign in</Link>
+            <Link href="/signup" className="btn-sindoor whitespace-nowrap px-4 py-2 text-sm font-semibold">
               Start free
             </Link>
           </nav>
         </div>
-        <NavRangoliUnderline />
+        <div className="rule-double" />
       </header>
 
       <main className="flex-1">

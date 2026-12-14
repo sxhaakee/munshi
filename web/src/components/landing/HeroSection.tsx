@@ -17,16 +17,7 @@ const IMG = { w: 1672, h: 941, focusX: 0.62, focusXNarrow: 0.7 };
 const LAMP = { x: 0.4575, y: 0.64 };
 const CHAI = { x: 0.681, y: 0.705 };
 const PHONE = { x: 0.815, y: 0.705 };
-// the answer card floats over the shelves, right of his head (never over his face)
-const CARD = { x: 0.805, y: 0.095 };
 
-const QUESTION = "Aaj sabse zyada kya bika?";
-const BARS = [
-  { label: "Rice", v: 92 },
-  { label: "Dal", v: 64 },
-  { label: "Oil", v: 51 },
-  { label: "Atta", v: 38 },
-];
 
 function useCoverBox(ref: React.RefObject<HTMLElement | null>) {
   const [box, setBox] = useState({ w: 0, h: 0, x: 0, y: 0 });
@@ -71,15 +62,10 @@ export function HeroSection() {
   const scopeRef = useRef<HTMLElement>(null);
   const stageWrapRef = useRef<HTMLDivElement>(null);
   const box = useCoverBox(stageWrapRef);
-  const [typed, setTyped] = useState("");
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-
-      mm.add("(prefers-reduced-motion: reduce)", () => {
-        setTyped(QUESTION);
-      });
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         void ScrollTrigger;
@@ -91,21 +77,7 @@ export function HeroSection() {
           .from(split.lines, { yPercent: 105, duration: 0.8, stagger: 0.08 }, 0.1)
           .from("[data-hero-fade]", { y: 16, opacity: 0, duration: 0.6, stagger: 0.07 }, 0.3)
           .from("[data-flame]", { opacity: 0, scale: 0.4, duration: 0.6 }, 0.5)
-          .from("[data-phone-glow]", { opacity: 0, duration: 0.6 }, 1.0)
-          .from("[data-tether]", { drawSVG: "0%", duration: 0.6, ease: "power2.inOut" }, 1.1)
-          .from("[data-answer-card]", { opacity: 0, y: 18, scale: 0.92, duration: 0.7, ease: "back.out(1.6)" }, 1.35)
-          .add(() => {
-            const counter = { n: 0 };
-            gsap.to(counter, {
-              n: QUESTION.length,
-              duration: 1.0,
-              ease: "none",
-              onUpdate: () => setTyped(QUESTION.slice(0, Math.round(counter.n))),
-            });
-          }, 1.6)
-          .from("[data-answer]", { opacity: 0, y: 8, duration: 0.5 }, 2.75)
-          .from("[data-bar]", { scaleY: 0, transformOrigin: "50% 100%", duration: 0.7, stagger: 0.07, ease: "back.out(1.4)" }, 2.85)
-          .from("[data-sql-chip]", { opacity: 0, x: -8, duration: 0.4 }, 3.3);
+          .from("[data-phone-glow]", { opacity: 0, duration: 0.6 }, 1.0);
 
         // living details: lamp flicker, rising steam, phone pulse
         gsap.to("[data-flame]", {
@@ -154,7 +126,6 @@ export function HeroSection() {
   );
 
   const at = (p: { x: number; y: number }) => ({ left: `${p.x * 100}%`, top: `${p.y * 100}%` });
-  const answerDone = typed.length === QUESTION.length;
 
   return (
     <section ref={scopeRef} className="relative overflow-hidden bg-[#E9CDA2]">
@@ -200,61 +171,6 @@ export function HeroSection() {
               />
             </div>
 
-            {/* answer card that pops out of the phone (desktop) */}
-            <svg
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-            >
-              <path
-                data-tether
-                d={`M ${PHONE.x * 100 + 1} ${PHONE.y * 100 - 2} C 93 64, 95 50, 92.5 ${CARD.y * 100 + 27}`}
-                fill="none"
-                stroke="#FFF6E0"
-                strokeWidth={2}
-                strokeDasharray="5 5"
-                vectorEffect="non-scaling-stroke"
-              />
-            </svg>
-            <div
-              data-answer-card
-              className="absolute hidden w-[16.5vw] min-w-[240px] max-w-[290px] rounded-2xl border border-zari/70 bg-ivory/95 p-4 shadow-[0_24px_60px_rgba(31,26,23,0.28)] backdrop-blur-sm lg:block"
-              style={{ left: `${CARD.x * 100}%`, top: `${CARD.y * 100}%` }}
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-mor">Munshi · live</span>
-                <span className="rounded-full bg-khadi-deep px-2 py-0.5 font-mono text-[10px] text-ink-soft">read-only</span>
-              </div>
-              <p className="mt-2 min-h-[1.5rem] font-display text-[15px] italic text-neel">
-                “{typed}
-                {!answerDone && <span className="ml-0.5 inline-block h-4 w-[2px] translate-y-0.5 animate-pulse bg-sindoor" />}
-                {answerDone && "”"}
-              </p>
-              <p data-answer className="mt-1.5 text-sm leading-snug text-ink">
-                <b className="text-sindoor">Sona Masoori Rice 5kg</b> · ₹18,450 · 54 bags
-              </p>
-              <div className="mt-3 flex h-16 items-end gap-2 border-b border-ink/20">
-                {BARS.map((b, i) => (
-                  <div
-                    key={b.label}
-                    data-bar
-                    className={`flex-1 rounded-t-md ${i === 0 ? "bg-mor" : "bg-mor/45"}`}
-                    style={{ height: `${b.v * 0.6}px` }}
-                  />
-                ))}
-              </div>
-              <div className="mt-1 flex gap-2">
-                {BARS.map((b) => (
-                  <span key={b.label} className="flex-1 text-center font-mono text-[10px] text-ink-soft">
-                    {b.label}
-                  </span>
-                ))}
-              </div>
-              <div data-sql-chip className="mt-2.5 inline-flex items-center gap-1.5 rounded-md bg-ink px-2 py-1 font-mono text-[10px] text-khadi">
-                <span className="text-haldi">SELECT</span> read-only <span className="text-[#8FD3C6]">✓ safe</span>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -273,7 +189,7 @@ export function HeroSection() {
         <div data-hero-copy className="max-w-xl lg:max-w-[34rem]">
           <span
             data-hero-eyebrow
-            className="inline-flex items-center gap-2 rounded-full border border-sindoor/25 bg-ivory/80 px-3 py-1 text-xs font-medium text-sindoor backdrop-blur-sm"
+            className="stamp items-center gap-2"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-haldi" /> AI data analyst for Indian businesses
           </span>
@@ -293,7 +209,7 @@ export function HeroSection() {
           <div data-hero-fade className="mt-8 flex flex-wrap items-center gap-4">
             <Link
               href="/signup"
-              className="btn-sindoor inline-flex items-center rounded-xl px-6 py-3.5 text-sm font-medium shadow-[0_10px_30px_rgba(179,38,30,0.25)]"
+              className="btn-sindoor inline-flex items-center rounded-[2px] px-6 py-3.5 text-sm font-medium shadow-[0_10px_30px_rgba(179,38,30,0.25)]"
             >
               Start free · 50 questions
             </Link>

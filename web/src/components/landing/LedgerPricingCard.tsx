@@ -118,7 +118,7 @@ export function LedgerPricingCard({
                 {plan.name}
               </h3>
               {highlighted && (
-                <span className="rounded-full border border-zari bg-haldi/20 px-2.5 py-0.5 text-xs font-semibold text-ink">
+                <span className="stamp">
                   Most popular
                 </span>
               )}

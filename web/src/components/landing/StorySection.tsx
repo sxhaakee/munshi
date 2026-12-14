@@ -83,7 +83,7 @@ export function StorySection() {
           <div data-story-copy className="max-w-lg md:w-1/2 md:pl-8 lg:pl-12">
             <p
               data-story-item
-              className="text-xs font-semibold uppercase tracking-[0.16em] text-sindoor"
+              className="eyebrow"
             >
               <span className="font-devanagari text-sm tracking-normal">
                 सौ साल का भरोसा

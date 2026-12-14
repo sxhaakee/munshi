@@ -139,14 +139,14 @@ export function MadeForSection() {
             pose="namaste"
             alt="Munshi ji greets you with a namaste"
             say="Namaste! Main hoon aapka Munshi."
-            className="w-28 sm:w-32 lg:w-36"
+            className="w-36 sm:w-40 lg:w-48"
           />
         </div>
 
         <div>
           <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sindoor">Made for</p>
+              <p className="eyebrow">Made for</p>
               <h2 className="font-display mt-1 text-2xl font-semibold tracking-tight text-neel sm:text-3xl">
                 From neighbourhood kirana to multi-city distribution.
               </h2>

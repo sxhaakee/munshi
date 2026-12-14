@@ -229,6 +229,17 @@ export function EkDinEkDukaan() {
           return;
         }
 
+        gsap.fromTo(
+          "[data-subah-roller]",
+          { clipPath: "inset(0% 0% 0% 0%)" },
+          {
+            clipPath: "inset(0% 0% 100% 0%)",
+            duration: 1.3,
+            ease: "power3.inOut",
+            scrollTrigger: { trigger: pinEl, start: "top 70%", once: true },
+          },
+        );
+
         gsap.set("[data-sky-dopahar], [data-sky-shaam], [data-sky-raat]", { opacity: 0 });
         gsap.set("[data-ekdin-kolam-progress]", { drawSVG: "0%" });
 
@@ -284,12 +295,7 @@ export function EkDinEkDukaan() {
           )
 
           // Panel 1 — Subah: shutter rolls up revealing chai-counter.webp, sheet card lands
-          .fromTo(
-            "[data-subah-roller]",
-            { clipPath: "inset(0% 0% 0% 0%)" },
-            { clipPath: "inset(0% 0% 100% 0%)", duration: 0.55, ease: "power2.inOut" },
-            0,
-          )
+
           .fromTo(
             "[data-subah-sheet]",
             { y: 12, opacity: 0 },
@@ -410,7 +416,7 @@ export function EkDinEkDukaan() {
     >
       {/* Mobile / reduced-motion section heading */}
       <div className="mx-auto mb-8 max-w-6xl px-4 sm:px-6 motion-safe:md:hidden">
-        <span className="text-xs font-semibold uppercase tracking-[0.18em] text-sindoor">
+        <span className="eyebrow">
           Ek din, ek dukaan ·{" "}
           <span className="font-devanagari text-sm tracking-normal">एक दिन, एक दुकान</span>
         </span>
@@ -428,7 +434,7 @@ export function EkDinEkDukaan() {
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20 hidden pt-18 motion-safe:md:block">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-6">
             <div className="inline-flex items-center gap-2.5 rounded-full border border-zari/55 bg-ivory/90 px-4 py-1.5 shadow-xs backdrop-blur-xs">
-              <span className="text-xs font-semibold uppercase tracking-[0.16em] text-sindoor">
+              <span className="eyebrow">
                 Ek din, ek dukaan
               </span>
               <span className="text-zari" aria-hidden="true">
@@ -463,7 +469,7 @@ export function EkDinEkDukaan() {
             {/* PANEL 1: SUBAH (Morning) */}
             <article
               data-ekdin-panel="subah"
-              className="relative flex flex-col overflow-hidden rounded-3xl border border-zari/55 bg-[#FAF0DF] shadow-sm md:min-h-[580px] md:justify-center motion-safe:md:h-full motion-safe:md:min-h-0 motion-safe:md:w-1/4 motion-safe:md:shrink-0 motion-safe:md:rounded-none motion-safe:md:border-0 motion-safe:md:shadow-none"
+              className="ledger-card relative flex flex-col overflow-hidden md:min-h-[580px] md:justify-center motion-safe:md:h-full motion-safe:md:min-h-0 motion-safe:md:w-1/4 motion-safe:md:shrink-0"
             >
               {/* Photo stage: 4:5 crop on < 768px, full-panel background on >= 768px */}
               <div className="relative aspect-[4/5] w-full overflow-hidden md:absolute md:inset-0 md:aspect-auto">
@@ -502,7 +508,7 @@ export function EkDinEkDukaan() {
               {/* Editorial copy: stacked below 4:5 photo on mobile, left column on desktop */}
               <div className="relative z-20 p-5 sm:p-8 md:mx-auto md:w-full md:max-w-6xl md:px-6 md:py-16 motion-safe:md:pt-28 motion-safe:md:pb-20">
                 <div className="md:max-w-[43%]">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-zari/60 bg-ivory/95 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-sindoor">
+                  <span className="stamp items-center gap-2">
                     01 · Subah ·{" "}
                     <span className="font-devanagari text-sm tracking-normal">सुबह</span>
                   </span>
@@ -516,7 +522,7 @@ export function EkDinEkDukaan() {
                   </p>
                   <div
                     data-subah-sheet
-                    className="mt-5 inline-flex items-center gap-3 rounded-xl border border-zari/65 bg-ivory px-3.5 py-2.5 shadow-xs"
+                    className="mt-5 inline-flex items-center gap-3 rounded-[2px] border border-zari/65 bg-ivory px-3.5 py-2.5 shadow-xs"
                   >
                     <span className="rounded-md bg-mor/12 px-2 py-1 font-mono text-[11px] font-semibold text-mor">
                       .XLSX
@@ -534,7 +540,7 @@ export function EkDinEkDukaan() {
                     pose="chai"
                     alt="Munshi ji sips his morning chai with the ledger on his lap"
                     say="Pehle chai, phir hisaab."
-                    className="mt-6 w-24 sm:w-28"
+                    className="mt-6 w-40 sm:w-48"
                   />
                 </div>
               </div>
@@ -543,7 +549,7 @@ export function EkDinEkDukaan() {
             {/* PANEL 2: DOPAHAR (Afternoon) */}
             <article
               data-ekdin-panel="dopahar"
-              className="relative flex flex-col overflow-hidden rounded-3xl border border-zari/55 bg-[#FAF0DF] shadow-sm md:min-h-[580px] md:justify-center motion-safe:md:h-full motion-safe:md:min-h-0 motion-safe:md:w-1/4 motion-safe:md:shrink-0 motion-safe:md:rounded-none motion-safe:md:border-0 motion-safe:md:shadow-none"
+              className="ledger-card relative flex flex-col overflow-hidden md:min-h-[580px] md:justify-center motion-safe:md:h-full motion-safe:md:min-h-0 motion-safe:md:w-1/4 motion-safe:md:shrink-0"
             >
               {/* Photo stage: 4:5 crop on < 768px, full-panel background on >= 768px */}
               <div className="relative aspect-[4/5] w-full overflow-hidden md:absolute md:inset-0 md:aspect-auto">
@@ -577,7 +583,7 @@ export function EkDinEkDukaan() {
 
                 {/* Translucent ledger card + pulsing UPI QR stand actor */}
                 <div className="absolute inset-x-3 bottom-3 z-10 flex items-end gap-2.5 md:inset-y-0 md:right-6 md:left-[45%] md:items-center md:justify-center md:gap-4 motion-safe:md:pt-24 motion-safe:md:pb-16">
-                  <div className="min-w-0 flex-1 rounded-2xl border border-zari/70 bg-ivory/85 p-2.5 shadow-[0_20px_48px_-16px_rgba(31,26,23,0.34)] backdrop-blur-md sm:max-w-[440px] md:p-4">
+                  <div className="ledger-card min-w-0 flex-1 p-2.5 sm:max-w-[440px] md:p-4">
                     <div className="mb-1.5 flex items-center justify-between border-b border-sindoor/20 pb-1 text-[10px] font-medium text-ink-soft md:mb-2 md:pb-1.5 md:text-[11px]">
                       <span className="font-mono uppercase tracking-wider text-neel">
                         Midday Cash &amp; UPI Stream
@@ -591,7 +597,7 @@ export function EkDinEkDukaan() {
                         <li
                           key={row.id}
                           data-dopahar-row
-                          className="flex items-center justify-between gap-2 rounded-lg bg-khadi/80 px-2 py-1 text-[11px] md:px-2.5 md:py-1.5 md:text-xs"
+                          className="flex items-center justify-between gap-2 rounded-[2px] bg-khadi/80 px-2 py-1 text-[11px] md:px-2.5 md:py-1.5 md:text-xs"
                         >
                           <div className="flex min-w-0 items-center gap-1.5 md:gap-2">
                             <span className="font-mono text-[9.5px] text-ink-soft md:text-[10px]">
@@ -621,7 +627,7 @@ export function EkDinEkDukaan() {
                   {/* Pulsing blank UPI QR stand docked beside the ledger card */}
                   <div
                     data-dopahar-counter
-                    className="shrink-0 rounded-2xl border border-zari/70 bg-ivory/90 p-2 shadow-lg backdrop-blur-sm md:p-3"
+                    className="ledger-card shrink-0 p-2 md:p-3"
                   >
                     <UpiQrStand pulseQr pulseMode="external" className="w-12 md:w-20" />
                   </div>
@@ -631,7 +637,7 @@ export function EkDinEkDukaan() {
               {/* Editorial copy: stacked below 4:5 photo on mobile, left column on desktop */}
               <div className="relative z-20 p-5 sm:p-8 md:mx-auto md:w-full md:max-w-6xl md:px-6 md:py-16 motion-safe:md:pt-28 motion-safe:md:pb-20">
                 <div className="md:max-w-[43%]">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-zari/60 bg-ivory/95 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-sindoor">
+                  <span className="stamp items-center gap-2">
                     02 · Dopahar ·{" "}
                     <span className="font-devanagari text-sm tracking-normal">दोपहर</span>
                   </span>
@@ -649,7 +655,7 @@ export function EkDinEkDukaan() {
             {/* PANEL 3: SHAAM (Evening) */}
             <article
               data-ekdin-panel="shaam"
-              className="relative flex flex-col overflow-hidden rounded-3xl border border-zari/55 bg-[#1B2B45] text-khadi shadow-sm md:min-h-[580px] md:justify-center motion-safe:md:h-full motion-safe:md:min-h-0 motion-safe:md:w-1/4 motion-safe:md:shrink-0 motion-safe:md:rounded-none motion-safe:md:border-0 motion-safe:md:shadow-none"
+              className="relative flex flex-col overflow-hidden rounded-[2px] border border-zari/55 bg-[#1B2B45] text-khadi shadow-sm md:min-h-[580px] md:justify-center motion-safe:md:h-full motion-safe:md:min-h-0 motion-safe:md:w-1/4 motion-safe:md:shrink-0 motion-safe:md:rounded-none motion-safe:md:border-0 motion-safe:md:shadow-none"
             >
               {/* Photo stage: 4:5 crop on < 768px, full-panel background on >= 768px */}
               <div className="relative aspect-[4/5] w-full overflow-hidden md:absolute md:inset-0 md:aspect-auto">
@@ -712,7 +718,7 @@ export function EkDinEkDukaan() {
                 <div className="pointer-events-none absolute inset-x-4 top-4 z-10 flex justify-end md:inset-x-auto md:top-10 md:right-8 md:left-[48%] motion-safe:md:top-28">
                   <div
                     data-shaam-question
-                    className="max-w-xs rounded-xl rounded-br-xs border border-zari/55 bg-sindoor px-4 py-2.5 text-sm font-medium text-khadi shadow-[0_16px_36px_-10px_rgba(12,18,32,0.72)]"
+                    className="max-w-xs rounded-[2px] rounded-br-xs border border-zari/55 bg-sindoor px-4 py-2.5 text-sm font-medium text-khadi shadow-[0_16px_36px_-10px_rgba(12,18,32,0.72)]"
                   >
                     <span>&ldquo;Aaj sabse zyada kya bika?&rdquo;</span>
                     <span className="font-devanagari mt-0.5 block text-xs text-khadi/90">
@@ -725,7 +731,7 @@ export function EkDinEkDukaan() {
               {/* Editorial copy: stacked below 4:5 photo on mobile, left column on desktop */}
               <div className="relative z-20 p-5 sm:p-8 md:mx-auto md:w-full md:max-w-6xl md:px-6 md:py-16 motion-safe:md:pt-28 motion-safe:md:pb-20">
                 <div className="md:max-w-[43%]">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-zari/55 bg-[#1B2F4D]/95 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-haldi">
+                  <span className="stamp stamp--haldi items-center gap-2">
                     03 · Shaam ·{" "}
                     <span className="font-devanagari text-sm tracking-normal">शाम</span>
                   </span>
@@ -743,7 +749,7 @@ export function EkDinEkDukaan() {
             {/* PANEL 4: RAAT (Night) */}
             <article
               data-ekdin-panel="raat"
-              className="relative flex flex-col overflow-hidden rounded-3xl border border-zari/55 bg-[#111E33] text-khadi shadow-sm md:min-h-[580px] md:justify-center motion-safe:md:h-full motion-safe:md:min-h-0 motion-safe:md:w-1/4 motion-safe:md:shrink-0 motion-safe:md:rounded-none motion-safe:md:border-0 motion-safe:md:shadow-none"
+              className="relative flex flex-col overflow-hidden rounded-[2px] border border-zari/55 bg-[#111E33] text-khadi shadow-sm md:min-h-[580px] md:justify-center motion-safe:md:h-full motion-safe:md:min-h-0 motion-safe:md:w-1/4 motion-safe:md:shrink-0 motion-safe:md:rounded-none motion-safe:md:border-0 motion-safe:md:shadow-none"
             >
               {/* Photo stage: 4:5 crop on < 768px, full-panel background on >= 768px */}
               <div className="relative aspect-[4/5] w-full overflow-hidden md:absolute md:inset-0 md:aspect-auto">
@@ -776,7 +782,7 @@ export function EkDinEkDukaan() {
               {/* Editorial copy + Munshi answer card in the empty left third (desktop) / below photo (mobile) */}
               <div className="relative z-20 p-5 sm:p-8 md:mx-auto md:w-full md:max-w-6xl md:px-6 md:py-12 motion-safe:md:pt-26 motion-safe:md:pb-18">
                 <div className="md:max-w-[43%]">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-zari/50 bg-[#1B2F4D] px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-haldi">
+                  <span className="stamp stamp--haldi items-center gap-2">
                     04 · Raat ·{" "}
                     <span className="font-devanagari text-sm tracking-normal">रात</span>
                   </span>
@@ -789,7 +795,7 @@ export function EkDinEkDukaan() {
                       alt="Munshi ji ties up the ledger for the night"
                       say="Aaj ka hisaab poora."
                       bubbleSide="left"
-                      className="w-24 shrink-0 sm:w-28"
+                      className="w-40 shrink-0 sm:w-48"
                     />
                   </div>
                   <p className="mt-2 text-sm leading-6 text-khadi/90">
@@ -801,19 +807,19 @@ export function EkDinEkDukaan() {
                   {/* Munshi answer card: mini mor-teal bar chart + SQL chip */}
                   <div
                     data-raat-card
-                    className="mt-4 rounded-2xl border border-zari/75 bg-ivory/95 p-3.5 text-ink shadow-[0_20px_48px_-16px_rgba(8,14,26,0.7)] backdrop-blur-sm sm:p-4"
+                    className="ledger-card mt-4 p-3.5 text-ink sm:p-4"
                   >
                     <div className="flex items-center justify-between gap-2 border-b border-zari/35 pb-2">
                       <span className="text-xs font-semibold text-neel">
                         Sona Masoori Rice led today — ₹18,450 (24 bills)
                       </span>
-                      <span className="shrink-0 rounded-full border border-mor/30 bg-mor/10 px-2 py-0.5 font-mono text-[10px] font-medium text-mor">
+                      <span className="stamp stamp--mor shrink-0">
                         VERIFIED
                       </span>
                     </div>
 
                     {/* Mini mor-teal bar chart */}
-                    <div className="mt-2.5 rounded-xl border border-zari/35 bg-khadi/60 p-2">
+                    <div className="mt-2.5 rounded-[2px] border border-zari/35 bg-khadi/60 p-2">
                       <svg
                         viewBox="0 0 280 96"
                         className="h-18 w-full"
@@ -860,7 +866,7 @@ export function EkDinEkDukaan() {
                     {/* SQL chip */}
                     <div
                       data-raat-sql
-                      className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-zari/45 bg-khadi px-2.5 py-1.5"
+                      className="mt-2 flex items-center justify-between gap-2 rounded-[2px] border border-zari/45 bg-khadi px-2.5 py-1.5"
                     >
                       <code className="truncate font-mono text-[11px] text-ink">
                         SELECT item, SUM(amount) FROM daily_sales GROUP BY 1 ORDER BY 2 DESC LIMIT 4;
