@@ -55,6 +55,11 @@ html {
 
 body {
   background-color: var(--khadi);
+  background-image:
+    linear-gradient(rgba(246, 239, 227, 0.74), rgba(246, 239, 227, 0.74)),
+    url("/landing/khadi-tile.jpg");
+  background-repeat: repeat, repeat;
+  background-size: auto, 256px 256px;
   color: var(--ink);
   font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
   text-rendering: optimizeLegibility;
@@ -130,13 +135,18 @@ button:focus-visible {
 
 .ledger-ruled-paper {
   background-color: #fbf5ea;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 31px,
-    rgba(35, 57, 91, 0.09) 31px,
-    rgba(35, 57, 91, 0.09) 32px
-  );
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 31px,
+      rgba(35, 57, 91, 0.09) 31px,
+      rgba(35, 57, 91, 0.09) 32px
+    ),
+    linear-gradient(rgba(251, 245, 234, 0.84), rgba(251, 245, 234, 0.84)),
+    url("/landing/khadi-tile.jpg");
+  background-repeat: repeat, repeat, repeat;
+  background-size: auto, auto, 256px 256px;
 }
 
 .hint-hover {

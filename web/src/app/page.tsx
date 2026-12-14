@@ -1,3 +1,4 @@
+import { FilmSection } from "@/components/landing/FilmSection";
 import Link from "next/link";
 import { useId } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -55,7 +56,7 @@ function NavRangoliUnderline() {
 }
 
 function KolamDivider({
-  bgClass = "bg-khadi",
+  bgClass = "bg-transparent",
   strokeColor = "#C9A227",
   dotColor = "#B3261E",
 }: {
@@ -72,7 +73,7 @@ function KolamDivider({
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-screen flex-col bg-khadi text-ink">
+    <div className="flex min-h-screen flex-col text-ink">
       <IntroCurtain />
       <DynamicAmbientLayer />
 
@@ -120,19 +121,20 @@ export default function HomePage() {
         <HeroSection />
         <MangaloreTiles tone="dusk" />
         <DynamicMadeForSection />
-        <KolamDivider bgClass="bg-khadi" />
+        <KolamDivider />
         <DynamicStorySection />
-        <KolamDivider bgClass="bg-khadi" strokeColor="#B3261E" dotColor="#E3A018" />
+        <KolamDivider strokeColor="#B3261E" dotColor="#E3A018" />
         <DynamicEkDinEkDukaan />
         <MangaloreTiles tone="light" />
         <DynamicHowItWorks />
-        <KolamDivider bgClass="bg-khadi-deep/30" />
+        <KolamDivider bgClass="bg-khadi-deep/25" />
         <DynamicTrustSection />
-        <KolamDivider bgClass="bg-khadi" strokeColor="#0F6E6E" dotColor="#C9A227" />
+        <KolamDivider strokeColor="#0F6E6E" dotColor="#C9A227" />
+        <FilmSection />
         <DynamicDemoReplay />
-        <KolamDivider bgClass="bg-khadi-deep/30" />
+        <KolamDivider bgClass="bg-khadi-deep/25" />
         <DynamicLandingPricing />
-        <KolamDivider bgClass="bg-khadi-deep/55" strokeColor="#B3261E" dotColor="#E3A018" />
+        <KolamDivider bgClass="bg-khadi-deep/40" strokeColor="#B3261E" dotColor="#E3A018" />
         <DynamicFinalCta />
       </main>
 

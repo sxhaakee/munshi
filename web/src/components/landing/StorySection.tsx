@@ -16,9 +16,9 @@ export function StorySection() {
 
         gsap.fromTo(
           "[data-story-parallax]",
-          { yPercent: -8 },
+          { yPercent: -6 },
           {
-            yPercent: 8,
+            yPercent: 6,
             ease: "none",
             scrollTrigger: {
               trigger: scopeRef.current,
@@ -57,7 +57,7 @@ export function StorySection() {
         <div className="relative aspect-[3/2] w-full overflow-hidden md:absolute md:inset-0 md:aspect-auto">
           <div
             data-story-parallax
-            className="relative -top-[12%] h-[124%] w-full will-change-transform"
+            className="relative -top-[10%] h-[120%] w-full will-change-transform"
           >
             <Image
               src="/landing/bahi-khata-desk.jpg"
@@ -65,6 +65,8 @@ export function StorySection() {
               fill
               sizes="100vw"
               quality={80}
+              loading="lazy"
+              placeholder="empty"
               className="object-cover object-[28%_center] md:object-center"
             />
           </div>

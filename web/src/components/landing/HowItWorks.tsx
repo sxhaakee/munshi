@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRef, useState } from "react";
 import { DrawSVGPlugin, ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
 
@@ -119,6 +120,22 @@ export function HowItWorks() {
             2.25,
           );
 
+        gsap.fromTo(
+          "[data-how-photo-parallax]",
+          { yPercent: -6 },
+          {
+            yPercent: 6,
+            ease: "none",
+            scrollTrigger: {
+              trigger: scopeRef.current,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: true,
+              invalidateOnRefresh: true,
+            },
+          },
+        );
+
         const rafId = window.requestAnimationFrame(() => {
           ScrollTrigger.refresh();
         });
@@ -134,7 +151,7 @@ export function HowItWorks() {
     <section
       id="how-it-works"
       ref={scopeRef}
-      className="bg-khadi py-16 sm:py-24"
+      className="py-16 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="max-w-2xl">
@@ -226,6 +243,29 @@ export function HowItWorks() {
           {/* Right: Pinned layered SVG/React composition (desktop) */}
           <div className="hidden md:col-span-7 md:block">
             <div className="ledger-ruled-paper relative min-h-[430px] overflow-hidden rounded-2xl border border-zari/65 p-8 shadow-[0_18px_40px_-18px_rgba(31,26,23,0.22)]">
+              {/* Soft open-ledger marigold editorial background + khadi scrim */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 overflow-hidden"
+              >
+                <div
+                  data-how-photo-parallax
+                  className="relative -top-[10%] h-[120%] w-full will-change-transform"
+                >
+                  <Image
+                    src="/landing/ledger-open-marigold.webp"
+                    alt=""
+                    fill
+                    sizes="(min-width: 768px) 58vw, 100vw"
+                    quality={75}
+                    loading="lazy"
+                    placeholder="empty"
+                    className="object-cover object-center opacity-25"
+                  />
+                </div>
+                <div className="absolute inset-0 bg-gradient-to-br from-khadi/78 via-khadi/68 to-khadi-deep/80" />
+              </div>
+
               {/* Red vertical ledger margin */}
               <div
                 aria-hidden="true"

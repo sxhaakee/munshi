@@ -1,12 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { useRef, useState } from "react";
-import {
-  ChaiGlass,
-  Diya,
-  KiranaCounter,
-  ShopShutter,
-} from "@/components/bharat";
+import { ShopShutter, UpiQrStand } from "@/components/bharat";
 import { DrawSVGPlugin, ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
 
 const PHASES = [
@@ -30,7 +26,53 @@ const RAAT_BARS = [
   { item: "Jaggery", amount: "₹6.4k", height: 24 },
 ] as const;
 
-const SHAAM_DIYA_PHASES = [0, 1, 2, 3] as const;
+// Flame coordinates aligned to the real diyas along the parapet in diyas-dusk.webp
+const SHAAM_FLAME_GLOWS = [
+  { left: "11%", top: "61%", size: "h-16 w-16", delay: 0 },
+  { left: "21%", top: "64%", size: "h-20 w-20", delay: 0.45 },
+  { left: "32%", top: "65%", size: "h-24 w-24", delay: 0.9 },
+  { left: "54%", top: "69%", size: "h-28 w-28", delay: 0.25 },
+] as const;
+
+function DayToNightTintOverlay({ phase }: { phase: "subah" | "dopahar" | "shaam" | "raat" }) {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1]">
+      {/* Subah: soft rose-amber morning warmth */}
+      <div
+        className={`absolute inset-0 bg-[linear-gradient(180deg,rgba(253,235,208,0.36)_0%,rgba(248,209,154,0.22)_52%,rgba(246,239,227,0.1)_100%)] mix-blend-soft-light ${
+          phase === "subah" ? "opacity-100" : "hidden motion-safe:md:block"
+        }`}
+      />
+      {/* Dopahar: golden midday sunlight */}
+      <div
+        data-sky-dopahar
+        className={`absolute inset-0 bg-[linear-gradient(180deg,rgba(252,232,173,0.42)_0%,rgba(246,195,107,0.3)_52%,rgba(239,224,196,0.14)_100%)] mix-blend-soft-light ${
+          phase === "dopahar"
+            ? "opacity-100 motion-safe:md:opacity-0"
+            : "hidden motion-safe:md:block motion-safe:md:opacity-0"
+        }`}
+      />
+      {/* Shaam: warm dusk terracotta & twilight indigo */}
+      <div
+        data-sky-shaam
+        className={`absolute inset-0 bg-[linear-gradient(180deg,rgba(237,139,69,0.38)_0%,rgba(186,77,50,0.36)_54%,rgba(49,69,106,0.46)_100%)] mix-blend-multiply ${
+          phase === "shaam"
+            ? "opacity-100 motion-safe:md:opacity-0"
+            : "hidden motion-safe:md:block motion-safe:md:opacity-0"
+        }`}
+      />
+      {/* Raat: coastal night indigo */}
+      <div
+        data-sky-raat
+        className={`absolute inset-0 bg-[linear-gradient(180deg,rgba(35,57,91,0.52)_0%,rgba(22,36,59,0.58)_58%,rgba(13,25,43,0.66)_100%)] mix-blend-multiply ${
+          phase === "raat"
+            ? "opacity-100 motion-safe:md:opacity-0"
+            : "hidden motion-safe:md:block motion-safe:md:opacity-0"
+        }`}
+      />
+    </div>
+  );
+}
 
 export function EkDinEkDukaan() {
   const scopeRef = useRef<HTMLElement>(null);
@@ -41,7 +83,7 @@ export function EkDinEkDukaan() {
     () => {
       const mm = gsap.matchMedia();
 
-      // Mobile (< 768px): stacked vertical flow with simple reveals, no pinning
+      // Mobile (< 768px): stacked panels with 4:5 photo crops, subtle parallax, and simple reveals
       mm.add("(max-width: 767px) and (prefers-reduced-motion: no-preference)", () => {
         void ScrollTrigger;
         const panels = gsap.utils.toArray<HTMLElement>("[data-ekdin-panel]");
@@ -57,11 +99,29 @@ export function EkDinEkDukaan() {
               once: true,
             },
           });
+
+          const photo = panel.querySelector<HTMLElement>("[data-ekdin-photo]");
+          if (photo) {
+            gsap.fromTo(
+              photo,
+              { yPercent: -6 },
+              {
+                yPercent: 6,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: panel,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: true,
+                },
+              },
+            );
+          }
         });
 
         gsap.from("[data-subah-shutter] [data-shutter-curtain]", {
-          y: 90,
-          duration: 0.85,
+          y: 120,
+          duration: 0.9,
           ease: "power2.out",
           scrollTrigger: {
             trigger: "[data-ekdin-panel='subah']",
@@ -70,31 +130,79 @@ export function EkDinEkDukaan() {
           },
         });
 
-        gsap.from("[data-dopahar-row]", {
-          opacity: 0,
-          y: 8,
-          duration: 0.4,
-          stagger: 0.08,
-          ease: "expo.out",
+        const dopaharTl = gsap.timeline({
           scrollTrigger: {
             trigger: "[data-ekdin-panel='dopahar']",
             start: "top 84%",
             once: true,
           },
         });
+        dopaharTl
+          .fromTo(
+            "[data-dopahar-counter] [data-kirana-qr-ring]",
+            { scale: 0.72, opacity: 0.92, transformOrigin: "center center" },
+            { scale: 1.7, opacity: 0, duration: 0.85, ease: "expo.out" },
+            0,
+          )
+          .fromTo(
+            "[data-dopahar-counter] [data-kirana-qr-ring-2]",
+            { scale: 0.75, opacity: 0.78, transformOrigin: "center center" },
+            { scale: 2.0, opacity: 0, duration: 0.9, ease: "expo.out" },
+            0.12,
+          )
+          .fromTo(
+            "[data-dopahar-counter] [data-kirana-qr-ting]",
+            { scale: 0.6, opacity: 0, transformOrigin: "bottom left" },
+            { scale: 1.05, opacity: 1, duration: 0.35, ease: "back.out(2)" },
+            0.05,
+          )
+          .from(
+            "[data-dopahar-row]",
+            { opacity: 0, y: 8, duration: 0.4, stagger: 0.08, ease: "expo.out" },
+            0.1,
+          );
 
-        gsap.from("[data-shaam-diya] [data-diya-ignition]", {
-          scale: 0.2,
+        gsap.from("[data-shaam-question]", {
           opacity: 0,
-          duration: 0.45,
-          stagger: 0.12,
-          ease: "back.out(1.7)",
+          y: 10,
+          duration: 0.5,
+          ease: "expo.out",
           scrollTrigger: {
             trigger: "[data-ekdin-panel='shaam']",
             start: "top 84%",
             once: true,
           },
         });
+
+        const flameFlickers = gsap.utils.toArray<HTMLElement>("[data-shaam-flame-glow]").map(
+          (glow, idx) =>
+            gsap.fromTo(
+              glow,
+              { opacity: 0.34, scale: 0.92 },
+              {
+                opacity: 0.74,
+                scale: 1.08,
+                duration: 1.55 + (idx % 3) * 0.3,
+                delay: idx * 0.22,
+                repeat: -1,
+                yoyo: true,
+                ease: "sine.inOut",
+                paused: true,
+              },
+            ),
+        );
+
+        const shaamSt = ScrollTrigger.create({
+          trigger: "[data-ekdin-panel='shaam']",
+          start: "top bottom",
+          end: "bottom top",
+          onToggle: (self) => {
+            flameFlickers.forEach((tw) => (self.isActive ? tw.play() : tw.pause()));
+          },
+        });
+        if (shaamSt.isActive) {
+          flameFlickers.forEach((tw) => tw.play());
+        }
 
         gsap.from("[data-raat-bar]", {
           scaleY: 0,
@@ -141,18 +249,44 @@ export function EkDinEkDukaan() {
           },
         });
 
-        // Horizontal 4-panel track scrub + continuous morning-to-night sky crossfade + kolam progress line
+        // Horizontal 4-panel track scrub + continuous day-to-night tint overlay + kolam progress line
         tl.to("[data-ekdin-track]", { xPercent: -75, ease: "none", duration: 3 }, 0)
           .to("[data-ekdin-kolam-progress]", { drawSVG: "100%", ease: "none", duration: 3 }, 0)
           .to("[data-sky-dopahar]", { opacity: 1, ease: "none", duration: 0.85 }, 0.15)
           .to("[data-sky-shaam]", { opacity: 1, ease: "none", duration: 0.85 }, 1.05)
           .to("[data-sky-raat]", { opacity: 1, ease: "none", duration: 0.85 }, 1.9)
 
-          // Panel 1 — Subah: shutter rolls up, sheet card lands
+          // Subtle photo parallax (yPercent ±6) across each panel's horizontal passage
+          .fromTo(
+            "[data-ekdin-panel='subah'] [data-ekdin-photo]",
+            { yPercent: -6 },
+            { yPercent: 6, ease: "none", duration: 1.2 },
+            0,
+          )
+          .fromTo(
+            "[data-ekdin-panel='dopahar'] [data-ekdin-photo]",
+            { yPercent: -6 },
+            { yPercent: 6, ease: "none", duration: 1.8 },
+            0.2,
+          )
+          .fromTo(
+            "[data-ekdin-panel='shaam'] [data-ekdin-photo]",
+            { yPercent: -6 },
+            { yPercent: 6, ease: "none", duration: 1.8 },
+            1.05,
+          )
+          .fromTo(
+            "[data-ekdin-panel='raat'] [data-ekdin-photo]",
+            { yPercent: -6 },
+            { yPercent: 6, ease: "none", duration: 1.2 },
+            1.8,
+          )
+
+          // Panel 1 — Subah: shutter rolls up revealing chai-counter.webp, sheet card lands
           .fromTo(
             "[data-subah-shutter] [data-shutter-curtain]",
-            { y: 132 },
-            { y: 0, duration: 0.52, ease: "power2.out" },
+            { y: 152 },
+            { y: 0, duration: 0.55, ease: "power2.out" },
             0,
           )
           .fromTo(
@@ -162,7 +296,7 @@ export function EkDinEkDukaan() {
             0.18,
           )
 
-          // Panel 2 — Dopahar: UPI QR stand pulses + ledger rows tick in
+          // Panel 2 — Dopahar: UPI QR stand pulses + translucent ledger rows tick in
           .fromTo(
             "[data-dopahar-counter] [data-kirana-qr-ring]",
             { scale: 0.72, opacity: 0.95, transformOrigin: "center center" },
@@ -188,7 +322,7 @@ export function EkDinEkDukaan() {
             0.66,
           )
 
-          // Panel 3 — Shaam: counter glows, diyas light one by one, question appears
+          // Panel 3 — Shaam: warm dusk glow rises, question chip floats in the empty sky
           .fromTo(
             "[data-shaam-glow]",
             { opacity: 0 },
@@ -196,28 +330,16 @@ export function EkDinEkDukaan() {
             1.42,
           )
           .fromTo(
-            "[data-shaam-diya] [data-diya-ignition]",
-            { scale: 0.18, opacity: 0 },
-            {
-              scale: 1,
-              opacity: 1,
-              duration: 0.28,
-              stagger: 0.12,
-              ease: "back.out(1.8)",
-            },
-            1.45,
-          )
-          .fromTo(
             "[data-shaam-question]",
             { opacity: 0, y: 12, scale: 0.97 },
             { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "expo.out" },
-            1.68,
+            1.6,
           )
 
           // Panel 4 — Raat: shutter settles half-down, answer card + mini teal bars + SQL chip
           .fromTo(
             "[data-raat-shutter] [data-shutter-curtain]",
-            { y: -52 },
+            { y: -62 },
             { y: 0, duration: 0.45, ease: "power2.out" },
             2.22,
           )
@@ -240,6 +362,37 @@ export function EkDinEkDukaan() {
             2.62,
           );
 
+        // Ambient radial-gradient flame flicker over Shaam photo's real diyas (paused off-screen)
+        const desktopFlameFlickers = gsap.utils.toArray<HTMLElement>("[data-shaam-flame-glow]").map(
+          (glow, idx) =>
+            gsap.fromTo(
+              glow,
+              { opacity: 0.36, scale: 0.92 },
+              {
+                opacity: 0.78,
+                scale: 1.1,
+                duration: 1.55 + (idx % 3) * 0.3,
+                delay: idx * 0.24,
+                repeat: -1,
+                yoyo: true,
+                ease: "sine.inOut",
+                paused: true,
+              },
+            ),
+        );
+
+        const pinFlickerSt = ScrollTrigger.create({
+          trigger: pinEl,
+          start: "top bottom",
+          end: "+=3600",
+          onToggle: (self) => {
+            desktopFlameFlickers.forEach((tw) => (self.isActive ? tw.play() : tw.pause()));
+          },
+        });
+        if (pinFlickerSt.isActive) {
+          desktopFlameFlickers.forEach((tw) => tw.play());
+        }
+
         const rafId = window.requestAnimationFrame(() => {
           ScrollTrigger.refresh();
         });
@@ -258,12 +411,13 @@ export function EkDinEkDukaan() {
       id="ek-din-ek-dukaan"
       ref={scopeRef}
       aria-label="Ek din, ek dukaan — one day in an Indian shop"
-      className="relative bg-khadi py-12 motion-safe:md:py-0"
+      className="relative py-12 motion-safe:md:py-0"
     >
       {/* Mobile / reduced-motion section heading */}
       <div className="mx-auto mb-8 max-w-6xl px-4 sm:px-6 motion-safe:md:hidden">
         <span className="text-xs font-semibold uppercase tracking-[0.18em] text-sindoor">
-          Ek din, ek dukaan · <span className="font-devanagari text-sm tracking-normal">एक दिन, एक दुकान</span>
+          Ek din, ek dukaan ·{" "}
+          <span className="font-devanagari text-sm tracking-normal">एक दिन, एक दुकान</span>
         </span>
         <h2 className="font-display mt-2 text-3xl font-semibold tracking-tight text-neel">
           One day, one shop.
@@ -273,64 +427,18 @@ export function EkDinEkDukaan() {
       {/* Pinned desktop stage (vertical stack on < 768px and under reduced motion) */}
       <div
         ref={pinRef}
-        className="relative overflow-hidden motion-safe:md:flex motion-safe:md:h-screen motion-safe:md:min-h-[640px] motion-safe:md:flex-col"
+        className="relative overflow-hidden motion-safe:md:h-screen motion-safe:md:min-h-[680px]"
       >
-        {/* Scrubbed multi-layer sky backdrop (desktop motion only) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 hidden motion-safe:md:block"
-        >
-          {/* Subah: soft rose-amber dawn */}
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,#FDEBD0_0%,#F8D19A_48%,#F6EFE3_100%)]" />
-          {/* Dopahar: bright golden midday */}
-          <div
-            data-sky-dopahar
-            className="absolute inset-0 bg-[linear-gradient(180deg,#FCE8AD_0%,#F6C36B_52%,#EFE0C4_100%)] opacity-0"
-          />
-          {/* Shaam: warm dusk terracotta & indigo */}
-          <div
-            data-sky-shaam
-            className="absolute inset-0 bg-[linear-gradient(180deg,#ED8B45_0%,#BA4D32_52%,#31456A_100%)] opacity-0"
-          />
-          {/* Raat: coastal night indigo */}
-          <div
-            data-sky-raat
-            className="absolute inset-0 bg-[linear-gradient(180deg,#23395B_0%,#16243B_58%,#0D192B_100%)] opacity-0"
-          >
-            {/* Quiet night sky star specks & soft crescent glow */}
-            <svg
-              viewBox="0 0 1200 400"
-              className="h-64 w-full opacity-75"
-              fill="none"
-            >
-              {[
-                [140, 88, 1.4],
-                [275, 56, 1.1],
-                [420, 110, 1.5],
-                [610, 68, 1.2],
-                [790, 96, 1.4],
-                [930, 52, 1.6],
-                [1080, 128, 1.2],
-              ].map(([cx, cy, r]) => (
-                <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} fill="#FFFDF9" fillOpacity="0.65" />
-              ))}
-              <path
-                d="M1040 72 A22 22 0 1 0 1068 98 A18 18 0 1 1 1040 72 Z"
-                fill="#FCE29C"
-                fillOpacity="0.82"
-              />
-            </svg>
-          </div>
-        </div>
-
-        {/* Desktop pinned header bar */}
-        <div className="relative z-20 hidden pt-18 motion-safe:md:block">
+        {/* Desktop pinned header bar floating over top edge */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 hidden pt-18 motion-safe:md:block">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-6">
             <div className="inline-flex items-center gap-2.5 rounded-full border border-zari/55 bg-ivory/90 px-4 py-1.5 shadow-xs backdrop-blur-xs">
               <span className="text-xs font-semibold uppercase tracking-[0.16em] text-sindoor">
                 Ek din, ek dukaan
               </span>
-              <span className="text-zari" aria-hidden="true">·</span>
+              <span className="text-zari" aria-hidden="true">
+                ·
+              </span>
               <span className="font-devanagari text-sm text-neel">
                 एक दिन, एक दुकान
               </span>
@@ -352,7 +460,7 @@ export function EkDinEkDukaan() {
         </div>
 
         {/* 4-panel horizontal track (vertical stack on mobile & reduced motion) */}
-        <div className="relative z-10 motion-safe:md:flex-1 motion-safe:md:overflow-hidden">
+        <div className="relative z-10 motion-safe:md:h-full motion-safe:md:overflow-hidden">
           <div
             data-ekdin-track
             className="mx-auto flex max-w-6xl flex-col gap-6 px-4 sm:px-6 motion-safe:md:mx-0 motion-safe:md:h-full motion-safe:md:w-[400%] motion-safe:md:max-w-none motion-safe:md:flex-row motion-safe:md:gap-0 motion-safe:md:px-0"
@@ -360,12 +468,49 @@ export function EkDinEkDukaan() {
             {/* PANEL 1: SUBAH (Morning) */}
             <article
               data-ekdin-panel="subah"
-              className="flex items-center rounded-3xl border border-zari/55 bg-[linear-gradient(180deg,#FDEBD0_0%,#F8D19A_52%,#F6EFE3_100%)] p-5 shadow-sm sm:p-8 motion-safe:md:h-full motion-safe:md:w-1/4 motion-safe:md:shrink-0 motion-safe:md:rounded-none motion-safe:md:border-0 motion-safe:md:bg-none motion-safe:md:p-0 motion-safe:md:shadow-none"
+              className="relative flex flex-col overflow-hidden rounded-3xl border border-zari/55 bg-[#FAF0DF] shadow-sm md:min-h-[580px] md:justify-center motion-safe:md:h-full motion-safe:md:min-h-0 motion-safe:md:w-1/4 motion-safe:md:shrink-0 motion-safe:md:rounded-none motion-safe:md:border-0 motion-safe:md:shadow-none"
             >
-              <div className="mx-auto grid w-full max-w-6xl items-center gap-8 motion-safe:md:grid-cols-12 motion-safe:md:px-6">
-                <div className="motion-safe:md:col-span-5">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-zari/60 bg-ivory/90 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-sindoor">
-                    01 · Subah · <span className="font-devanagari text-sm tracking-normal">सुबह</span>
+              {/* Photo stage: 4:5 crop on < 768px, full-panel background on >= 768px */}
+              <div className="relative aspect-[4/5] w-full overflow-hidden md:absolute md:inset-0 md:aspect-auto">
+                <div
+                  data-ekdin-photo
+                  className="relative -top-[10%] h-[120%] w-full will-change-transform"
+                >
+                  <Image
+                    src="/landing/chai-counter.webp"
+                    alt="Steaming glass of cutting chai on a sunlit wooden kirana counter beside a rolled-up teal steel shutter"
+                    fill
+                    sizes="100vw"
+                    quality={80}
+                    loading="lazy"
+                    placeholder="empty"
+                    className="object-cover object-[50%_center]"
+                  />
+                </div>
+
+                <DayToNightTintOverlay phase="subah" />
+
+                {/* Desktop left khadi gradient scrim for AA text contrast */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-[2] hidden bg-[linear-gradient(90deg,rgba(246,239,227,0.96)_0%,rgba(246,239,227,0.9)_35%,rgba(246,239,227,0.46)_52%,transparent_70%)] md:block"
+                />
+
+                {/* ShopShutter SVG rolls up over the photo at the start of the panel */}
+                <div
+                  data-subah-shutter
+                  className="pointer-events-none absolute inset-x-0 top-0 z-10 md:inset-x-auto md:top-6 md:right-6 md:left-[47%] md:max-w-[580px] motion-safe:md:top-[108px]"
+                >
+                  <ShopShutter openProgress={0.95} className="w-full" />
+                </div>
+              </div>
+
+              {/* Editorial copy: stacked below 4:5 photo on mobile, left column on desktop */}
+              <div className="relative z-20 p-5 sm:p-8 md:mx-auto md:w-full md:max-w-6xl md:px-6 md:py-16 motion-safe:md:pt-28 motion-safe:md:pb-20">
+                <div className="md:max-w-[43%]">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-zari/60 bg-ivory/95 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-sindoor">
+                    01 · Subah ·{" "}
+                    <span className="font-devanagari text-sm tracking-normal">सुबह</span>
                   </span>
                   <h3 className="font-display mt-3 text-2xl font-semibold tracking-tight text-neel sm:text-3xl lg:text-4xl">
                     Open shop. Upload last month&apos;s sheet.
@@ -377,7 +522,7 @@ export function EkDinEkDukaan() {
                   </p>
                   <div
                     data-subah-sheet
-                    className="mt-5 inline-flex items-center gap-3 rounded-xl border border-zari/65 bg-ivory px-3.5 py-2.5 shadow-2xs"
+                    className="mt-5 inline-flex items-center gap-3 rounded-xl border border-zari/65 bg-ivory px-3.5 py-2.5 shadow-xs"
                   >
                     <span className="rounded-md bg-mor/12 px-2 py-1 font-mono text-[11px] font-semibold text-mor">
                       .XLSX
@@ -392,72 +537,68 @@ export function EkDinEkDukaan() {
                     </div>
                   </div>
                 </div>
-
-                <div className="motion-safe:md:col-span-7">
-                  <div className="relative mx-auto max-w-[480px] overflow-hidden rounded-2xl border border-[#8E6536]/55 bg-gradient-to-b from-[#FAF0DF] to-[#EFE1C8] p-3 pt-4 shadow-[0_20px_44px_-18px_rgba(31,26,23,0.28)] sm:p-5">
-                    {/* Shop interior counter + steaming cutting chai */}
-                    <div className="relative pt-8 sm:pt-10">
-                      <KiranaCounter className="w-full" />
-                      <div className="absolute right-3 bottom-12 z-10 w-12 sm:right-6 sm:bottom-14 sm:w-14">
-                        <ChaiGlass className="w-full" />
-                      </div>
-                    </div>
-
-                    {/* Rolling steel ShopShutter across the top of the bay */}
-                    <div
-                      data-subah-shutter
-                      className="pointer-events-none absolute inset-x-2 top-1 z-20 sm:inset-x-4"
-                    >
-                      <ShopShutter openProgress={0.9} className="w-full" />
-                    </div>
-                  </div>
-                </div>
               </div>
             </article>
 
             {/* PANEL 2: DOPAHAR (Afternoon) */}
             <article
               data-ekdin-panel="dopahar"
-              className="flex items-center rounded-3xl border border-zari/55 bg-[linear-gradient(180deg,#FCE8AD_0%,#F6C36B_52%,#EFE0C4_100%)] p-5 shadow-sm sm:p-8 motion-safe:md:h-full motion-safe:md:w-1/4 motion-safe:md:shrink-0 motion-safe:md:rounded-none motion-safe:md:border-0 motion-safe:md:bg-none motion-safe:md:p-0 motion-safe:md:shadow-none"
+              className="relative flex flex-col overflow-hidden rounded-3xl border border-zari/55 bg-[#FAF0DF] shadow-sm md:min-h-[580px] md:justify-center motion-safe:md:h-full motion-safe:md:min-h-0 motion-safe:md:w-1/4 motion-safe:md:shrink-0 motion-safe:md:rounded-none motion-safe:md:border-0 motion-safe:md:shadow-none"
             >
-              <div className="mx-auto grid w-full max-w-6xl items-center gap-8 motion-safe:md:grid-cols-12 motion-safe:md:px-6">
-                <div className="motion-safe:md:col-span-5">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-zari/60 bg-ivory/90 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-sindoor">
-                    02 · Dopahar · <span className="font-devanagari text-sm tracking-normal">दोपहर</span>
-                  </span>
-                  <h3 className="font-display mt-3 text-2xl font-semibold tracking-tight text-neel sm:text-3xl lg:text-4xl">
-                    Sales pour in, by UPI and cash.
-                  </h3>
-                  <p className="mt-3 text-sm leading-6 text-ink sm:text-base sm:leading-7">
-                    Peak midday rush across the counter. Every QR scan and cash
-                    slip writes straight into the afternoon ledger.
-                  </p>
+              {/* Photo stage: 4:5 crop on < 768px, full-panel background on >= 768px */}
+              <div className="relative aspect-[4/5] w-full overflow-hidden md:absolute md:inset-0 md:aspect-auto">
+                <div
+                  data-ekdin-photo
+                  className="relative -top-[10%] h-[120%] w-full will-change-transform"
+                >
+                  <Image
+                    src="/landing/ledger-open.webp"
+                    alt="An open red cloth bahi-khata ledger beside a brass balance scale and coins on a sunlit wooden desk"
+                    fill
+                    sizes="100vw"
+                    quality={80}
+                    loading="lazy"
+                    placeholder="empty"
+                    className="object-cover object-[46%_center] md:object-center"
+                  />
                 </div>
 
-                <div className="space-y-3 motion-safe:md:col-span-7">
-                  {/* Live ticking ledger rows */}
-                  <div className="mx-auto max-w-[480px] rounded-2xl border border-zari/65 bg-ivory/95 p-3.5 shadow-sm">
-                    <div className="mb-2 flex items-center justify-between border-b border-sindoor/20 pb-1.5 text-[11px] font-medium text-ink-soft">
+                <DayToNightTintOverlay phase="dopahar" />
+
+                {/* Contrast scrims: bottom on mobile photo overlay, left on desktop */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-3/5 bg-gradient-to-t from-ink/45 via-ink/10 to-transparent md:hidden"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-[2] hidden bg-[linear-gradient(90deg,rgba(246,239,227,0.96)_0%,rgba(246,239,227,0.9)_35%,rgba(246,239,227,0.44)_52%,transparent_70%)] md:block"
+                />
+
+                {/* Translucent ledger card + pulsing UPI QR stand actor */}
+                <div className="absolute inset-x-3 bottom-3 z-10 flex items-end gap-2.5 md:inset-y-0 md:right-6 md:left-[45%] md:items-center md:justify-center md:gap-4 motion-safe:md:pt-24 motion-safe:md:pb-16">
+                  <div className="min-w-0 flex-1 rounded-2xl border border-zari/70 bg-ivory/85 p-2.5 shadow-[0_20px_48px_-16px_rgba(31,26,23,0.34)] backdrop-blur-md sm:max-w-[440px] md:p-4">
+                    <div className="mb-1.5 flex items-center justify-between border-b border-sindoor/20 pb-1 text-[10px] font-medium text-ink-soft md:mb-2 md:pb-1.5 md:text-[11px]">
                       <span className="font-mono uppercase tracking-wider text-neel">
                         Midday Cash &amp; UPI Stream
                       </span>
-                      <span className="rounded-full bg-mor/12 px-2 py-0.5 font-mono text-[10px] font-semibold text-mor">
+                      <span className="rounded-full bg-mor/12 px-2 py-0.5 font-mono text-[9.5px] font-semibold text-mor md:text-[10px]">
                         LIVE TALLY
                       </span>
                     </div>
-                    <ul className="space-y-1.5">
+                    <ul className="space-y-1 md:space-y-1.5">
                       {DOPAHAR_ROWS.map((row) => (
                         <li
                           key={row.id}
                           data-dopahar-row
-                          className="flex items-center justify-between gap-2 rounded-lg bg-khadi/65 px-2.5 py-1.5 text-xs"
+                          className="flex items-center justify-between gap-2 rounded-lg bg-khadi/80 px-2 py-1 text-[11px] md:px-2.5 md:py-1.5 md:text-xs"
                         >
-                          <div className="flex min-w-0 items-center gap-2">
-                            <span className="font-mono text-[10px] text-ink-soft">
+                          <div className="flex min-w-0 items-center gap-1.5 md:gap-2">
+                            <span className="font-mono text-[9.5px] text-ink-soft md:text-[10px]">
                               {row.id}
                             </span>
                             <span
-                              className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
+                              className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[9.5px] font-semibold md:text-[10px] ${
                                 row.mode === "UPI"
                                   ? "bg-mor/15 text-mor"
                                   : "bg-haldi/25 text-ink"
@@ -477,13 +618,30 @@ export function EkDinEkDukaan() {
                     </ul>
                   </div>
 
-                  {/* KiranaCounter with pulsing blank UPI QR stand */}
+                  {/* Pulsing blank UPI QR stand docked beside the ledger card */}
                   <div
                     data-dopahar-counter
-                    className="mx-auto max-w-[390px] rounded-2xl border border-zari/50 bg-ivory/65 px-3 pt-2 pb-1"
+                    className="shrink-0 rounded-2xl border border-zari/70 bg-ivory/90 p-2 shadow-lg backdrop-blur-sm md:p-3"
                   >
-                    <KiranaCounter pulseQr pulseMode="external" className="w-full" />
+                    <UpiQrStand pulseQr pulseMode="external" className="w-12 md:w-20" />
                   </div>
+                </div>
+              </div>
+
+              {/* Editorial copy: stacked below 4:5 photo on mobile, left column on desktop */}
+              <div className="relative z-20 p-5 sm:p-8 md:mx-auto md:w-full md:max-w-6xl md:px-6 md:py-16 motion-safe:md:pt-28 motion-safe:md:pb-20">
+                <div className="md:max-w-[43%]">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-zari/60 bg-ivory/95 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-sindoor">
+                    02 · Dopahar ·{" "}
+                    <span className="font-devanagari text-sm tracking-normal">दोपहर</span>
+                  </span>
+                  <h3 className="font-display mt-3 text-2xl font-semibold tracking-tight text-neel sm:text-3xl lg:text-4xl">
+                    Sales pour in, by UPI and cash.
+                  </h3>
+                  <p className="mt-3 text-sm leading-6 text-ink sm:text-base sm:leading-7">
+                    Peak midday rush across the counter. Every QR scan and cash
+                    slip writes straight into the afternoon ledger.
+                  </p>
                 </div>
               </div>
             </article>
@@ -491,51 +649,93 @@ export function EkDinEkDukaan() {
             {/* PANEL 3: SHAAM (Evening) */}
             <article
               data-ekdin-panel="shaam"
-              className="flex items-center rounded-3xl border border-zari/55 bg-[linear-gradient(180deg,#ED8B45_0%,#BA4D32_52%,#31456A_100%)] p-5 shadow-sm sm:p-8 motion-safe:md:h-full motion-safe:md:w-1/4 motion-safe:md:shrink-0 motion-safe:md:rounded-none motion-safe:md:border-0 motion-safe:md:bg-none motion-safe:md:p-0 motion-safe:md:shadow-none"
+              className="relative flex flex-col overflow-hidden rounded-3xl border border-zari/55 bg-[#1B2B45] text-khadi shadow-sm md:min-h-[580px] md:justify-center motion-safe:md:h-full motion-safe:md:min-h-0 motion-safe:md:w-1/4 motion-safe:md:shrink-0 motion-safe:md:rounded-none motion-safe:md:border-0 motion-safe:md:shadow-none"
             >
-              <div className="mx-auto grid w-full max-w-6xl items-center gap-8 motion-safe:md:grid-cols-12 motion-safe:md:px-6">
-                <div className="rounded-2xl border border-zari/65 bg-ivory/95 p-5 shadow-md backdrop-blur-xs motion-safe:md:col-span-5 sm:p-6">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-zari/60 bg-khadi px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-sindoor">
-                    03 · Shaam · <span className="font-devanagari text-sm tracking-normal">शाम</span>
-                  </span>
-                  <h3 className="font-display mt-3 text-2xl font-semibold tracking-tight text-neel sm:text-3xl">
-                    Ask: &lsquo;Aaj sabse zyada kya bika?&rsquo; (what sold most today?)
-                  </h3>
-                  <p className="mt-3 text-sm leading-6 text-ink-soft sm:text-base">
-                    Evening diyas light one by one across the shopfront. Ask in
-                    natural Hinglish without flipping through a single register.
-                  </p>
+              {/* Photo stage: 4:5 crop on < 768px, full-panel background on >= 768px */}
+              <div className="relative aspect-[4/5] w-full overflow-hidden md:absolute md:inset-0 md:aspect-auto">
+                <div
+                  data-ekdin-photo
+                  className="relative -top-[10%] h-[120%] w-full will-change-transform"
+                >
+                  <Image
+                    src="/landing/diyas-dusk.webp"
+                    alt="Row of lit clay diyas with marigold petals glowing on a rooftop parapet at dusk"
+                    fill
+                    sizes="100vw"
+                    quality={80}
+                    loading="lazy"
+                    placeholder="empty"
+                    className="object-cover object-[35%_center] md:object-center"
+                  />
+                </div>
+
+                <DayToNightTintOverlay phase="shaam" />
+
+                {/* Subtle animated warm radial-gradient glow over the photo's real diya flames */}
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2]">
+                  <div
+                    data-shaam-glow
+                    className="absolute inset-0 bg-[radial-gradient(ellipse_56%_36%_at_34%_72%,rgba(255,214,122,0.28)_0%,rgba(242,140,40,0.1)_55%,transparent_100%)]"
+                  />
+                  {SHAAM_FLAME_GLOWS.map((flame) => (
+                    <div
+                      key={flame.left}
+                      data-shaam-flame-glow
+                      style={{ left: flame.left, top: flame.top }}
+                      className={`absolute hidden -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,232,148,0.68)_0%,rgba(242,140,40,0.26)_45%,transparent_72%)] opacity-55 mix-blend-screen will-change-transform md:block ${flame.size}`}
+                    />
+                  ))}
+                  {/* Soft ember halos aligned to the foreground flames on mobile 4:5 crop */}
+                  <div
+                    data-shaam-flame-glow
+                    style={{ left: "26%", top: "65%" }}
+                    className="absolute h-20 w-20 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,228,140,0.62)_0%,rgba(242,140,40,0.22)_48%,transparent_75%)] opacity-55 mix-blend-screen will-change-transform md:hidden"
+                  />
+                  <div
+                    data-shaam-flame-glow
+                    style={{ left: "76%", top: "69%" }}
+                    className="absolute h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,228,140,0.66)_0%,rgba(242,140,40,0.24)_48%,transparent_75%)] opacity-55 mix-blend-screen will-change-transform md:hidden"
+                  />
+                </div>
+
+                {/* Scrims for AA text contrast */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-1/3 bg-gradient-to-b from-[#131F33]/55 to-transparent md:hidden"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-[2] hidden bg-[linear-gradient(90deg,rgba(19,31,51,0.92)_0%,rgba(26,41,66,0.78)_36%,rgba(26,41,66,0.26)_54%,transparent_70%)] md:block"
+                />
+
+                {/* Question chip floating in the empty dusk sky */}
+                <div className="pointer-events-none absolute inset-x-4 top-4 z-10 flex justify-end md:inset-x-auto md:top-10 md:right-8 md:left-[48%] motion-safe:md:top-28">
                   <div
                     data-shaam-question
-                    className="mt-4 rounded-xl rounded-br-xs bg-sindoor px-4 py-2.5 text-sm font-medium text-khadi shadow-xs"
+                    className="max-w-xs rounded-xl rounded-br-xs border border-zari/55 bg-sindoor px-4 py-2.5 text-sm font-medium text-khadi shadow-[0_16px_36px_-10px_rgba(12,18,32,0.72)]"
                   >
                     <span>&ldquo;Aaj sabse zyada kya bika?&rdquo;</span>
-                    <span className="font-devanagari mt-0.5 block text-xs text-khadi/85">
+                    <span className="font-devanagari mt-0.5 block text-xs text-khadi/90">
                       आज सबसे ज़्यादा क्या बिका?
                     </span>
                   </div>
                 </div>
+              </div>
 
-                <div className="motion-safe:md:col-span-7">
-                  <div className="relative mx-auto max-w-[480px] overflow-hidden rounded-2xl border border-zari/55 bg-[#23395B]/90 px-4 pt-4 pb-3 shadow-[0_24px_50px_-18px_rgba(16,24,42,0.55)]">
-                    {/* Warm dusk lamp wash illuminating the counter */}
-                    <div
-                      data-shaam-glow
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_65%,rgba(255,214,122,0.34)_0%,rgba(242,140,40,0.12)_55%,transparent_100%)]"
-                    />
-                    <div className="relative z-10">
-                      <KiranaCounter eveningGlow className="w-full" />
-                    </div>
-                    {/* 4 diyas along the counter edge that light one by one */}
-                    <div className="relative z-20 -mt-3 flex items-end justify-around border-t border-zari/30 pt-2">
-                      {SHAAM_DIYA_PHASES.map((phase) => (
-                        <div key={phase} data-shaam-diya>
-                          <Diya phase={phase} size="sm" />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+              {/* Editorial copy: stacked below 4:5 photo on mobile, left column on desktop */}
+              <div className="relative z-20 p-5 sm:p-8 md:mx-auto md:w-full md:max-w-6xl md:px-6 md:py-16 motion-safe:md:pt-28 motion-safe:md:pb-20">
+                <div className="md:max-w-[43%]">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-zari/55 bg-[#1B2F4D]/95 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-haldi">
+                    03 · Shaam ·{" "}
+                    <span className="font-devanagari text-sm tracking-normal">शाम</span>
+                  </span>
+                  <h3 className="font-display mt-3 text-2xl font-semibold tracking-tight text-khadi sm:text-3xl lg:text-4xl">
+                    Ask: &lsquo;Aaj sabse zyada kya bika?&rsquo; (what sold most today?)
+                  </h3>
+                  <p className="mt-3 text-sm leading-6 text-khadi/90 sm:text-base sm:leading-7">
+                    Evening diyas light one by one across the shopfront. Ask in
+                    natural Hinglish without flipping through a single register.
+                  </p>
                 </div>
               </div>
             </article>
@@ -543,38 +743,65 @@ export function EkDinEkDukaan() {
             {/* PANEL 4: RAAT (Night) */}
             <article
               data-ekdin-panel="raat"
-              className="flex items-center rounded-3xl border border-zari/55 bg-[linear-gradient(180deg,#23395B_0%,#16243B_60%,#0D192B_100%)] p-5 shadow-sm sm:p-8 motion-safe:md:h-full motion-safe:md:w-1/4 motion-safe:md:shrink-0 motion-safe:md:rounded-none motion-safe:md:border-0 motion-safe:md:bg-none motion-safe:md:p-0 motion-safe:md:shadow-none"
+              className="relative flex flex-col overflow-hidden rounded-3xl border border-zari/55 bg-[#111E33] text-khadi shadow-sm md:min-h-[580px] md:justify-center motion-safe:md:h-full motion-safe:md:min-h-0 motion-safe:md:w-1/4 motion-safe:md:shrink-0 motion-safe:md:rounded-none motion-safe:md:border-0 motion-safe:md:shadow-none"
             >
-              <div className="mx-auto grid w-full max-w-6xl items-center gap-8 motion-safe:md:grid-cols-12 motion-safe:md:px-6">
-                <div className="motion-safe:md:col-span-5">
+              {/* Photo stage: 4:5 crop on < 768px, full-panel background on >= 768px */}
+              <div className="relative aspect-[4/5] w-full overflow-hidden md:absolute md:inset-0 md:aspect-auto">
+                <div
+                  data-ekdin-photo
+                  className="relative -top-[10%] h-[120%] w-full will-change-transform"
+                >
+                  <Image
+                    src="/landing/kirana-dusk.webp"
+                    alt="Interior of a traditional kirana shop with dal jars and a brass scale on a wooden counter lit by one warm bulb"
+                    fill
+                    sizes="100vw"
+                    quality={80}
+                    loading="lazy"
+                    placeholder="empty"
+                    className="object-cover object-[68%_center] md:object-center"
+                  />
+                </div>
+
+                <DayToNightTintOverlay phase="raat" />
+
+                {/* Left night-indigo scrim over empty wall for AA legibility */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-[2] hidden bg-[linear-gradient(90deg,rgba(13,25,43,0.95)_0%,rgba(16,31,54,0.86)_38%,rgba(16,31,54,0.28)_55%,transparent_72%)] md:block"
+                />
+
+                {/* ShopShutter half down from the top */}
+                <div
+                  data-raat-shutter
+                  className="pointer-events-none absolute inset-x-0 top-0 z-10 md:inset-x-auto md:top-6 md:right-6 md:left-[48%] md:max-w-[540px] motion-safe:md:top-[104px]"
+                >
+                  <ShopShutter openProgress={0.5} className="w-full" />
+                </div>
+              </div>
+
+              {/* Editorial copy + Munshi answer card in the empty left third (desktop) / below photo (mobile) */}
+              <div className="relative z-20 p-5 sm:p-8 md:mx-auto md:w-full md:max-w-6xl md:px-6 md:py-12 motion-safe:md:pt-26 motion-safe:md:pb-18">
+                <div className="md:max-w-[43%]">
                   <span className="inline-flex items-center gap-2 rounded-full border border-zari/50 bg-[#1B2F4D] px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-haldi">
-                    04 · Raat · <span className="font-devanagari text-sm tracking-normal">रात</span>
+                    04 · Raat ·{" "}
+                    <span className="font-devanagari text-sm tracking-normal">रात</span>
                   </span>
-                  <h3 className="font-display mt-3 text-2xl font-semibold tracking-tight text-khadi sm:text-3xl lg:text-4xl">
+                  <h3 className="font-display mt-2.5 text-2xl font-semibold tracking-tight text-khadi sm:text-3xl">
                     Munshi answers, with the proof.
                   </h3>
-                  <p className="mt-3 text-sm leading-6 text-khadi/85 sm:text-base sm:leading-7">
+                  <p className="mt-2 text-sm leading-6 text-khadi/90">
                     Shutter half drawn for the night. Close your day with the
                     exact figure, a clean breakdown, and inspectable read-only
                     SQL.
                   </p>
-                </div>
-
-                <div className="relative mx-auto w-full max-w-[490px] space-y-2.5 motion-safe:md:col-span-7">
-                  {/* Quiet night storefront with shutter half down */}
-                  <div
-                    data-raat-shutter
-                    className="mx-auto max-w-[235px] overflow-hidden rounded-xl border border-zari/40 bg-[#111E33] px-2 pt-1.5 shadow-md"
-                  >
-                    <ShopShutter openProgress={0.5} className="w-full" />
-                  </div>
 
                   {/* Munshi answer card: mini mor-teal bar chart + SQL chip */}
                   <div
                     data-raat-card
-                    className="rounded-2xl border border-zari/75 bg-ivory p-4 shadow-[0_20px_48px_-16px_rgba(8,14,26,0.65)] sm:p-5"
+                    className="mt-4 rounded-2xl border border-zari/75 bg-ivory/95 p-3.5 text-ink shadow-[0_20px_48px_-16px_rgba(8,14,26,0.7)] backdrop-blur-sm sm:p-4"
                   >
-                    <div className="flex items-center justify-between gap-2 border-b border-zari/35 pb-2.5">
+                    <div className="flex items-center justify-between gap-2 border-b border-zari/35 pb-2">
                       <span className="text-xs font-semibold text-neel">
                         Sona Masoori Rice led today — ₹18,450 (24 bills)
                       </span>
@@ -584,10 +811,10 @@ export function EkDinEkDukaan() {
                     </div>
 
                     {/* Mini mor-teal bar chart */}
-                    <div className="mt-3 rounded-xl border border-zari/35 bg-khadi/50 p-2.5">
+                    <div className="mt-2.5 rounded-xl border border-zari/35 bg-khadi/60 p-2">
                       <svg
                         viewBox="0 0 280 96"
-                        className="h-22 w-full"
+                        className="h-18 w-full"
                         role="img"
                         aria-label="Bar chart of top items sold today: Rice 18.4k, Oil 11.2k, Coffee 8.9k, Jaggery 6.4k"
                       >
@@ -631,7 +858,7 @@ export function EkDinEkDukaan() {
                     {/* SQL chip */}
                     <div
                       data-raat-sql
-                      className="mt-2.5 flex items-center justify-between gap-2 rounded-lg border border-zari/45 bg-khadi px-3 py-2"
+                      className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-zari/45 bg-khadi px-2.5 py-1.5"
                     >
                       <code className="truncate font-mono text-[11px] text-ink">
                         SELECT item, SUM(amount) FROM daily_sales GROUP BY 1 ORDER BY 2 DESC LIMIT 4;
@@ -647,8 +874,8 @@ export function EkDinEkDukaan() {
           </div>
         </div>
 
-        {/* Bottom Kolam progress line (desktop pinned mode) */}
-        <div className="relative z-20 hidden pb-5 motion-safe:md:block">
+        {/* Bottom Kolam progress line floating over bottom edge (desktop pinned mode) */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 hidden pb-5 motion-safe:md:block">
           <div className="mx-auto max-w-3xl px-6">
             <div className="flex items-center gap-4 rounded-full border border-zari/60 bg-ivory/90 px-5 py-2 shadow-sm backdrop-blur-xs">
               <div className="flex shrink-0 items-center gap-3 text-[11px] font-medium">

@@ -130,7 +130,7 @@ export function MadeForSection() {
     <section
       ref={scopeRef}
       aria-label="Made for Indian commerce"
-      className="bg-khadi-deep/75 py-12 sm:py-16"
+      className="bg-khadi-deep/45 py-12 sm:py-16"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">

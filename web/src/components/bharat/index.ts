@@ -1,7 +1,7 @@
 export { ChaiGlass, type ChaiGlassProps } from "./ChaiGlass";
 export { Diya, type DiyaProps } from "./Diya";
 export { Jharokha, type JharokhaProps } from "./Jharokha";
-export { KiranaCounter, type KiranaCounterProps } from "./KiranaCounter";
+export { KiranaCounter, UpiQrStand, type KiranaCounterProps, type UpiQrStandProps } from "./KiranaCounter";
 export { MangaloreTiles, type MangaloreTilesProps } from "./MangaloreTiles";
 export { MarigoldPetals, type MarigoldPetalsProps } from "./MarigoldPetals";
 export { Palms, type PalmsProps } from "./Palms";

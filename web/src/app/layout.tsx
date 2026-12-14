@@ -67,22 +67,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${fraunces.variable} ${inter.variable} ${tiroDevanagari.variable} ${notoKannada.variable} ${notoTamil.variable} ${notoBengali.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="relative min-h-full bg-khadi text-ink flex flex-col selection:bg-haldi/35 selection:text-ink">
-        {/* Handmade khadi paper grain at 4% opacity */}
-        <svg
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-50 h-full w-full opacity-[0.04]"
-        >
-          <filter id="khadi-paper-grain">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.8"
-              numOctaves="3"
-              stitchTiles="stitch"
-            />
-            <feColorMatrix type="saturate" values="0" />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#khadi-paper-grain)" />
-        </svg>
         {children}
       </body>
     </html>
