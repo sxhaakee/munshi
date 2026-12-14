@@ -18,8 +18,8 @@ export function HeroSection() {
       mm.add("(prefers-reduced-motion: reduce)", () => {
         gsap.from("[data-hero-fade]", {
           opacity: 0,
-          duration: 0.45,
-          stagger: 0.05,
+          duration: 0.35,
+          stagger: 0.03,
           ease: "power2.out",
         });
       });
@@ -34,18 +34,18 @@ export function HeroSection() {
           gsap.from(split.lines, {
             yPercent: 100,
             opacity: 0,
-            duration: 0.9,
-            stagger: 0.08,
+            duration: 0.65,
+            stagger: { amount: 0.16 },
             ease: "expo.out",
           });
         }
 
         gsap.from("[data-hero-fade]", {
-          y: 18,
+          y: 14,
           opacity: 0,
-          duration: 0.75,
-          stagger: 0.07,
-          delay: 0.12,
+          duration: 0.55,
+          stagger: 0.04,
+          delay: 0.05,
           ease: "expo.out",
         });
 
@@ -95,7 +95,7 @@ export function HeroSection() {
 
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-6 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:pt-10">
         {/* Left editorial column */}
-        <div className="lg:col-span-6">
+        <div className="relative z-10 lg:col-span-6">
           <div
             data-hero-fade
             className="inline-flex items-center gap-2 rounded-full border border-zari/60 bg-ivory px-3.5 py-1 text-xs font-medium text-neel shadow-2xs"

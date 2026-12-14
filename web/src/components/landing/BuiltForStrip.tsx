@@ -67,7 +67,7 @@ export function BuiltForStrip() {
           ease: "expo.out",
           scrollTrigger: {
             trigger: scopeRef.current,
-            start: "top 86%",
+            start: "top 92%",
             once: true,
           },
         });

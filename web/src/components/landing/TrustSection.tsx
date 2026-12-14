@@ -47,7 +47,7 @@ export function TrustSection() {
           ease: "expo.out",
           scrollTrigger: {
             trigger: "[data-trust-grid]",
-            start: "top 85%",
+            start: "top 92%",
             once: true,
           },
         });

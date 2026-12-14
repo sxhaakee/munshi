@@ -1,10 +1,16 @@
 "use client";
 
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import { ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
 
 export function Padlock({ className = "" }: { className?: string }) {
   const scopeRef = useRef<HTMLDivElement>(null);
+  const uid = useId().replace(/:/g, "");
+  const bodyGradId = `${uid}-tala-body`;
+  const sheenGradId = `${uid}-tala-sheen`;
+  const shackleGradId = `${uid}-tala-shackle`;
+  const shadowGradId = `${uid}-tala-shadow`;
+  const bandGradId = `${uid}-tala-band`;
 
   useGSAP(
     () => {
@@ -14,26 +20,39 @@ export function Padlock({ className = "" }: { className?: string }) {
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: scopeRef.current,
-            start: "top 82%",
+            start: "top 90%",
             once: true,
           },
         });
 
+        // Subtle mechanical shackle click into the brass body
         tl.from("[data-lock-shackle]", {
-          y: -12,
-          duration: 0.7,
-          ease: "expo.out",
-        }).from(
-          "[data-lock-clasp]",
-          {
-            scale: 0.85,
-            opacity: 0,
-            transformOrigin: "center",
-            duration: 0.45,
-            ease: "expo.out",
-          },
-          "-=0.25",
-        );
+          y: -9,
+          duration: 0.24,
+          ease: "power3.in",
+        })
+          .to("[data-lock-shackle]", {
+            y: -1.5,
+            duration: 0.08,
+            ease: "power1.out",
+          })
+          .to("[data-lock-shackle]", {
+            y: 0,
+            duration: 0.1,
+            ease: "power2.in",
+          })
+          .fromTo(
+            "[data-lock-escutcheon]",
+            { scale: 0.96, rotation: -3 },
+            {
+              scale: 1,
+              rotation: 0,
+              transformOrigin: "center center",
+              duration: 0.28,
+              ease: "back.out(2.2)",
+            },
+            "-=0.14",
+          );
       });
     },
     { scope: scopeRef },
@@ -42,114 +61,166 @@ export function Padlock({ className = "" }: { className?: string }) {
   return (
     <div ref={scopeRef} className={className} aria-hidden="true">
       <svg
-        viewBox="0 0 180 190"
-        className="h-36 w-36 sm:h-44 sm:w-44"
+        viewBox="0 0 180 200"
+        className="h-40 w-40 sm:h-48 sm:w-48"
         fill="none"
       >
         <defs>
-          <linearGradient id="brass-body" x1="25" y1="70" x2="155" y2="170" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#E3A018" />
-            <stop offset="45%" stopColor="#C9A227" />
-            <stop offset="100%" stopColor="#8E6B10" />
+          <radialGradient id={shadowGradId} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#1F1A17" stopOpacity="0.22" />
+            <stop offset="65%" stopColor="#1F1A17" stopOpacity="0.09" />
+            <stop offset="100%" stopColor="#1F1A17" stopOpacity="0" />
+          </radialGradient>
+
+          <linearGradient id={shackleGradId} x1="48" y1="16" x2="132" y2="82" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#F8E3A0" />
+            <stop offset="35%" stopColor="#D9A738" />
+            <stop offset="72%" stopColor="#9A6B12" />
+            <stop offset="100%" stopColor="#5D3E07" />
           </linearGradient>
-          <linearGradient id="brass-shackle" x1="50" y1="18" x2="130" y2="80" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#EDE2CF" />
-            <stop offset="45%" stopColor="#C9A227" />
-            <stop offset="100%" stopColor="#7C5D0E" />
+
+          <linearGradient id={bodyGradId} x1="34" y1="74" x2="146" y2="178" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#F5D67B" />
+            <stop offset="28%" stopColor="#DDA839" />
+            <stop offset="65%" stopColor="#B8811A" />
+            <stop offset="100%" stopColor="#6E4909" />
+          </linearGradient>
+
+          <radialGradient id={sheenGradId} cx="34%" cy="28%" r="55%">
+            <stop offset="0%" stopColor="#FFF7D6" stopOpacity="0.58" />
+            <stop offset="55%" stopColor="#F5D67B" stopOpacity="0.12" />
+            <stop offset="100%" stopColor="#6E4909" stopOpacity="0" />
+          </radialGradient>
+
+          <linearGradient id={bandGradId} x1="34" y1="104" x2="146" y2="104" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#8F6310" />
+            <stop offset="30%" stopColor="#F2CE6E" />
+            <stop offset="50%" stopColor="#FFF0B8" />
+            <stop offset="70%" stopColor="#DDA839" />
+            <stop offset="100%" stopColor="#7A520B" />
           </linearGradient>
         </defs>
 
         {/* Soft ground shadow */}
-        <ellipse cx="90" cy="176" rx="52" ry="7" fill="#1F1A17" fillOpacity="0.1" />
+        <ellipse cx="90" cy="186" rx="54" ry="10" fill={`url(#${shadowGradId})`} />
 
-        {/* Brass shackle */}
+        {/* Thick Aligarh-style brass shackle */}
         <g data-lock-shackle>
           <path
-            d="M54 84 V54 C54 32 70 20 90 20 C110 20 126 32 126 54 V84"
-            stroke="url(#brass-shackle)"
+            d="M58 86 V50 C58 28 72 18 90 18 C108 18 122 28 122 50 V86"
+            stroke="#5D3E07"
+            strokeWidth="17"
+            strokeLinecap="round"
+          />
+          <path
+            d="M58 86 V50 C58 28 72 18 90 18 C108 18 122 28 122 50 V86"
+            stroke={`url(#${shackleGradId})`}
             strokeWidth="14"
             strokeLinecap="round"
           />
+          {/* Specular highlight along outer curve of shackle */}
           <path
-            d="M54 84 V54 C54 32 70 20 90 20 C110 20 126 32 126 54 V84"
-            stroke="#FFFDF9"
-            strokeOpacity="0.35"
-            strokeWidth="2.5"
+            d="M55 78 V50 C55 31 69 21 90 21 C101 21 111 24 117 31"
+            stroke="#FFF9E3"
+            strokeOpacity="0.55"
+            strokeWidth="2.4"
             strokeLinecap="round"
           />
         </g>
 
-        {/* Traditional Indian heavy rectangular/chamfered brass body */}
-        <rect
-          x="32"
-          y="74"
-          width="116"
-          height="94"
-          rx="16"
-          fill="url(#brass-body)"
-          stroke="#6F510B"
-          strokeWidth="2"
+        {/* Brass shoulder collars where shackle seats */}
+        <rect x="49" y="71" width="18" height="8" rx="3" fill="#B8811A" stroke="#5D3E07" strokeWidth="1.2" />
+        <rect x="113" y="71" width="18" height="8" rx="3" fill="#B8811A" stroke="#5D3E07" strokeWidth="1.2" />
+
+        {/* Traditional mango / teardrop-shaped heavy brass tala body */}
+        <path
+          d="M90 74 C126 74, 148 84, 146 112 C144 144, 122 178, 90 178 C58 178, 36 144, 34 112 C32 84, 54 74, 90 74 Z"
+          fill={`url(#${bodyGradId})`}
+          stroke="#5D3E07"
+          strokeWidth="2.2"
         />
 
-        {/* Engraved inner border */}
-        <rect
-          x="42"
-          y="84"
-          width="96"
-          height="74"
-          rx="10"
-          fill="none"
-          stroke="#FFFDF9"
-          strokeOpacity="0.4"
-          strokeWidth="1.2"
-          strokeDasharray="4 3"
+        {/* Soft specular brass highlight */}
+        <path
+          d="M90 75 C125 75, 147 85, 145 112 C143 143, 121 177, 90 177 C59 177, 37 143, 35 112 C33 85, 55 75, 90 75 Z"
+          fill={`url(#${sheenGradId})`}
         />
 
-        {/* Four corner rivets */}
-        {[
-          [49, 91],
-          [131, 91],
-          [49, 151],
-          [131, 151],
-        ].map(([cx, cy]) => (
-          <circle
-            key={`${cx}-${cy}`}
-            cx={cx}
-            cy={cy}
-            r="3.2"
-            fill="#6F510B"
-            stroke="#F6EFE3"
+        {/* Subtle inner engraved contour line */}
+        <path
+          d="M90 80 C121 80, 141 88, 139.5 112 C137.5 140, 118 171, 90 171 C62 171, 42.5 140, 40.5 112 C39 88, 59 80, 90 80 Z"
+          stroke="#FFF5CC"
+          strokeOpacity="0.35"
+          strokeWidth="1"
+        />
+
+        {/* Engraved floral band across the midsection */}
+        <g>
+          <path
+            d="M35.5 101 Q90 107 144.5 101 L145.5 115 Q90 121 34.5 115 Z"
+            fill={`url(#${bandGradId})`}
+            fillOpacity="0.45"
+            stroke="#6E4909"
+            strokeWidth="1.2"
+          />
+          <path
+            d="M36 104 Q90 110 144 104"
+            stroke="#FFF4C8"
+            strokeOpacity="0.48"
             strokeWidth="0.9"
           />
-        ))}
-
-        {/* Escutcheon plate & keyhole */}
-        <g data-lock-clasp>
-          <rect
-            x="72"
-            y="100"
-            width="36"
-            height="44"
-            rx="18"
-            fill="#23395B"
-            stroke="#F6EFE3"
-            strokeOpacity="0.5"
-            strokeWidth="1.4"
+          <path
+            d="M35.5 112 Q90 118 144.5 112"
+            stroke="#5D3E07"
+            strokeOpacity="0.55"
+            strokeWidth="0.9"
           />
-          <circle cx="90" cy="116" r="6" fill="#1F1A17" />
-          <path d="M86.5 119 L85 135 H95 L93.5 119 Z" fill="#1F1A17" />
+
+          {/* Engraved floral & vine motif along the band */}
+          {[52, 71, 90, 109, 128].map((cx) => (
+            <g key={cx} transform={`translate(${cx}, 109.5)`}>
+              <path
+                d="M0 -4 C2.5 -2, 2.5 2, 0 4 C-2.5 2, -2.5 -2, 0 -4 Z"
+                fill="#5D3E07"
+                fillOpacity="0.55"
+              />
+              <path
+                d="M-5 0 C-2.5 -2, -1 -2, 0 0 C-1 2, -2.5 2, -5 0 Z M5 0 C2.5 -2, 1 -2, 0 0 C1 2, 2.5 2, 5 0 Z"
+                stroke="#5D3E07"
+                strokeOpacity="0.6"
+                strokeWidth="0.85"
+                fill="none"
+              />
+              <circle cx="0" cy="0" r="1.1" fill="#FFF2BA" />
+            </g>
+          ))}
         </g>
 
-        {/* Sindoor wax seal stamp accent on corner */}
-        <g transform="translate(132, 146)">
-          <circle cx="0" cy="0" r="14" fill="#B3261E" stroke="#C9A227" strokeWidth="1.5" />
+        {/* Side brass rivets */}
+        <circle cx="48" cy="91" r="2.6" fill="#6E4909" stroke="#F8E3A0" strokeWidth="0.8" />
+        <circle cx="132" cy="91" r="2.6" fill="#6E4909" stroke="#F8E3A0" strokeWidth="0.8" />
+
+        {/* Decorative Mughal-arched keyhole escutcheon */}
+        <g data-lock-escutcheon>
+          {/* Scalloped / cusped brass escutcheon border */}
           <path
-            d="M-5 0.5 L-1.5 4 L5.5 -3.5"
-            stroke="#F6EFE3"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            d="M90 121 C96 121, 101 124, 104 128 C108 131, 109 138, 107 146 C105 154, 98 163, 90 165 C82 163, 75 154, 73 146 C71 138, 72 131, 76 128 C79 124, 84 121, 90 121 Z"
+            fill="#23395B"
+            stroke="#F6D983"
+            strokeWidth="1.6"
           />
+          <path
+            d="M90 123.5 C95 123.5, 99.5 126, 102 129.5 C105.5 132, 106.5 138, 104.5 145 C102.5 152, 97 160, 90 162 C83 160, 77.5 152, 75.5 145 C73.5 138, 74.5 132, 78 129.5 C80.5 126, 85 123.5, 90 123.5 Z"
+            stroke="#5D3E07"
+            strokeOpacity="0.6"
+            strokeWidth="1"
+          />
+          {/* Escutcheon top & bottom brass studs */}
+          <circle cx="90" cy="126.5" r="1.5" fill="#E3A018" />
+          <circle cx="90" cy="159.5" r="1.5" fill="#E3A018" />
+          {/* Keyhole */}
+          <circle cx="90" cy="137" r="4.6" fill="#1A140F" stroke="#C9A227" strokeOpacity="0.5" strokeWidth="0.8" />
+          <path d="M87.4 140 L86.2 154 H93.8 L92.6 140 Z" fill="#1A140F" />
         </g>
       </svg>
     </div>

@@ -42,7 +42,7 @@ export function DemoReplay() {
           repeatDelay: 2.8,
           scrollTrigger: {
             trigger: scopeRef.current,
-            start: "top 80%",
+            start: "top 92%",
             toggleActions: "play pause resume pause",
           },
         });

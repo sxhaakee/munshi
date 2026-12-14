@@ -1,13 +1,13 @@
 "use client";
 
 import { useRef } from "react";
-import { DrawSVGPlugin, gsap, useGSAP } from "@/lib/gsap";
+import { DrawSVGPlugin, ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
 
 const LEDGER_ROWS = [
-  { city: "Mangaluru", amount: "₹3.2L", targetVal: 3.2, barHeight: 92, x: 38 },
-  { city: "Bengaluru", amount: "₹2.8L", targetVal: 2.8, barHeight: 78, x: 100 },
-  { city: "Mysuru", amount: "₹1.9L", targetVal: 1.9, barHeight: 54, x: 162 },
-  { city: "Udupi", amount: "₹1.4L", targetVal: 1.4, barHeight: 40, x: 224 },
+  { city: "Mangaluru", amount: "₹3.2L", targetVal: 3.2, barHeight: 84, x: 34 },
+  { city: "Bengaluru", amount: "₹2.8L", targetVal: 2.8, barHeight: 72, x: 106 },
+  { city: "Mysuru", amount: "₹1.9L", targetVal: 1.9, barHeight: 50, x: 178 },
+  { city: "Udupi", amount: "₹1.4L", targetVal: 1.4, barHeight: 36, x: 250 },
 ];
 
 export function BahiKhataScene() {
@@ -21,47 +21,54 @@ export function BahiKhataScene() {
       mm.add("(prefers-reduced-motion: reduce)", () => {
         gsap.from("[data-bahi-stage]", {
           opacity: 0,
-          duration: 0.45,
+          duration: 0.35,
           ease: "power2.out",
         });
       });
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const playLedgerSequence = (isMobile: boolean) => {
         void DrawSVGPlugin;
+        void ScrollTrigger;
 
-        const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-
-        // Initial positions set synchronously before paint so static HTML stays complete
-        gsap.set("[data-bahi-book]", { y: 42, opacity: 0, xPercent: -14 });
-        gsap.set("[data-bahi-cover]", { rotateY: 0, transformOrigin: "left center" });
-        gsap.set("[data-bahi-string]", { opacity: 1, scale: 1 });
-        gsap.set("[data-ink-stroke]", { drawSVG: "0%" });
-        gsap.set("[data-row-label]", { opacity: 0, y: 4 });
-        gsap.set("[data-bar-col]", { scaleY: 0, transformOrigin: "bottom center" });
-        gsap.set("[data-bar-val]", { opacity: 0, y: 8 });
-        gsap.set("[data-chat-q]", { opacity: 0, y: 12, scale: 0.96 });
-        gsap.set("[data-chat-a]", { opacity: 0, y: 10, scale: 0.96 });
-
-        // Reset counter text to ₹0.0L before counting up
-        valRefs.current.forEach((node) => {
-          if (node) {
-            node.textContent = "₹0.0L";
-          }
+        const tl = gsap.timeline({
+          defaults: { ease: "expo.out" },
+          ...(isMobile
+            ? {
+                scrollTrigger: {
+                  trigger: scopeRef.current,
+                  start: "top 92%",
+                  once: true,
+                },
+              }
+            : {}),
         });
 
-        // 1. Red cloth ledger slides up and settles (0.8s, expo.out)
-        tl.to("[data-bahi-book]", {
-          y: 0,
-          opacity: 1,
-          duration: 0.8,
-          ease: "expo.out",
-        })
-          // 2. Gold cotton string unties, cover swings open in 3D
-          .to(
+        // Set closed-ledger starting transforms inside useGSAP so static HTML stays in final open state
+        gsap.set("[data-bahi-cover]", { rotateY: 0, transformOrigin: "left center" });
+        gsap.set("[data-bahi-string]", { opacity: 1, x: 0 });
+        gsap.set("[data-ink-stroke]", { drawSVG: "0%" });
+        gsap.set("[data-bar-col]", { scaleY: 0, transformOrigin: "bottom center" });
+
+        // 1. Red cloth ledger slides up and settles
+        tl.fromTo(
+          "[data-bahi-book]",
+          isMobile
+            ? { y: 20, xPercent: -10 }
+            : { y: 36, opacity: 0, xPercent: -12 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.7,
+            ease: "expo.out",
+          },
+        )
+          // 2. Gold cotton string unties, cover swings open in 3D inside its own gutter
+          .fromTo(
             "[data-bahi-string-knot]",
+            { drawSVG: "100%" },
             {
               drawSVG: "0%",
-              duration: 0.45,
+              duration: 0.4,
               ease: "power3.inOut",
             },
             "-=0.15",
@@ -70,89 +77,89 @@ export function BahiKhataScene() {
             "[data-bahi-string]",
             {
               opacity: 0,
-              x: -14,
-              duration: 0.35,
+              x: -10,
+              duration: 0.3,
               ease: "power2.in",
             },
-            "-=0.2",
+            "-=0.18",
           )
           .to(
             "[data-bahi-cover]",
             {
-              rotateY: -108,
-              duration: 0.95,
+              rotateY: -102,
+              duration: 0.85,
               ease: "power3.inOut",
             },
-            "-=0.15",
+            "-=0.12",
           )
           .to(
             "[data-bahi-book]",
             {
               xPercent: 0,
-              duration: 0.95,
+              duration: 0.85,
               ease: "power3.inOut",
             },
             "<",
           )
-          // 3. Handwritten ink rows & "शुभ लाभ" flourish draw in
+          // 3. Handwritten ink rows & chart baseline draw in
           .to(
             "[data-ink-stroke]",
             {
               drawSVG: "100%",
-              duration: 0.75,
-              stagger: 0.08,
+              duration: 0.65,
+              stagger: 0.06,
               ease: "ink",
             },
             "-=0.35",
           )
-          .to(
+          .from(
             "[data-row-label]",
             {
-              opacity: 1,
-              y: 0,
-              duration: 0.45,
-              stagger: 0.06,
+              opacity: 0,
+              y: 4,
+              duration: 0.4,
+              stagger: 0.05,
               ease: "expo.out",
             },
-            "-=0.55",
+            "-=0.45",
           )
           // 4. ₹ amounts lift off into 4 mor-teal bars that grow from baseline with count-up
           .to(
             "[data-row-amount]",
             {
-              y: -8,
-              opacity: 0.5,
-              duration: 0.4,
-              stagger: 0.05,
+              y: -6,
+              opacity: 0.55,
+              duration: 0.3,
+              stagger: 0.04,
               ease: "power2.out",
             },
-            "+=0.1",
+            "+=0.08",
           )
           .to("[data-row-amount]", {
             y: 0,
             opacity: 1,
-            duration: 0.35,
-            stagger: 0.05,
+            duration: 0.3,
+            stagger: 0.04,
           })
           .to(
             "[data-bar-col]",
             {
               scaleY: 1,
-              duration: 0.7,
-              stagger: 0.08,
+              duration: 0.65,
+              stagger: 0.07,
               ease: "expo.out",
             },
             "<",
           )
-          .to(
+          .from(
             "[data-bar-val]",
             {
-              opacity: 1,
-              y: 0,
-              duration: 0.45,
-              stagger: 0.08,
+              opacity: 0,
+              y: 6,
+              duration: 0.4,
+              stagger: 0.07,
             },
-            "<0.1",
+            "<0.08",
           );
 
         // Count up ₹ numbers alongside bar growth
@@ -162,8 +169,14 @@ export function BahiKhataScene() {
             counter,
             {
               val: row.targetVal,
-              duration: 0.7,
+              duration: 0.65,
               ease: "expo.out",
+              onStart: () => {
+                const el = valRefs.current[idx];
+                if (el) {
+                  el.textContent = "₹0.0L";
+                }
+              },
               onUpdate: () => {
                 const el = valRefs.current[idx];
                 if (el) {
@@ -171,31 +184,31 @@ export function BahiKhataScene() {
                 }
               },
             },
-            "<0.05",
+            "<0.04",
           );
         });
 
         // 5. Chat question & reply pills arrive
-        tl.to(
+        tl.from(
           "[data-chat-q]",
           {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            duration: 0.55,
+            opacity: 0,
+            y: 10,
+            scale: 0.96,
+            duration: 0.45,
             ease: "expo.out",
           },
           "-=0.1",
-        ).to(
+        ).from(
           "[data-chat-a]",
           {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            duration: 0.55,
+            opacity: 0,
+            y: 8,
+            scale: 0.96,
+            duration: 0.45,
             ease: "expo.out",
           },
-          "+=0.25",
+          "+=0.2",
         );
 
         // Idle micro-motion after reveal completes: bars breathe ±2%
@@ -208,6 +221,14 @@ export function BahiKhataScene() {
           yoyo: true,
           repeat: -1,
         });
+      };
+
+      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+        playLedgerSequence(false);
+      });
+
+      mm.add("(max-width: 767px) and (prefers-reduced-motion: no-preference)", () => {
+        playLedgerSequence(true);
       });
     },
     { scope: scopeRef },
@@ -226,8 +247,8 @@ export function BahiKhataScene() {
 
       <div
         data-bahi-stage
-        className="relative py-2 pl-[20%] sm:pl-[24%]"
-        style={{ perspective: "1200px" }}
+        className="relative py-2 pl-[28%] sm:pl-[30%]"
+        style={{ perspective: "1600px" }}
       >
         {/* Main book wrapper */}
         <div
@@ -254,16 +275,16 @@ export function BahiKhataScene() {
             />
 
             {/* Page header: शुभ लाभ */}
-            <div className="flex items-center justify-between border-b border-sindoor/25 pb-2.5">
-              <div className="flex items-center gap-2">
-                <span className="font-devanagari text-lg font-normal text-sindoor sm:text-xl">
+            <div className="flex items-center justify-between gap-2 border-b border-sindoor/25 pb-2.5">
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="font-devanagari shrink-0 whitespace-nowrap text-base font-normal text-sindoor sm:text-lg">
                   शुभ लाभ
                 </span>
-                <span className="text-[11px] font-medium uppercase tracking-widest text-ink-soft">
+                <span className="truncate text-[10px] font-medium uppercase tracking-wider text-ink-soft sm:text-[11px]">
                   Diwali Ledger · FY25
                 </span>
               </div>
-              <span className="rounded-full border border-zari/50 bg-khadi px-2 py-0.5 font-mono text-[10px] text-neel">
+              <span className="shrink-0 whitespace-nowrap rounded-full border border-zari/50 bg-khadi px-2 py-0.5 font-mono text-[9.5px] text-neel sm:text-[10px]">
                 READ-ONLY
               </span>
             </div>
@@ -316,7 +337,7 @@ export function BahiKhataScene() {
                 <span className="font-mono text-mor">DuckDB · SQL</span>
               </div>
               <svg
-                viewBox="0 0 280 124"
+                viewBox="0 0 320 128"
                 className="h-28 w-full sm:h-32"
                 role="img"
                 aria-label="Bar chart showing Diwali sales: Mangaluru 3.2 lakh, Bengaluru 2.8 lakh, Mysuru 1.9 lakh, Udupi 1.4 lakh"
@@ -324,25 +345,26 @@ export function BahiKhataScene() {
                 {/* Chart baseline */}
                 <line
                   data-ink-stroke
-                  x1="18"
-                  y1="102"
-                  x2="268"
-                  y2="102"
+                  x1="14"
+                  y1="104"
+                  x2="306"
+                  y2="104"
                   stroke="#C9A227"
                   strokeWidth="1.2"
                 />
                 {/* Subtle guide lines */}
                 <line
-                  x1="18"
-                  y1="56"
-                  x2="268"
-                  y2="56"
+                  x1="14"
+                  y1="58"
+                  x2="306"
+                  y2="58"
                   stroke="#23395B"
                   strokeOpacity="0.1"
                   strokeDasharray="3 3"
                 />
                 {LEDGER_ROWS.map((row, idx) => {
-                  const yTop = 102 - row.barHeight;
+                  const yTop = 104 - row.barHeight;
+                  const center = row.x + 18;
                   return (
                     <g key={row.city}>
                       <text
@@ -350,8 +372,8 @@ export function BahiKhataScene() {
                           valRefs.current[idx] = el;
                         }}
                         data-bar-val
-                        x={row.x + 17}
-                        y={yTop - 5}
+                        x={center}
+                        y={yTop - 6}
                         textAnchor="middle"
                         className="fill-mor font-mono text-[9.5px] font-semibold"
                       >
@@ -361,19 +383,19 @@ export function BahiKhataScene() {
                         data-bar-col
                         x={row.x}
                         y={yTop}
-                        width="34"
+                        width="36"
                         height={row.barHeight}
                         rx="5"
-                        fill={idx === 0 ? "#0F6E6E" : "#0F6E6E"}
+                        fill="#0F6E6E"
                         fillOpacity={idx === 0 ? 1 : 0.78 - idx * 0.1}
                       />
                       <text
-                        x={row.x + 17}
-                        y="116"
+                        x={center}
+                        y="119"
                         textAnchor="middle"
-                        className="fill-ink-soft text-[9.5px] font-medium"
+                        className="fill-ink-soft font-mono text-[8.5px] font-medium"
                       >
-                        {row.city.slice(0, 6)}
+                        {row.city}
                       </text>
                     </g>
                   );
@@ -406,7 +428,7 @@ export function BahiKhataScene() {
             className="pointer-events-none absolute inset-0 z-20 rounded-r-2xl rounded-l-md border border-zari/70 bg-sindoor shadow-xl"
             style={{
               transformOrigin: "left center",
-              transform: "rotateY(-108deg)",
+              transform: "rotateY(-102deg)",
               transformStyle: "preserve-3d",
             }}
           >

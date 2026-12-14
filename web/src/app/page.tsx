@@ -8,6 +8,7 @@ import { FinalCta } from "@/components/landing/FinalCta";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { LandingFooter } from "@/components/landing/LandingFooter";
+import { StorySection } from "@/components/landing/StorySection";
 import { TrustSection } from "@/components/landing/TrustSection";
 
 export default function HomePage() {
@@ -55,6 +56,7 @@ export default function HomePage() {
       <main className="flex-1">
         <HeroSection />
         <BuiltForStrip />
+        <StorySection />
         <HowItWorks />
         <TrustSection />
         <BlockPrintBorder tone="light" />

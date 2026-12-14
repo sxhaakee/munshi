@@ -44,7 +44,7 @@ export function LandingPricing() {
           ease: "expo.out",
           scrollTrigger: {
             trigger: "[data-pricing-grid]",
-            start: "top 86%",
+            start: "top 92%",
             once: true,
           },
         });

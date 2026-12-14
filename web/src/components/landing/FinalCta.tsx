@@ -21,7 +21,7 @@ export function FinalCta() {
           ease: "expo.out",
           scrollTrigger: {
             trigger: scopeRef.current,
-            start: "top 82%",
+            start: "top 92%",
             once: true,
           },
         });
