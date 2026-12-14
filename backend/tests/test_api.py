@@ -1,7 +1,6 @@
 """Phase 2 contract: the SaaS API. Uses FastAPI's TestClient with a fake LLM and fake embeddings."""
 import hashlib
 import hmac
-import io
 import json
 
 import httpx
@@ -172,7 +171,7 @@ def test_question_quota(client, settings):
 
 
 def test_users_are_isolated(client):
-    h1, tid = demo_user(client)
+    _h1, tid = demo_user(client)
     h2 = signup(client, email="ravi@example.com")
     assert client.get("/datasets", headers=h2).json() == []
     assert client.get(f"/threads/{tid}/messages", headers=h2).status_code == 404

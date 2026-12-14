@@ -1,0 +1,45 @@
+"""Application configuration loaded from environment variables and .env files."""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import Field, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEV_JWT_SECRET = "munshi-dev-jwt-secret-change-in-production"
+
+
+class Settings(BaseSettings):
+    """Runtime settings for the Munshi SaaS API."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="MUNSHI_",
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    env: Literal["development", "production"] = "development"
+    database_url: str = "sqlite:///./data/munshi.db"
+    data_dir: str = "./data"
+    jwt_secret: str = DEV_JWT_SECRET
+    jwt_expire_minutes: int = 10080
+    razorpay_key_id: str = ""
+    razorpay_key_secret: str = ""
+    razorpay_webhook_secret: str = ""
+    razorpay_plan_pro: str = ""
+    razorpay_plan_business: str = ""
+    cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
+    rate_limit_per_minute: int = 30
+    google_api_key: str | None = None
+
+    @model_validator(mode="after")
+    def _production_secrets(self) -> Settings:
+        """Refuse to start in production with a guessable JWT secret or unsigned webhooks."""
+        if self.env == "production":
+            if self.jwt_secret == DEV_JWT_SECRET or len(self.jwt_secret) < 32:
+                raise ValueError("MUNSHI_JWT_SECRET must be set to a random string of 32+ characters")
+            if not self.razorpay_webhook_secret:
+                raise ValueError("MUNSHI_RAZORPAY_WEBHOOK_SECRET must be set in production")
+        return self

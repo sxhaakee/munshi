@@ -1,6 +1,7 @@
 import io
 import json
 
+import duckdb
 import pytest
 from openpyxl import Workbook
 
@@ -80,7 +81,7 @@ def test_run_readonly_truncates_and_serialises(retail_db):
 
 def test_run_readonly_cannot_write(retail_db):
     before = warehouse.run_readonly(retail_db, "SELECT COUNT(*) FROM sales").rows[0][0]
-    with pytest.raises(Exception):
+    with pytest.raises(duckdb.Error):
         warehouse.run_readonly(retail_db, "DELETE FROM sales")
     after = warehouse.run_readonly(retail_db, "SELECT COUNT(*) FROM sales").rows[0][0]
     assert before == after
