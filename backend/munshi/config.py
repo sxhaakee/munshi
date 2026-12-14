@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import AliasChoices, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEV_JWT_SECRET = "munshi-dev-jwt-secret-change-in-production"
@@ -18,6 +18,7 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        populate_by_name=True,
     )
 
     env: Literal["development", "production"] = "development"
@@ -32,7 +33,15 @@ class Settings(BaseSettings):
     razorpay_plan_business: str = ""
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
     rate_limit_per_minute: int = 30
-    google_api_key: str | None = None
+    # Provider keys use their standard names (also accepted with the MUNSHI_ prefix).
+    google_api_key: str | None = Field(
+        default=None, validation_alias=AliasChoices("GOOGLE_API_KEY", "MUNSHI_GOOGLE_API_KEY")
+    )
+    groq_api_key: str | None = Field(
+        default=None, validation_alias=AliasChoices("GROQ_API_KEY", "MUNSHI_GROQ_API_KEY")
+    )
+    llm_provider: Literal["groq", "gemini"] | None = None
+    model: str | None = None
 
     @model_validator(mode="after")
     def _production_secrets(self) -> Settings:

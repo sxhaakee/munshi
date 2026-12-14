@@ -63,8 +63,16 @@ class AppState:
 
     def _resolve_models(self) -> tuple[Any, Any]:
         if self._llm is None or self._embedder is None:
-            if self.settings.google_api_key and "GOOGLE_API_KEY" not in os.environ:
-                os.environ["GOOGLE_API_KEY"] = self.settings.google_api_key
+            # llm.py reads the process environment; values from .env only live in Settings.
+            exports = {
+                "GOOGLE_API_KEY": self.settings.google_api_key,
+                "GROQ_API_KEY": self.settings.groq_api_key,
+                "MUNSHI_LLM_PROVIDER": self.settings.llm_provider,
+                "MUNSHI_MODEL": self.settings.model,
+            }
+            for name, value in exports.items():
+                if value and name not in os.environ:
+                    os.environ[name] = value
             from munshi.llm import make_embedder, make_llm
 
             if self._llm is None:
