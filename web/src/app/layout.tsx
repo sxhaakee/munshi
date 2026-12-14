@@ -1,5 +1,13 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter, JetBrains_Mono, Tiro_Devanagari_Hindi } from "next/font/google";
+import {
+  Fraunces,
+  Inter,
+  JetBrains_Mono,
+  Noto_Serif_Bengali,
+  Noto_Serif_Kannada,
+  Noto_Serif_Tamil,
+  Tiro_Devanagari_Hindi,
+} from "next/font/google";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -22,6 +30,24 @@ const tiroDevanagari = Tiro_Devanagari_Hindi({
   display: "swap",
 });
 
+const notoKannada = Noto_Serif_Kannada({
+  variable: "--font-kannada",
+  subsets: ["kannada"],
+  display: "swap",
+});
+
+const notoTamil = Noto_Serif_Tamil({
+  variable: "--font-tamil",
+  subsets: ["tamil"],
+  display: "swap",
+});
+
+const notoBengali = Noto_Serif_Bengali({
+  variable: "--font-bengali",
+  subsets: ["bengali"],
+  display: "swap",
+});
+
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
@@ -38,7 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${inter.variable} ${tiroDevanagari.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${fraunces.variable} ${inter.variable} ${tiroDevanagari.variable} ${notoKannada.variable} ${notoTamil.variable} ${notoBengali.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="relative min-h-full bg-khadi text-ink flex flex-col selection:bg-haldi/35 selection:text-ink">
         {/* Handmade khadi paper grain at 4% opacity */}

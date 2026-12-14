@@ -5,7 +5,7 @@ import { KolamPath } from "./KolamPath";
 export function LandingFooter() {
   return (
     <footer className="bg-neel text-khadi">
-      <div className="border-b border-zari/30 bg-khadi-deep/50 py-2">
+      <div className="bg-khadi-deep/50 py-2">
         <KolamPath strokeColor="#B3261E" dotColor="#C9A227" />
       </div>
 

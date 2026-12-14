@@ -37,6 +37,9 @@
   --font-display: var(--font-fraunces), Georgia, Cambria, "Times New Roman", serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-devanagari: var(--font-devanagari), "Noto Sans Devanagari", serif;
+  --font-kannada: var(--font-kannada), "Noto Serif Kannada", serif;
+  --font-tamil: var(--font-tamil), "Noto Serif Tamil", serif;
+  --font-bengali: var(--font-bengali), "Noto Serif Bengali", serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -57,6 +60,12 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--haldi);
+  outline-offset: 2px;
+}
+
 .font-display {
   font-family: var(--font-fraunces), Georgia, serif;
   font-variation-settings: "SOFT" 45, "opsz" 72;
@@ -64,6 +73,18 @@ body {
 
 .font-devanagari {
   font-family: var(--font-devanagari), "Noto Sans Devanagari", serif;
+}
+
+.font-kannada {
+  font-family: var(--font-kannada), "Noto Serif Kannada", serif;
+}
+
+.font-tamil {
+  font-family: var(--font-tamil), "Noto Serif Tamil", serif;
+}
+
+.font-bengali {
+  font-family: var(--font-bengali), "Noto Serif Bengali", serif;
 }
 
 .btn-sindoor {
@@ -76,6 +97,17 @@ body {
 .btn-sindoor:hover:not(:disabled) {
   background-color: var(--sindoor-deep);
   box-shadow: inset 0 0 0 1.5px rgba(201, 162, 39, 0.72), 0 4px 12px rgba(143, 29, 23, 0.22);
+}
+
+.btn-sindoor:active:not(:disabled) {
+  transform: scale(0.97);
+  box-shadow: inset 0 0 0 1.5px rgba(201, 162, 39, 0.85), 0 1px 3px rgba(31, 26, 23, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-sindoor:active:not(:disabled) {
+    transform: none;
+  }
 }
 
 .btn-sindoor:focus-visible {

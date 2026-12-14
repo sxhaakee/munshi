@@ -60,7 +60,7 @@ export function TrustSection() {
     <section
       id="trust"
       ref={scopeRef}
-      className="border-b border-zari/35 bg-khadi-deep/55 py-16 sm:py-24"
+      className="bg-khadi-deep/55 py-16 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid items-center gap-8 md:grid-cols-12">

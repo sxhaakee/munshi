@@ -50,7 +50,7 @@ export function StorySection() {
     <section
       ref={scopeRef}
       aria-label="Heritage and trust"
-      className="relative overflow-hidden border-b border-zari/35 bg-khadi"
+      className="relative overflow-hidden bg-khadi"
     >
       <div className="relative md:min-h-[540px] lg:min-h-[600px]">
         {/* Full-bleed photo on desktop; stacked 3:2 frame above copy on mobile */}

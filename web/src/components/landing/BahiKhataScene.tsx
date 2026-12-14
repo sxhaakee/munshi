@@ -247,7 +247,7 @@ export function BahiKhataScene() {
 
       <div
         data-bahi-stage
-        className="relative py-2 pl-[28%] sm:pl-[30%]"
+        className="relative py-1.5 pl-[18%] sm:py-2 sm:pl-[20%]"
         style={{ perspective: "1600px" }}
       >
         {/* Main book wrapper */}
@@ -263,7 +263,7 @@ export function BahiKhataScene() {
           />
 
           {/* Open ruled khadi ledger page (static final state) */}
-          <div className="ledger-ruled-paper relative rounded-r-2xl rounded-l-md pl-7 pr-4 pt-5 pb-5 sm:pl-9 sm:pr-6 sm:pt-6">
+          <div className="ledger-ruled-paper relative rounded-r-2xl rounded-l-md pl-6 pr-3 pt-4 pb-4 sm:pl-9 sm:pr-6 sm:pt-6 sm:pb-5">
             {/* Vertical sindoor ledger margin line */}
             <div
               aria-hidden="true"
@@ -332,9 +332,9 @@ export function BahiKhataScene() {
 
             {/* Live Mor-Teal Bar Chart inside the ledger */}
             <div className="mt-4 rounded-xl border border-zari/40 bg-ivory/90 p-3">
-              <div className="mb-1.5 flex items-center justify-between text-[10px] font-medium uppercase tracking-wider text-ink-soft">
-                <span>Sales by city (INR)</span>
-                <span className="font-mono text-mor">DuckDB · SQL</span>
+              <div className="mb-1.5 flex items-center justify-between gap-2 text-[10px] font-medium uppercase tracking-wider text-ink-soft">
+                <span className="truncate">Sales by city (INR)</span>
+                <span className="shrink-0 whitespace-nowrap font-mono text-mor">DuckDB · SQL</span>
               </div>
               <svg
                 viewBox="0 0 320 128"
@@ -434,17 +434,17 @@ export function BahiKhataScene() {
           >
             {/* Front face (visible when closed at start of animation) */}
             <div
-              className="absolute inset-0 flex flex-col items-center justify-between rounded-r-2xl rounded-l-md p-6"
+              className="absolute inset-0 flex flex-col items-center justify-between rounded-r-2xl rounded-l-md p-4 sm:p-6"
               style={{ backfaceVisibility: "hidden" }}
             >
               {/* Stitched zari inner frame */}
-              <div className="flex h-full w-full flex-col items-center justify-between rounded-xl border border-dashed border-zari/75 p-5">
-                <div className="flex w-full items-center justify-between">
-                  <span className="h-2.5 w-2.5 rounded-full bg-zari/80" />
-                  <span className="font-mono text-[10px] tracking-widest text-khadi/80">
+              <div className="flex h-full w-full flex-col items-center justify-between rounded-xl border border-dashed border-zari/75 p-3.5 sm:p-5">
+                <div className="flex w-full items-center justify-between gap-2">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-zari/80 sm:h-2.5 sm:w-2.5" />
+                  <span className="whitespace-nowrap font-mono text-[9px] tracking-widest text-khadi/80 sm:text-[10px]">
                     BAHI-KHATA · EST. 2025
                   </span>
-                  <span className="h-2.5 w-2.5 rounded-full bg-zari/80" />
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-zari/80 sm:h-2.5 sm:w-2.5" />
                 </div>
 
                 <div className="text-center">

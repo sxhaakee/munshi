@@ -3,26 +3,41 @@ import Link from "next/link";
 interface BrandLogoProps {
   href?: string;
   variant?: "light" | "dark";
+  brassChip?: boolean;
 }
 
-export function BrandLogo({ href = "/", variant = "light" }: BrandLogoProps) {
+export function BrandLogo({
+  href = "/",
+  variant = "light",
+  brassChip = false,
+}: BrandLogoProps) {
   const isDark = variant === "dark";
 
   return (
     <Link
       href={href}
-      className={`inline-flex items-center gap-2.5 transition-opacity hover:opacity-90 ${
-        isDark ? "text-khadi" : "text-ink"
+      className={`inline-flex shrink-0 items-center gap-2 transition-all hover:opacity-95 focus-visible:outline-2 focus-visible:outline-haldi focus-visible:outline-offset-2 sm:gap-2.5 ${
+        brassChip
+          ? "relative rounded-xl border border-[#8F6516]/45 bg-gradient-to-br from-[#F7E5AE] via-[#E5BE63] to-[#CFA03A] px-2.5 py-1 text-ink shadow-[inset_0_1px_0_rgba(255,250,226,0.9),0_2px_6px_-2px_rgba(31,26,23,0.22)] hover:brightness-[1.03] sm:px-3 sm:py-1.5"
+          : isDark
+            ? "text-khadi hover:opacity-90"
+            : "text-ink hover:opacity-90"
       }`}
     >
+      {brassChip && (
+        <span
+          aria-hidden="true"
+          className="hidden h-1.5 w-1.5 rounded-full border border-[#5D3E07]/40 bg-[#FFF3C4]/80 sm:inline-block"
+        />
+      )}
       {/* Tiny bahi-khata ledger mark */}
       <svg
-        width="30"
-        height="30"
+        width="28"
+        height="28"
         viewBox="0 0 32 32"
         fill="none"
         aria-hidden="true"
-        className="shrink-0"
+        className="h-6 w-6 shrink-0 sm:h-7 sm:w-7"
       >
         <rect
           x="4"
@@ -65,7 +80,11 @@ export function BrandLogo({ href = "/", variant = "light" }: BrandLogoProps) {
       <span className="flex items-baseline gap-1.5">
         <span
           className={`font-devanagari text-lg leading-none ${
-            isDark ? "text-haldi" : "text-sindoor"
+            brassChip
+              ? "text-sindoor-deep"
+              : isDark
+                ? "text-haldi"
+                : "text-sindoor"
           }`}
         >
           मुंशी
@@ -74,6 +93,13 @@ export function BrandLogo({ href = "/", variant = "light" }: BrandLogoProps) {
           Munshi
         </span>
       </span>
+
+      {brassChip && (
+        <span
+          aria-hidden="true"
+          className="hidden h-1.5 w-1.5 rounded-full border border-[#5D3E07]/40 bg-[#FFF3C4]/80 sm:inline-block"
+        />
+      )}
     </Link>
   );
 }

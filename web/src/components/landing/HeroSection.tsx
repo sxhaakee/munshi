@@ -2,9 +2,20 @@
 
 import Link from "next/link";
 import { useRef } from "react";
-import { SplitText, gsap, useGSAP } from "@/lib/gsap";
+import { Diya, Jharokha, Patang } from "@/components/bharat";
+import { MotionPathPlugin, ScrollTrigger, SplitText, gsap, useGSAP } from "@/lib/gsap";
 import { BahiKhataScene } from "./BahiKhataScene";
 import { Toran } from "./Toran";
+
+const BRAND_SCRIPTS = [
+  { text: "Munshi", lang: "en", fontClass: "font-display" },
+  { text: "मुंशी", lang: "hi", fontClass: "font-devanagari" },
+  { text: "ಮುನ್ಷಿ", lang: "kn", fontClass: "font-kannada" },
+  { text: "முன்ஷி", lang: "ta", fontClass: "font-tamil" },
+  { text: "মুন্সি", lang: "bn", fontClass: "font-bengali" },
+] as const;
+
+const DIYA_INDICES = [0, 1, 2, 3, 4];
 
 export function HeroSection() {
   const scopeRef = useRef<HTMLElement>(null);
@@ -25,6 +36,9 @@ export function HeroSection() {
       });
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
+        void MotionPathPlugin;
+        void ScrollTrigger;
+
         let split: SplitText | null = null;
         if (headlineRef.current) {
           split = SplitText.create(headlineRef.current, {
@@ -34,8 +48,8 @@ export function HeroSection() {
           gsap.from(split.lines, {
             yPercent: 100,
             opacity: 0,
-            duration: 0.65,
-            stagger: { amount: 0.16 },
+            duration: 0.62,
+            stagger: { amount: 0.14 },
             ease: "expo.out",
           });
         }
@@ -43,10 +57,131 @@ export function HeroSection() {
         gsap.from("[data-hero-fade]", {
           y: 14,
           opacity: 0,
-          duration: 0.55,
+          duration: 0.52,
           stagger: 0.04,
-          delay: 0.05,
+          delay: 0.04,
           ease: "expo.out",
+        });
+
+        // Multilingual brand cycler every ~2.2s with mask + y + opacity crossfade
+        const scriptWords = gsap.utils.toArray<HTMLElement>("[data-brand-word]");
+        let cycleTl: gsap.core.Timeline | null = null;
+        if (scriptWords.length > 1) {
+          gsap.set(scriptWords, { opacity: 0, yPercent: 100 });
+          gsap.set(scriptWords[0], { opacity: 1, yPercent: 0 });
+
+          cycleTl = gsap.timeline({ repeat: -1 });
+          scriptWords.forEach((word, idx) => {
+            const nextWord = scriptWords[(idx + 1) % scriptWords.length];
+            const holdEnd = idx * 2.2 + 1.75;
+            cycleTl!
+              .to(
+                word,
+                {
+                  yPercent: -120,
+                  opacity: 0,
+                  duration: 0.24,
+                  ease: "power2.in",
+                },
+                holdEnd,
+              )
+              .fromTo(
+                nextWord,
+                { yPercent: 120, opacity: 0 },
+                {
+                  yPercent: 0,
+                  opacity: 1,
+                  duration: 0.28,
+                  ease: "expo.out",
+                  immediateRender: false,
+                },
+                holdEnd + 0.16,
+              );
+          });
+        }
+
+        // Two Patang kites drifting smoothly along MotionPaths high on the right
+        const patangTl = gsap.timeline({ repeat: -1 });
+        patangTl
+          .to(
+            "[data-patang-1]",
+            {
+              duration: 12,
+              ease: "none",
+              motionPath: {
+                path: [
+                  { x: 0, y: 0 },
+                  { x: 22, y: -14 },
+                  { x: 36, y: 4 },
+                  { x: 14, y: 14 },
+                  { x: 0, y: 0 },
+                ],
+                curviness: 1.5,
+              },
+            },
+            0,
+          )
+          .to(
+            "[data-patang-1]",
+            {
+              rotation: 6,
+              duration: 3,
+              repeat: 3,
+              yoyo: true,
+              ease: "sine.inOut",
+            },
+            0,
+          )
+          .to(
+            "[data-patang-2]",
+            {
+              duration: 14,
+              ease: "none",
+              motionPath: {
+                path: [
+                  { x: 0, y: 0 },
+                  { x: -20, y: 10 },
+                  { x: -32, y: -8 },
+                  { x: -12, y: -16 },
+                  { x: 0, y: 0 },
+                ],
+                curviness: 1.5,
+              },
+            },
+            0,
+          )
+          .to(
+            "[data-patang-2]",
+            {
+              rotation: -5,
+              duration: 3.5,
+              repeat: 3,
+              yoyo: true,
+              ease: "sine.inOut",
+            },
+            0,
+          );
+
+        ScrollTrigger.create({
+          trigger: scopeRef.current,
+          start: "top bottom",
+          end: "bottom top",
+          onEnter: () => {
+            cycleTl?.play();
+            patangTl.play();
+          },
+          onLeave: () => {
+            cycleTl?.pause();
+            patangTl.pause();
+          },
+          onEnterBack: () => {
+            cycleTl?.play();
+            patangTl.play();
+          },
+          onLeaveBack: () => {
+            cycleTl?.pause();
+            patangTl.pause();
+          },
         });
 
         // Subtle magnetic pull on primary CTA for fine-pointer devices
@@ -78,6 +213,8 @@ export function HeroSection() {
 
         return () => {
           split?.revert();
+          cycleTl?.kill();
+          patangTl.kill();
           cleanupMagnet?.();
         };
       });
@@ -88,14 +225,20 @@ export function HeroSection() {
   return (
     <section
       ref={scopeRef}
-      className="relative overflow-x-clip bg-khadi pb-16 sm:pb-24"
+      className="relative overflow-x-clip bg-[linear-gradient(180deg,#FBE2AF_0%,#F6BF70_38%,#EE964B_62%,#425478_84%,#23395B_100%)] lg:bg-[linear-gradient(132deg,#FCE5B5_0%,#F7C374_30%,#EB9148_54%,#3F5275_78%,#23395B_100%)]"
     >
-      {/* Marigold & mango-leaf toran across the top of the hero */}
-      <Toran className="-mt-1" />
+      {/* Warm saffron-khadi readability wash behind left editorial column */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_96%_54%_at_50%_24%,rgba(252,246,235,0.92)_0%,rgba(250,236,210,0.82)_60%,transparent_100%)] lg:bg-[radial-gradient(ellipse_54%_78%_at_22%_50%,rgba(252,246,235,0.94)_0%,rgba(250,236,210,0.84)_52%,transparent_100%)]"
+      />
 
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-6 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:pt-10">
+      {/* Marigold & mango-leaf toran across the top of the hero */}
+      <Toran className="relative z-20 -mt-1" />
+
+      <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-10 px-4 pt-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:pt-8">
         {/* Left editorial column */}
-        <div className="relative z-10 lg:col-span-6">
+        <div className="relative z-20 lg:col-span-6">
           <div
             data-hero-fade
             className="inline-flex items-center gap-2 rounded-full border border-zari/60 bg-ivory px-3.5 py-1 text-xs font-medium text-neel shadow-2xs"
@@ -104,9 +247,42 @@ export function HeroSection() {
             <span>AI data analyst for Indian businesses</span>
           </div>
 
+          {/* Multilingual brand cycler */}
+          <div
+            data-hero-fade
+            className="mt-4 flex flex-wrap items-baseline gap-3"
+          >
+            <span className="sr-only">
+              Munshi (मुंशी · ಮುನ್ಷಿ · முன்ஷி · মুন্সি)
+            </span>
+            <span
+              aria-hidden="true"
+              className="inline-grid h-10 overflow-hidden align-baseline"
+            >
+              {BRAND_SCRIPTS.map((script, idx) => (
+                <span
+                  key={script.text}
+                  data-brand-word
+                  lang={script.lang}
+                  className={`col-start-1 row-start-1 inline-flex items-center text-2xl leading-10 font-semibold text-sindoor sm:text-[1.75rem] ${script.fontClass} ${
+                    idx === 0 ? "opacity-100" : "opacity-0"
+                  }`}
+                >
+                  {script.text}
+                </span>
+              ))}
+            </span>
+            <span
+              aria-hidden="true"
+              className="text-xs font-medium tracking-wide text-ink-soft"
+            >
+              Munshi · मुंशी · ಮುನ್ಷಿ · முன்ஷி · মুন্সি
+            </span>
+          </div>
+
           <h1
             ref={headlineRef}
-            className="font-display mt-5 text-4xl leading-[1.08] font-semibold tracking-tight text-ink sm:text-5xl lg:text-[3.5rem]"
+            className="font-display mt-2 text-4xl leading-[1.08] font-semibold tracking-tight text-ink sm:text-5xl lg:text-[3.5rem]"
           >
             Your munshi, now answers back.
           </h1>
@@ -120,7 +296,7 @@ export function HeroSection() {
 
           <p
             data-hero-fade
-            className="mt-5 max-w-xl text-base leading-7 text-ink-soft sm:text-lg sm:leading-8"
+            className="mt-4 max-w-xl text-base leading-7 text-ink sm:text-lg sm:leading-8"
           >
             Upload your sales sheet. Ask in plain English, Hindi or Hinglish.
             Get the number, the chart and the SQL, with your customers&apos; personal
@@ -129,7 +305,7 @@ export function HeroSection() {
 
           <div
             data-hero-fade
-            className="mt-8 flex flex-wrap items-center gap-5"
+            className="mt-7 flex flex-wrap items-center gap-5"
           >
             <Link
               ref={ctaRef}
@@ -160,7 +336,7 @@ export function HeroSection() {
 
           <div
             data-hero-fade
-            className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-zari/35 pt-5 text-xs text-ink-soft"
+            className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-zari/45 pt-4 text-xs font-medium text-ink-soft"
           >
             <span className="inline-flex items-center gap-1.5">
               <span className="h-1.5 w-1.5 rounded-full bg-mor" />
@@ -177,9 +353,33 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* Right bahi-khata ledger animation scene */}
-        <div className="lg:col-span-6">
-          <BahiKhataScene />
+        {/* Right dusk sky + two Patang kites + Jharokha-framed BahiKhataScene */}
+        <div className="relative z-10 pt-14 sm:pt-16 lg:col-span-6 lg:pt-16">
+          {/* Two Patang kites drifting high on the right sky without overlapping hero text */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 right-2 left-4 flex items-start justify-end gap-8 sm:right-6 sm:gap-12"
+          >
+            <div data-patang-2 className="mt-3 w-12 opacity-90 sm:w-14 will-change-transform">
+              <Patang variant="mor" flip />
+            </div>
+            <div data-patang-1 className="-mt-1 w-14 sm:w-16 will-change-transform">
+              <Patang variant="sindoor" />
+            </div>
+          </div>
+
+          <Jharokha>
+            <BahiKhataScene />
+          </Jharokha>
+        </div>
+      </div>
+
+      {/* Dusk terrace parapet with 5 flickering diyas along the bottom edge */}
+      <div className="relative z-10 mt-10 bg-gradient-to-b from-[#23395B]/45 to-[#1B2D49]/95 pt-3 pb-3 sm:mt-14 sm:pt-4">
+        <div className="mx-auto flex max-w-5xl items-end justify-between px-3 sm:justify-around sm:px-6">
+          {DIYA_INDICES.map((phase) => (
+            <Diya key={phase} phase={phase} size="sm" className="sm:h-16 sm:w-16" />
+          ))}
         </div>
       </div>
     </section>
