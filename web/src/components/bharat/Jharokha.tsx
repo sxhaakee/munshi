@@ -32,17 +32,25 @@ export function Jharokha({ children, className = "" }: JharokhaProps) {
           repeat: -1,
           yoyo: true,
           ease: "sine.inOut",
+          paused: true,
         });
 
-        ScrollTrigger.create({
+        const st = ScrollTrigger.create({
           trigger: scopeRef.current,
           start: "top bottom",
           end: "bottom top",
-          onEnter: () => shaftTl.play(),
-          onLeave: () => shaftTl.pause(),
-          onEnterBack: () => shaftTl.play(),
-          onLeaveBack: () => shaftTl.pause(),
+          onToggle: (self) => {
+            if (self.isActive) {
+              shaftTl.play();
+            } else {
+              shaftTl.pause();
+            }
+          },
         });
+
+        if (st.isActive) {
+          shaftTl.play();
+        }
       });
     },
     { scope: scopeRef },

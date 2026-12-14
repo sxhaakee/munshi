@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
 
 interface ToranProps {
   className?: string;
@@ -39,7 +39,8 @@ export function Toran({ className = "", compact = false }: ToranProps) {
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.to("[data-toran-pendulum]", {
+        void ScrollTrigger;
+        const swayTween = gsap.to("[data-toran-pendulum]", {
           rotation: (idx: number) => (idx % 2 === 0 ? 3.2 : -2.8),
           transformOrigin: "top center",
           duration: (idx: number) => 6 + (idx % 3) * 0.8,
@@ -47,7 +48,25 @@ export function Toran({ className = "", compact = false }: ToranProps) {
           yoyo: true,
           repeat: -1,
           stagger: { each: 0.15, from: "random" },
+          paused: true,
         });
+
+        const st = ScrollTrigger.create({
+          trigger: scopeRef.current,
+          start: "top bottom",
+          end: "bottom top",
+          onToggle: (self) => {
+            if (self.isActive) {
+              swayTween.play();
+            } else {
+              swayTween.pause();
+            }
+          },
+        });
+
+        if (st.isActive) {
+          swayTween.play();
+        }
       });
     },
     { scope: scopeRef },

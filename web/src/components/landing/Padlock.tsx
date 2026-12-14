@@ -3,7 +3,19 @@
 import { useId, useRef } from "react";
 import { ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
 
-export function Padlock({ className = "" }: { className?: string }) {
+const SIZE_CLASSES = {
+  sm: "h-24 w-24 sm:h-28 sm:w-28",
+  md: "h-32 w-32 sm:h-36 sm:w-36",
+  lg: "h-40 w-40 sm:h-48 sm:w-48",
+} as const;
+
+export function Padlock({
+  className = "",
+  size = "lg",
+}: {
+  className?: string;
+  size?: keyof typeof SIZE_CLASSES;
+}) {
   const scopeRef = useRef<HTMLDivElement>(null);
   const uid = useId().replace(/:/g, "");
   const bodyGradId = `${uid}-tala-body`;
@@ -62,7 +74,7 @@ export function Padlock({ className = "" }: { className?: string }) {
     <div ref={scopeRef} className={className} aria-hidden="true">
       <svg
         viewBox="0 0 180 200"
-        className="h-40 w-40 sm:h-48 sm:w-48"
+        className={SIZE_CLASSES[size]}
         fill="none"
       >
         <defs>

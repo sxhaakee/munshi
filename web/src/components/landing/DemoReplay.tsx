@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import { ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
 
 const DEMO_STEPS = [
@@ -21,6 +21,8 @@ const DEMO_BARS = [
 
 export function DemoReplay() {
   const scopeRef = useRef<HTMLElement>(null);
+  const uid = useId().replace(/:/g, "");
+  const jutePatternId = `${uid}-jute-weave`;
 
   useGSAP(
     () => {
@@ -44,6 +46,7 @@ export function DemoReplay() {
             trigger: scopeRef.current,
             start: "top 92%",
             toggleActions: "play pause resume pause",
+            refreshPriority: 4,
           },
         });
 
@@ -100,11 +103,72 @@ export function DemoReplay() {
           </p>
         </div>
 
-        <div
-          data-demo-window
-          aria-label="Non-interactive product preview of a Munshi chat response"
-          className="mx-auto mt-10 max-w-4xl overflow-hidden rounded-2xl border border-zari/65 bg-ivory shadow-[0_20px_50px_-20px_rgba(31,26,23,0.22)]"
-        >
+        {/* Brass bezel framing a woven jute-mat textured card */}
+        <div className="relative mx-auto mt-10 max-w-4xl rounded-[1.6rem] bg-gradient-to-br from-[#F8E5A2] via-[#CC9B31] to-[#7C5610] p-1.5 shadow-[0_24px_54px_-18px_rgba(31,26,23,0.34),inset_0_1px_0_rgba(255,248,224,0.85)] sm:p-2">
+          {/* Forged brass corner pins */}
+          <span aria-hidden="true" className="absolute top-3 left-3 z-20 h-2 w-2 rounded-full border border-[#5D3E07]/70 bg-[#FFF2BA] shadow-2xs" />
+          <span aria-hidden="true" className="absolute top-3 right-3 z-20 h-2 w-2 rounded-full border border-[#5D3E07]/70 bg-[#FFF2BA] shadow-2xs" />
+          <span aria-hidden="true" className="absolute bottom-3 left-3 z-20 h-2 w-2 rounded-full border border-[#5D3E07]/70 bg-[#FFF2BA] shadow-2xs" />
+          <span aria-hidden="true" className="absolute right-3 bottom-3 z-20 h-2 w-2 rounded-full border border-[#5D3E07]/70 bg-[#FFF2BA] shadow-2xs" />
+
+          {/* Woven natural jute mat (chatai) card */}
+          <div className="relative overflow-hidden rounded-[1.25rem] border border-[#6E4909]/45 bg-[#D8C094] p-3.5 shadow-[inset_0_2px_10px_rgba(61,40,12,0.22)] sm:p-5 md:p-6">
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <defs>
+                <pattern
+                  id={jutePatternId}
+                  width="24"
+                  height="24"
+                  patternUnits="userSpaceOnUse"
+                >
+                  <rect width="24" height="24" fill="#D8C094" />
+                  <path
+                    d="M0 4 H24 M0 12 H24 M0 20 H24"
+                    stroke="#C1A471"
+                    strokeWidth="2.5"
+                    strokeOpacity="0.65"
+                  />
+                  <path
+                    d="M0 8 H24 M0 16 H24 M0 24 H24"
+                    stroke="#E7D6B4"
+                    strokeWidth="1.2"
+                    strokeOpacity="0.55"
+                  />
+                  <path
+                    d="M4 0 V24 M12 0 V24 M20 0 V24"
+                    stroke="#BA9B66"
+                    strokeWidth="2"
+                    strokeOpacity="0.48"
+                    strokeDasharray="4 4"
+                  />
+                  <path
+                    d="M8 0 V24 M16 0 V24 M24 0 V24"
+                    stroke="#ECDFC3"
+                    strokeWidth="1"
+                    strokeOpacity="0.45"
+                    strokeDasharray="4 4"
+                    strokeDashoffset="4"
+                  />
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill={`url(#${jutePatternId})`} />
+            </svg>
+
+            {/* Stitched cotton piping inset */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-1.5 rounded-[1rem] border border-dashed border-[#8E6518]/45"
+            />
+
+            <div
+              data-demo-window
+              aria-label="Non-interactive product preview of a Munshi chat response"
+              className="relative z-10 overflow-hidden rounded-2xl border border-zari/75 bg-ivory shadow-[0_14px_34px_-14px_rgba(31,26,23,0.3)]"
+            >
           {/* Window chrome */}
           <div className="flex items-center justify-between border-b border-zari/40 bg-khadi-deep/65 px-5 py-3">
             <div className="flex items-center gap-2">
@@ -235,6 +299,8 @@ export function DemoReplay() {
                 </pre>
               </div>
             </div>
+          </div>
+        </div>
           </div>
         </div>
       </div>

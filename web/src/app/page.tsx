@@ -1,19 +1,22 @@
 import Link from "next/link";
 import { useId } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
-import { LandingPricing } from "@/components/LandingPricing";
 import { MangaloreTiles } from "@/components/bharat";
-import { AmbientLayer } from "@/components/landing/AmbientLayer";
-import { DemoReplay } from "@/components/landing/DemoReplay";
-import { FinalCta } from "@/components/landing/FinalCta";
+import {
+  DynamicAmbientLayer,
+  DynamicDemoReplay,
+  DynamicEkDinEkDukaan,
+  DynamicFinalCta,
+  DynamicHowItWorks,
+  DynamicKolamPath,
+  DynamicLandingFooter,
+  DynamicLandingPricing,
+  DynamicMadeForSection,
+  DynamicStorySection,
+  DynamicTrustSection,
+} from "@/components/landing/BelowFoldIslands";
 import { HeroSection } from "@/components/landing/HeroSection";
-import { HowItWorks } from "@/components/landing/HowItWorks";
 import { IntroCurtain } from "@/components/landing/IntroCurtain";
-import { KolamPath } from "@/components/landing/KolamPath";
-import { LandingFooter } from "@/components/landing/LandingFooter";
-import { MadeForSection } from "@/components/landing/MadeForSection";
-import { StorySection } from "@/components/landing/StorySection";
-import { TrustSection } from "@/components/landing/TrustSection";
 
 function NavRangoliUnderline() {
   const patternId = useId().replace(/:/g, "");
@@ -62,7 +65,7 @@ function KolamDivider({
 }) {
   return (
     <div aria-hidden="true" className={`${bgClass} py-2`}>
-      <KolamPath strokeColor={strokeColor} dotColor={dotColor} />
+      <DynamicKolamPath strokeColor={strokeColor} dotColor={dotColor} />
     </div>
   );
 }
@@ -71,7 +74,7 @@ export default function HomePage() {
   return (
     <div className="flex min-h-screen flex-col bg-khadi text-ink">
       <IntroCurtain />
-      <AmbientLayer />
+      <DynamicAmbientLayer />
 
       <header className="sticky top-0 z-40 bg-khadi/95 backdrop-blur-xs">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
@@ -116,22 +119,24 @@ export default function HomePage() {
       <main className="flex-1">
         <HeroSection />
         <MangaloreTiles tone="dusk" />
-        <MadeForSection />
+        <DynamicMadeForSection />
         <KolamDivider bgClass="bg-khadi" />
-        <StorySection />
+        <DynamicStorySection />
         <KolamDivider bgClass="bg-khadi" strokeColor="#B3261E" dotColor="#E3A018" />
-        <HowItWorks />
+        <DynamicEkDinEkDukaan />
+        <MangaloreTiles tone="light" />
+        <DynamicHowItWorks />
         <KolamDivider bgClass="bg-khadi-deep/30" />
-        <TrustSection />
+        <DynamicTrustSection />
         <KolamDivider bgClass="bg-khadi" strokeColor="#0F6E6E" dotColor="#C9A227" />
-        <DemoReplay />
+        <DynamicDemoReplay />
         <KolamDivider bgClass="bg-khadi-deep/30" />
-        <LandingPricing />
+        <DynamicLandingPricing />
         <KolamDivider bgClass="bg-khadi-deep/55" strokeColor="#B3261E" dotColor="#E3A018" />
-        <FinalCta />
+        <DynamicFinalCta />
       </main>
 
-      <LandingFooter />
+      <DynamicLandingFooter />
     </div>
   );
 }

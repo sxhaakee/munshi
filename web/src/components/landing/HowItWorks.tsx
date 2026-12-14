@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { DrawSVGPlugin, gsap, useGSAP } from "@/lib/gsap";
+import { DrawSVGPlugin, ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
 
 const STEPS = [
   {
@@ -53,6 +53,7 @@ export function HowItWorks() {
       // Desktop pinned ScrollTrigger sequence
       mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
         void DrawSVGPlugin;
+        void ScrollTrigger;
 
         gsap.set("[data-how-kolam-progress]", { drawSVG: "0%" });
         gsap.set("[data-stage-layer='0']", { opacity: 1, y: 0, scale: 1 });
@@ -68,6 +69,8 @@ export function HowItWorks() {
             end: "+=1400",
             pin: true,
             scrub: 0.6,
+            invalidateOnRefresh: true,
+            refreshPriority: 8,
             onUpdate: (self) => {
               const p = self.progress;
               const nextStep = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
@@ -115,6 +118,13 @@ export function HowItWorks() {
             { scaleY: 1, duration: 0.5, stagger: 0.06, ease: "expo.out" },
             2.25,
           );
+
+        const rafId = window.requestAnimationFrame(() => {
+          ScrollTrigger.refresh();
+        });
+        return () => {
+          window.cancelAnimationFrame(rafId);
+        };
       });
     },
     { scope: scopeRef },

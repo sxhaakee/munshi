@@ -47,6 +47,7 @@ export function Diya({
           repeat: -1,
           yoyo: true,
           delay: delayOffset,
+          paused: true,
         });
 
         flameTl
@@ -80,29 +81,28 @@ export function Diya({
           repeat: -1,
           yoyo: true,
           ease: "sine.inOut",
+          paused: true,
         });
 
-        ScrollTrigger.create({
+        const st = ScrollTrigger.create({
           trigger: scopeRef.current,
           start: "top bottom",
           end: "bottom top",
-          onEnter: () => {
-            flameTl.play();
-            glowTween.play();
-          },
-          onLeave: () => {
-            flameTl.pause();
-            glowTween.pause();
-          },
-          onEnterBack: () => {
-            flameTl.play();
-            glowTween.play();
-          },
-          onLeaveBack: () => {
-            flameTl.pause();
-            glowTween.pause();
+          onToggle: (self) => {
+            if (self.isActive) {
+              flameTl.play();
+              glowTween.play();
+            } else {
+              flameTl.pause();
+              glowTween.pause();
+            }
           },
         });
+
+        if (st.isActive) {
+          flameTl.play();
+          glowTween.play();
+        }
       });
     },
     { scope: scopeRef, dependencies: [lit, phase] },
@@ -147,11 +147,23 @@ export function Diya({
           </linearGradient>
         </defs>
 
-        {/* Ambient radial light */}
+        {/* Ambient radial light + multi-layered flame (grouped so parents can ignite cleanly) */}
         {lit && (
-          <circle data-diya-glow cx="48" cy="37" r="36" fill={`url(#${haloId})`} />
+          <g data-diya-ignition style={{ transformOrigin: "48px 46px" }}>
+            <circle data-diya-glow cx="48" cy="37" r="36" fill={`url(#${haloId})`} />
+            <g data-diya-flame>
+              <path
+                d="M48 15 C54.5 26.5, 58.5 35.5, 56 44 C54.2 49.6, 51.2 52, 48 52 C44.8 52, 41.8 49.6, 40 44 C37.5 35.5, 41.5 26.5, 48 15 Z"
+                fill={`url(#${outerFlameId})`}
+              />
+              <path
+                d="M48 25 C52 32.5, 54 38.5, 52.4 44.5 C51.2 48.2, 49.6 49.8, 48 49.8 C46.4 49.8, 44.8 48.2, 43.6 44.5 C42 38.5, 44 32.5, 48 25 Z"
+                fill={`url(#${innerFlameId})`}
+              />
+              <ellipse cx="48" cy="43.5" rx="1.8" ry="3.8" fill="#FFFFFF" fillOpacity="0.92" />
+            </g>
+          </g>
         )}
-
         {/* Ground cast shadow */}
         <ellipse cx="48" cy="83" rx="22" ry="4.5" fill="#1F1A17" fillOpacity="0.28" />
 
@@ -217,21 +229,6 @@ export function Diya({
           strokeLinecap="round"
         />
         <circle cx="48" cy="46.5" r="1.4" fill="#B3261E" />
-
-        {/* Multi-layered flame */}
-        {lit && (
-          <g data-diya-flame>
-            <path
-              d="M48 15 C54.5 26.5, 58.5 35.5, 56 44 C54.2 49.6, 51.2 52, 48 52 C44.8 52, 41.8 49.6, 40 44 C37.5 35.5, 41.5 26.5, 48 15 Z"
-              fill={`url(#${outerFlameId})`}
-            />
-            <path
-              d="M48 25 C52 32.5, 54 38.5, 52.4 44.5 C51.2 48.2, 49.6 49.8, 48 49.8 C46.4 49.8, 44.8 48.2, 43.6 44.5 C42 38.5, 44 32.5, 48 25 Z"
-              fill={`url(#${innerFlameId})`}
-            />
-            <ellipse cx="48" cy="43.5" rx="1.8" ry="3.8" fill="#FFFFFF" fillOpacity="0.92" />
-          </g>
-        )}
       </svg>
     </div>
   );

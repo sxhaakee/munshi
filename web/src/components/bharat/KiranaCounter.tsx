@@ -6,11 +6,15 @@ import { ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
 export interface KiranaCounterProps {
   className?: string;
   pulseQr?: boolean;
+  pulseMode?: "scroll" | "external";
+  eveningGlow?: boolean;
 }
 
 export function KiranaCounter({
   className = "",
   pulseQr = false,
+  pulseMode = "scroll",
+  eveningGlow = false,
 }: KiranaCounterProps) {
   const scopeRef = useRef<HTMLDivElement>(null);
   const uid = useId().replace(/:/g, "");
@@ -19,33 +23,59 @@ export function KiranaCounter({
   const steelId = `${uid}-steel`;
   const glassId = `${uid}-glass`;
   const brassId = `${uid}-kirana-brass`;
+  const glowWashId = `${uid}-counter-glow`;
 
   useGSAP(
     () => {
-      if (!pulseQr) {
+      if (!pulseQr || pulseMode === "external") {
         return;
       }
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         void ScrollTrigger;
-        gsap.fromTo(
-          "[data-kirana-qr-ring]",
-          { scale: 0.75, opacity: 0.9, transformOrigin: "center center" },
-          {
-            scale: 1.55,
-            opacity: 0,
-            duration: 1.1,
-            ease: "expo.out",
-            scrollTrigger: {
-              trigger: scopeRef.current,
-              start: "top 82%",
-              once: true,
-            },
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: scopeRef.current,
+            start: "top 82%",
+            once: true,
           },
-        );
+        });
+        tl.fromTo(
+          "[data-kirana-qr-ring]",
+          { scale: 0.72, opacity: 0.92, transformOrigin: "center center" },
+          {
+            scale: 1.65,
+            opacity: 0,
+            duration: 1.15,
+            ease: "expo.out",
+          },
+          0,
+        )
+          .fromTo(
+            "[data-kirana-qr-ring-2]",
+            { scale: 0.75, opacity: 0.75, transformOrigin: "center center" },
+            {
+              scale: 1.95,
+              opacity: 0,
+              duration: 1.2,
+              ease: "expo.out",
+            },
+            0.16,
+          )
+          .fromTo(
+            "[data-kirana-qr-ting]",
+            { scale: 0.7, opacity: 0, transformOrigin: "bottom left" },
+            {
+              scale: 1.12,
+              opacity: 1,
+              duration: 0.35,
+              ease: "back.out(2)",
+            },
+            0.05,
+          );
       });
     },
-    { scope: scopeRef, dependencies: [pulseQr] },
+    { scope: scopeRef, dependencies: [pulseQr, pulseMode] },
   );
 
   return (
@@ -81,7 +111,24 @@ export function KiranaCounter({
             <stop offset="50%" stopColor="#DDA839" />
             <stop offset="100%" stopColor="#85580D" />
           </linearGradient>
+          <radialGradient id={glowWashId} cx="50%" cy="62%" r="55%">
+            <stop offset="0%" stopColor="#FFE184" stopOpacity="0.46" />
+            <stop offset="55%" stopColor="#F28C28" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#F28C28" stopOpacity="0" />
+          </radialGradient>
         </defs>
+
+        {/* Warm evening diya glow across counter */}
+        {eveningGlow && (
+          <ellipse
+            data-counter-glow
+            cx="190"
+            cy="128"
+            rx="178"
+            ry="76"
+            fill={`url(#${glowWashId})`}
+          />
+        )}
 
         {/* Ground shadow under wooden counter */}
         <ellipse cx="190" cy="218" rx="166" ry="7" fill="#1F1A17" fillOpacity="0.18" />
@@ -116,7 +163,8 @@ export function KiranaCounter({
               fill={jar.fill}
             />
             {/* Glass reflection highlight */}
-            <rect x="4" y="16" width="6" height="58" rx="3" fill={`url(#${glassId})`} />
+            <rect data-jar-glint x="4" y="16" width="6" height="58" rx="3" fill={`url(#${glassId})`} />
+            <line x1="26" y1="20" x2="26" y2="66" stroke="#FFFDF9" strokeOpacity="0.28" strokeWidth="1" strokeLinecap="round" />
             {/* Metal screw lid */}
             <rect x="3" y="4" width="26" height="9" rx="2.5" fill={jar.lid} stroke="#1F1A17" strokeOpacity="0.25" strokeWidth="0.9" />
             <line x1="6" y1="7" x2="26" y2="7" stroke="#FFFDF9" strokeOpacity="0.45" strokeWidth="1" />
@@ -149,16 +197,31 @@ export function KiranaCounter({
 
         {/* Blank UPI QR Stand on right side (no brand name/logo) */}
         <g transform="translate(306, 68)">
-          {/* Optional pulse ring */}
+          {/* Optional pulse rings + visual ting wave arcs */}
           <circle
             data-kirana-qr-ring
             cx="21"
             cy="24"
             r="22"
             stroke="#0F6E6E"
-            strokeWidth="1.6"
-            strokeOpacity={pulseQr ? "0.7" : "0"}
+            strokeWidth="1.8"
+            strokeOpacity={pulseQr ? "0.75" : "0"}
           />
+          <circle
+            data-kirana-qr-ring-2
+            cx="21"
+            cy="24"
+            r="26"
+            stroke="#E3A018"
+            strokeWidth="1.2"
+            strokeOpacity={pulseQr ? "0.45" : "0"}
+          />
+          {pulseQr && (
+            <g data-kirana-qr-ting stroke="#0F6E6E" strokeLinecap="round" fill="none">
+              <path d="M43 4 C47 1, 50 5, 48 10" strokeWidth="1.6" />
+              <path d="M47 0 C53 -3, 57 3, 53 12" strokeWidth="1.3" strokeOpacity="0.7" />
+            </g>
+          )}
           {/* Acrylic / wood easel foot */}
           <path d="M8 58 L12 50 H30 L34 58 Z" fill="#23395B" />
           {/* Stand card */}

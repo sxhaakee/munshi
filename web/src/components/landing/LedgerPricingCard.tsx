@@ -55,16 +55,74 @@ export function LedgerPricingCard({
           className="pointer-events-none absolute inset-y-0 left-6 w-px bg-sindoor/25"
         />
 
+        {/* Haldi-kumkum dot pair at the top of each ledger page */}
+        <div
+          aria-hidden="true"
+          className="mb-3 flex items-center justify-center gap-1.5"
+        >
+          <span className="h-2.5 w-2.5 rounded-full bg-haldi ring-1 ring-zari/65" />
+          <span className="h-2.5 w-2.5 rounded-full bg-sindoor ring-1 ring-sindoor-deep/40" />
+        </div>
+
+        {/* Circular sindoor "शुभ" rubber stamp on the Pro card */}
+        {highlighted && (
+          <div
+            data-pro-stamp
+            aria-hidden="true"
+            className="pointer-events-none absolute top-4 right-4 z-10 h-16 w-16 -rotate-[9deg] opacity-90 mix-blend-multiply select-none will-change-transform sm:h-[70px] sm:w-[70px]"
+          >
+            <svg viewBox="0 0 88 88" className="h-full w-full" fill="none">
+              <circle
+                cx="44"
+                cy="44"
+                r="39"
+                stroke="#B3261E"
+                strokeWidth="2.4"
+                strokeOpacity="0.88"
+              />
+              <circle
+                cx="44"
+                cy="44"
+                r="34"
+                stroke="#B3261E"
+                strokeWidth="1"
+                strokeDasharray="3 2.2"
+                strokeOpacity="0.72"
+              />
+              <circle
+                cx="44"
+                cy="44"
+                r="26"
+                stroke="#B3261E"
+                strokeWidth="0.9"
+                strokeOpacity="0.55"
+              />
+              <circle cx="14" cy="44" r="1.6" fill="#B3261E" fillOpacity="0.82" />
+              <circle cx="74" cy="44" r="1.6" fill="#B3261E" fillOpacity="0.82" />
+              <text
+                x="44"
+                y="50"
+                textAnchor="middle"
+                className="fill-sindoor font-devanagari text-[22px] font-normal"
+              >
+                शुभ
+              </text>
+            </svg>
+          </div>
+        )}
+
         <div>
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="font-display text-xl font-semibold text-neel">
-              {plan.name}
-            </h3>
-            {highlighted && (
-              <span className="rounded-full border border-zari bg-haldi/20 px-2.5 py-0.5 text-xs font-semibold text-ink">
-                Most popular
-              </span>
-            )}
+          <div className={highlighted ? "pr-16 sm:pr-18" : ""}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-display text-xl font-semibold text-neel">
+                {plan.name}
+              </h3>
+              {highlighted && (
+                <span className="rounded-full border border-zari bg-haldi/20 px-2.5 py-0.5 text-xs font-semibold text-ink">
+                  Most popular
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="mt-4 flex items-baseline gap-1.5 border-b border-sindoor/25 pb-4">

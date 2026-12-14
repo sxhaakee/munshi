@@ -22,7 +22,7 @@ export function ChaiGlass({ className = "" }: ChaiGlassProps) {
         void MotionPathPlugin;
         void ScrollTrigger;
 
-        const tl = gsap.timeline({ repeat: -1 });
+        const tl = gsap.timeline({ repeat: -1, paused: true });
         tl.fromTo(
           "[data-chai-wisp='1']",
           { opacity: 0, scale: 0.8 },
@@ -58,15 +58,22 @@ export function ChaiGlass({ className = "" }: ChaiGlassProps) {
           )
           .to("[data-chai-wisp='2']", { opacity: 0, duration: 0.8, ease: "sine.in" }, 3.2);
 
-        ScrollTrigger.create({
+        const st = ScrollTrigger.create({
           trigger: scopeRef.current,
           start: "top bottom",
           end: "bottom top",
-          onEnter: () => tl.play(),
-          onLeave: () => tl.pause(),
-          onEnterBack: () => tl.play(),
-          onLeaveBack: () => tl.pause(),
+          onToggle: (self) => {
+            if (self.isActive) {
+              tl.play();
+            } else {
+              tl.pause();
+            }
+          },
         });
+
+        if (st.isActive) {
+          tl.play();
+        }
       });
     },
     { scope: scopeRef },

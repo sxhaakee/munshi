@@ -143,7 +143,8 @@ export function MadeForSection() {
             </h2>
           </div>
           <p className="text-xs text-ink-soft">
-            Hover any signboard to give it a nudge.
+            <span className="hint-hover">Hover</span>
+            <span className="hint-tap">Tap</span> any signboard to give it a nudge.
           </p>
         </div>
 

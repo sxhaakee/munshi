@@ -138,3 +138,21 @@ button:focus-visible {
     rgba(35, 57, 91, 0.09) 32px
   );
 }
+
+.hint-hover {
+  display: inline;
+}
+
+.hint-tap {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .hint-hover {
+    display: none;
+  }
+
+  .hint-tap {
+    display: inline;
+  }
+}

@@ -33,7 +33,7 @@ export function Palms({ className = "", variant = "coastal" }: PalmsProps) {
             d="M242 220 C248 168, 258 130, 272 96 L278 97 C267 132, 260 170, 254 220 Z"
             fill={`url(#${midSilhouetteId})`}
           />
-          <PalmCrown cx={275} cy={95} scale={0.74} fill="#264066" highlight="#4B6C9B" />
+          <PalmCrown cx={275} cy={95} scale={0.74} fill="#1F3454" highlight="#6387BA" />
         </g>
 
         {/* Foreground tall sweeping coconut palm */}
@@ -47,13 +47,13 @@ export function Palms({ className = "", variant = "coastal" }: PalmsProps) {
             <path
               key={ty}
               d={`M${155 - idx * 5.2} ${ty} Q${161 - idx * 5.2} ${ty - 2} ${165 - idx * 5.2} ${ty + 1}`}
-              stroke="#3B5B8A"
-              strokeOpacity="0.45"
+              stroke="#5A80B6"
+              strokeOpacity="0.48"
               strokeWidth="1.2"
               strokeLinecap="round"
             />
           ))}
-          <PalmCrown cx={171} cy={58} scale={1} fill="#14243D" highlight="#3A5986" />
+          <PalmCrown cx={171} cy={58} scale={1} fill="#101D33" highlight="#5E83B8" />
         </g>
 
         {variant === "cluster" && (
@@ -62,7 +62,7 @@ export function Palms({ className = "", variant = "coastal" }: PalmsProps) {
               d="M62 220 C56 172, 46 138, 34 108 L40 106 C54 136, 66 170, 72 220 Z"
               fill={`url(#${midSilhouetteId})`}
             />
-            <PalmCrown cx={36} cy={106} scale={0.68} fill="#213859" highlight="#466796" />
+            <PalmCrown cx={36} cy={106} scale={0.68} fill="#1A2E4C" highlight="#6084B8" />
           </g>
         )}
       </svg>

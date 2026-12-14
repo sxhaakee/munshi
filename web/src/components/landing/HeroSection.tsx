@@ -70,7 +70,7 @@ export function HeroSection() {
           gsap.set(scriptWords, { opacity: 0, yPercent: 100 });
           gsap.set(scriptWords[0], { opacity: 1, yPercent: 0 });
 
-          cycleTl = gsap.timeline({ repeat: -1 });
+          cycleTl = gsap.timeline({ repeat: -1, paused: true });
           scriptWords.forEach((word, idx) => {
             const nextWord = scriptWords[(idx + 1) % scriptWords.length];
             const holdEnd = idx * 2.2 + 1.75;
@@ -101,7 +101,7 @@ export function HeroSection() {
         }
 
         // Two Patang kites drifting smoothly along MotionPaths high on the right
-        const patangTl = gsap.timeline({ repeat: -1 });
+        const patangTl = gsap.timeline({ repeat: -1, paused: true });
         patangTl
           .to(
             "[data-patang-1]",
@@ -162,27 +162,25 @@ export function HeroSection() {
             0,
           );
 
-        ScrollTrigger.create({
+        const st = ScrollTrigger.create({
           trigger: scopeRef.current,
           start: "top bottom",
           end: "bottom top",
-          onEnter: () => {
-            cycleTl?.play();
-            patangTl.play();
-          },
-          onLeave: () => {
-            cycleTl?.pause();
-            patangTl.pause();
-          },
-          onEnterBack: () => {
-            cycleTl?.play();
-            patangTl.play();
-          },
-          onLeaveBack: () => {
-            cycleTl?.pause();
-            patangTl.pause();
+          onToggle: (self) => {
+            if (self.isActive) {
+              cycleTl?.play();
+              patangTl.play();
+            } else {
+              cycleTl?.pause();
+              patangTl.pause();
+            }
           },
         });
+
+        if (st.isActive) {
+          cycleTl?.play();
+          patangTl.play();
+        }
 
         // Subtle magnetic pull on primary CTA for fine-pointer devices
         const cta = ctaRef.current;

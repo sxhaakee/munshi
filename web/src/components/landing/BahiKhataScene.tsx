@@ -30,206 +30,322 @@ export function BahiKhataScene() {
         void DrawSVGPlugin;
         void ScrollTrigger;
 
-        const tl = gsap.timeline({
-          defaults: { ease: "expo.out" },
-          ...(isMobile
-            ? {
-                scrollTrigger: {
-                  trigger: scopeRef.current,
-                  start: "top 92%",
-                  once: true,
-                },
+        let completed = false;
+        let safetyTimer: number | undefined;
+        let idleTween: gsap.core.Tween | null = null;
+        let idleSt: ScrollTrigger | null = null;
+        let mainTl: gsap.core.Timeline | null = null;
+
+        const forceFinalState = () => {
+          completed = true;
+          if (safetyTimer !== undefined) {
+            window.clearTimeout(safetyTimer);
+            safetyTimer = undefined;
+          }
+          gsap.set("[data-bahi-book]", { y: 0, xPercent: 0, opacity: 1 });
+          gsap.set("[data-bahi-cover]", { rotateY: -102, transformOrigin: "left center" });
+          gsap.set("[data-bahi-string]", { opacity: 0, x: -10 });
+          gsap.set("[data-ink-stroke]", { drawSVG: "100%" });
+          gsap.set("[data-row-label]", { opacity: 1, y: 0 });
+          gsap.set("[data-row-amount]", { opacity: 1, y: 0 });
+          gsap.set("[data-bar-col]", { scaleY: 1, transformOrigin: "bottom center" });
+          gsap.set("[data-bar-val]", { opacity: 1, y: 0 });
+          gsap.set("[data-chat-q], [data-chat-a]", { opacity: 1, y: 0, scale: 1 });
+          LEDGER_ROWS.forEach((row, idx) => {
+            const el = valRefs.current[idx];
+            if (el) {
+              el.textContent = row.amount;
+            }
+          });
+        };
+
+        const startIdleBreathing = () => {
+          if (idleTween) {
+            return;
+          }
+          idleTween = gsap.to("[data-bar-col]", {
+            scaleY: 0.98,
+            transformOrigin: "bottom center",
+            duration: 2.2,
+            stagger: { each: 0.25, from: "start" },
+            ease: "sine.inOut",
+            yoyo: true,
+            repeat: -1,
+            paused: true,
+          });
+          idleSt = ScrollTrigger.create({
+            trigger: scopeRef.current,
+            start: "top bottom",
+            end: "bottom top",
+            onToggle: (self) => {
+              if (self.isActive) {
+                idleTween?.play();
+              } else {
+                idleTween?.pause();
               }
-            : {}),
-        });
+            },
+          });
+          if (idleSt.isActive) {
+            idleTween.play();
+          }
+        };
 
-        // Set closed-ledger starting transforms inside useGSAP so static HTML stays in final open state
-        gsap.set("[data-bahi-cover]", { rotateY: 0, transformOrigin: "left center" });
-        gsap.set("[data-bahi-string]", { opacity: 1, x: 0 });
-        gsap.set("[data-ink-stroke]", { drawSVG: "0%" });
-        gsap.set("[data-bar-col]", { scaleY: 0, transformOrigin: "bottom center" });
+        const startReveal = () => {
+          if (mainTl) {
+            return;
+          }
 
-        // 1. Red cloth ledger slides up and settles
-        tl.fromTo(
-          "[data-bahi-book]",
-          isMobile
-            ? { y: 20, xPercent: -10 }
-            : { y: 36, opacity: 0, xPercent: -12 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.7,
-            ease: "expo.out",
-          },
-        )
-          // 2. Gold cotton string unties, cover swings open in 3D inside its own gutter
-          .fromTo(
-            "[data-bahi-string-knot]",
-            { drawSVG: "100%" },
-            {
-              drawSVG: "0%",
-              duration: 0.4,
-              ease: "power3.inOut",
+          // Only hide/collapse bars once the reveal is actively starting so untriggered screens stay in final state
+          gsap.set("[data-bahi-cover]", { rotateY: 0, transformOrigin: "left center" });
+          gsap.set("[data-bahi-string]", { opacity: 1, x: 0 });
+          gsap.set("[data-ink-stroke]", { drawSVG: "0%" });
+          gsap.set("[data-bar-col]", { scaleY: 0, transformOrigin: "bottom center" });
+
+          const speed = isMobile ? 0.68 : 1;
+          mainTl = gsap.timeline({
+            defaults: { ease: "expo.out" },
+            onComplete: () => {
+              forceFinalState();
+              startIdleBreathing();
             },
-            "-=0.15",
-          )
-          .to(
-            "[data-bahi-string]",
-            {
-              opacity: 0,
-              x: -10,
-              duration: 0.3,
-              ease: "power2.in",
+          });
+
+          // 1. Red cloth ledger slides up and settles
+          mainTl
+            .fromTo(
+              "[data-bahi-book]",
+              isMobile
+                ? { y: 18, xPercent: -8 }
+                : { y: 36, opacity: 0, xPercent: -12 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: 0.65 * speed,
+                ease: "expo.out",
+              },
+            )
+            // 2. Gold cotton string unties, cover swings open in 3D inside its own gutter
+            .fromTo(
+              "[data-bahi-string-knot]",
+              { drawSVG: "100%" },
+              {
+                drawSVG: "0%",
+                duration: 0.35 * speed,
+                ease: "power3.inOut",
+              },
+              "-=0.15",
+            )
+            .to(
+              "[data-bahi-string]",
+              {
+                opacity: 0,
+                x: -10,
+                duration: 0.25 * speed,
+                ease: "power2.in",
+              },
+              "-=0.15",
+            )
+            .to(
+              "[data-bahi-cover]",
+              {
+                rotateY: -102,
+                duration: 0.75 * speed,
+                ease: "power3.inOut",
+              },
+              "-=0.1",
+            )
+            .to(
+              "[data-bahi-book]",
+              {
+                xPercent: 0,
+                duration: 0.75 * speed,
+                ease: "power3.inOut",
+              },
+              "<",
+            )
+            // 3. Handwritten ink rows & chart baseline draw in
+            .to(
+              "[data-ink-stroke]",
+              {
+                drawSVG: "100%",
+                duration: 0.55 * speed,
+                stagger: 0.05 * speed,
+                ease: "ink",
+              },
+              "-=0.35",
+            )
+            .from(
+              "[data-row-label]",
+              {
+                opacity: 0,
+                y: 4,
+                duration: 0.35 * speed,
+                stagger: 0.04 * speed,
+                ease: "expo.out",
+              },
+              "-=0.4",
+            )
+            // 4. ₹ amounts lift off into 4 mor-teal bars that grow from baseline with count-up
+            .to(
+              "[data-row-amount]",
+              {
+                y: -6,
+                opacity: 0.55,
+                duration: 0.24 * speed,
+                stagger: 0.04 * speed,
+                ease: "power2.out",
+              },
+              "+=0.05",
+            )
+            .to("[data-row-amount]", {
+              y: 0,
+              opacity: 1,
+              duration: 0.24 * speed,
+              stagger: 0.04 * speed,
+            })
+            .to(
+              "[data-bar-col]",
+              {
+                scaleY: 1,
+                duration: 0.6 * speed,
+                stagger: 0.06 * speed,
+                ease: "expo.out",
+              },
+              "<",
+            )
+            .from(
+              "[data-bar-val]",
+              {
+                opacity: 0,
+                y: 6,
+                duration: 0.36 * speed,
+                stagger: 0.06 * speed,
+              },
+              "<0.06",
+            );
+
+          // Count up ₹ numbers alongside bar growth
+          LEDGER_ROWS.forEach((row, idx) => {
+            const counter = { val: 0 };
+            mainTl!.to(
+              counter,
+              {
+                val: row.targetVal,
+                duration: 0.6 * speed,
+                ease: "expo.out",
+                onStart: () => {
+                  const el = valRefs.current[idx];
+                  if (el) {
+                    el.textContent = "₹0.0L";
+                  }
+                },
+                onUpdate: () => {
+                  const el = valRefs.current[idx];
+                  if (el) {
+                    el.textContent = `₹${counter.val.toFixed(1)}L`;
+                  }
+                },
+              },
+              "<0.03",
+            );
+          });
+
+          // 5. Chat question & reply pills arrive
+          mainTl
+            .from(
+              "[data-chat-q]",
+              {
+                opacity: 0,
+                y: 10,
+                scale: 0.96,
+                duration: 0.4 * speed,
+                ease: "expo.out",
+              },
+              "-=0.1",
+            )
+            .from(
+              "[data-chat-a]",
+              {
+                opacity: 0,
+                y: 8,
+                scale: 0.96,
+                duration: 0.4 * speed,
+                ease: "expo.out",
+              },
+              "+=0.15",
+            );
+
+          // Safety guarantee: if throttled/interrupted on phones, always finish to final bars
+          safetyTimer = window.setTimeout(
+            () => {
+              if (!completed) {
+                mainTl?.progress(1);
+                forceFinalState();
+                startIdleBreathing();
+              }
             },
-            "-=0.18",
-          )
-          .to(
-            "[data-bahi-cover]",
-            {
-              rotateY: -102,
-              duration: 0.85,
-              ease: "power3.inOut",
-            },
-            "-=0.12",
-          )
-          .to(
-            "[data-bahi-book]",
-            {
-              xPercent: 0,
-              duration: 0.85,
-              ease: "power3.inOut",
-            },
-            "<",
-          )
-          // 3. Handwritten ink rows & chart baseline draw in
-          .to(
-            "[data-ink-stroke]",
-            {
-              drawSVG: "100%",
-              duration: 0.65,
-              stagger: 0.06,
-              ease: "ink",
-            },
-            "-=0.35",
-          )
-          .from(
-            "[data-row-label]",
-            {
-              opacity: 0,
-              y: 4,
-              duration: 0.4,
-              stagger: 0.05,
-              ease: "expo.out",
-            },
-            "-=0.45",
-          )
-          // 4. ₹ amounts lift off into 4 mor-teal bars that grow from baseline with count-up
-          .to(
-            "[data-row-amount]",
-            {
-              y: -6,
-              opacity: 0.55,
-              duration: 0.3,
-              stagger: 0.04,
-              ease: "power2.out",
-            },
-            "+=0.08",
-          )
-          .to("[data-row-amount]", {
-            y: 0,
-            opacity: 1,
-            duration: 0.3,
-            stagger: 0.04,
-          })
-          .to(
-            "[data-bar-col]",
-            {
-              scaleY: 1,
-              duration: 0.65,
-              stagger: 0.07,
-              ease: "expo.out",
-            },
-            "<",
-          )
-          .from(
-            "[data-bar-val]",
-            {
-              opacity: 0,
-              y: 6,
-              duration: 0.4,
-              stagger: 0.07,
-            },
-            "<0.08",
+            isMobile ? 2800 : 4200,
           );
+        };
 
-        // Count up ₹ numbers alongside bar growth
-        LEDGER_ROWS.forEach((row, idx) => {
-          const counter = { val: 0 };
-          tl.to(
-            counter,
-            {
-              val: row.targetVal,
-              duration: 0.65,
-              ease: "expo.out",
-              onStart: () => {
-                const el = valRefs.current[idx];
-                if (el) {
-                  el.textContent = "₹0.0L";
+        let mobileObserver: IntersectionObserver | null = null;
+        let mobileSt: ScrollTrigger | null = null;
+
+        if (!isMobile) {
+          startReveal();
+        } else {
+          const el = scopeRef.current;
+          const triggerIfNeeded = () => {
+            if (!mainTl) {
+              startReveal();
+              mobileObserver?.disconnect();
+              mobileSt?.kill();
+            }
+          };
+
+          if (el && el.getBoundingClientRect().top < window.innerHeight * 0.98) {
+            triggerIfNeeded();
+          } else if (el) {
+            mobileSt = ScrollTrigger.create({
+              trigger: el,
+              start: "top 98%",
+              once: true,
+              onEnter: triggerIfNeeded,
+            });
+            mobileObserver = new IntersectionObserver(
+              (entries) => {
+                if (entries[0]?.isIntersecting) {
+                  triggerIfNeeded();
                 }
               },
-              onUpdate: () => {
-                const el = valRefs.current[idx];
-                if (el) {
-                  el.textContent = `₹${counter.val.toFixed(1)}L`;
-                }
-              },
-            },
-            "<0.04",
-          );
-        });
+              { threshold: 0.04 },
+            );
+            mobileObserver.observe(el);
+          }
+        }
 
-        // 5. Chat question & reply pills arrive
-        tl.from(
-          "[data-chat-q]",
-          {
-            opacity: 0,
-            y: 10,
-            scale: 0.96,
-            duration: 0.45,
-            ease: "expo.out",
-          },
-          "-=0.1",
-        ).from(
-          "[data-chat-a]",
-          {
-            opacity: 0,
-            y: 8,
-            scale: 0.96,
-            duration: 0.45,
-            ease: "expo.out",
-          },
-          "+=0.2",
-        );
-
-        // Idle micro-motion after reveal completes: bars breathe ±2%
-        tl.to("[data-bar-col]", {
-          scaleY: 0.98,
-          transformOrigin: "bottom center",
-          duration: 2.2,
-          stagger: { each: 0.25, from: "start" },
-          ease: "sine.inOut",
-          yoyo: true,
-          repeat: -1,
-        });
+        return () => {
+          if (safetyTimer !== undefined) {
+            window.clearTimeout(safetyTimer);
+          }
+          mobileObserver?.disconnect();
+          mobileSt?.kill();
+          idleSt?.kill();
+          idleTween?.kill();
+          mainTl?.kill();
+          if (!completed) {
+            forceFinalState();
+          }
+        };
       };
 
-      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
-        playLedgerSequence(false);
-      });
+      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () =>
+        playLedgerSequence(false),
+      );
 
-      mm.add("(max-width: 767px) and (prefers-reduced-motion: no-preference)", () => {
-        playLedgerSequence(true);
-      });
+      mm.add("(max-width: 767px) and (prefers-reduced-motion: no-preference)", () =>
+        playLedgerSequence(true),
+      );
     },
     { scope: scopeRef },
   );

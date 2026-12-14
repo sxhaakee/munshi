@@ -5,7 +5,7 @@ import { DrawSVGPlugin, ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
 
 export interface RangoliProps {
   className?: string;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
   mode?: "intro" | "scroll" | "static";
   onDrawComplete?: () => void;
 }
@@ -14,6 +14,7 @@ const SIZE_CLASSES: Record<NonNullable<RangoliProps["size"]>, string> = {
   sm: "h-28 w-28 sm:h-32 sm:w-32",
   md: "h-48 w-48 sm:h-56 sm:w-56",
   lg: "h-72 w-72 sm:h-96 sm:w-96",
+  xl: "h-[330px] w-[330px] sm:h-[460px] sm:w-[460px] md:h-[540px] md:w-[540px]",
 };
 
 const EIGHT_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
@@ -62,8 +63,9 @@ export function Rangoli({
             : {
                 scrollTrigger: {
                   trigger: scopeRef.current,
-                  start: "top 85%",
+                  start: "top 90%",
                   once: true,
+                  refreshPriority: 2,
                 },
               }),
         });

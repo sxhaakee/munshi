@@ -46,8 +46,29 @@ export function LandingPricing() {
             trigger: "[data-pricing-grid]",
             start: "top 92%",
             once: true,
+            refreshPriority: 3,
           },
         });
+
+        // Circular sindoor "शुभ" rubber stamp thumps onto the Pro card when in view
+        gsap.fromTo(
+          "[data-pro-stamp]",
+          { scale: 1.4, opacity: 0, rotation: -18 },
+          {
+            scale: 1,
+            opacity: 0.9,
+            rotation: -9,
+            duration: 0.36,
+            delay: 0.25,
+            ease: "back.out(1.9)",
+            scrollTrigger: {
+              trigger: "[data-pricing-grid]",
+              start: "top 88%",
+              once: true,
+              refreshPriority: 3,
+            },
+          },
+        );
       });
     },
     { scope: scopeRef },

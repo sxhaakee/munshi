@@ -28,7 +28,7 @@ export function Taraazu({
       aria-hidden="true"
       className={`pointer-events-none inline-block select-none ${className}`}
     >
-      <svg viewBox="0 0 260 210" className="h-full w-full" fill="none">
+      <svg viewBox="0 0 260 212" className="h-full w-full overflow-visible" fill="none">
         <defs>
           <linearGradient id={brassId} x1="80" y1="20" x2="180" y2="195" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#FFF0B5" />
@@ -94,7 +94,7 @@ export function Taraazu({
         {/* Tilting balance beam */}
         <g
           data-taraazu-beam
-          transform={`rotate(${clampedTilt} 130 56)`}
+          transform={clampedTilt !== 0 ? `rotate(${clampedTilt} 130 56)` : undefined}
         >
           {/* Pointer needle */}
           <path d="M130 34 L127 54 H133 Z" fill="#B3261E" />
@@ -112,7 +112,7 @@ export function Taraazu({
         </g>
 
         {/* Left suspended brass pan */}
-        <g data-taraazu-pan-left transform={`translate(0, ${-dy})`}>
+        <g data-taraazu-pan-left transform={dy !== 0 ? `translate(0, ${-dy})` : undefined}>
           <line x1="54" y1="60" x2="26" y2="124" stroke="#8F610F" strokeWidth="1.2" />
           <line x1="54" y1="60" x2="54" y2="128" stroke="#C9942A" strokeWidth="1" />
           <line x1="54" y1="60" x2="82" y2="124" stroke="#8F610F" strokeWidth="1.2" />
@@ -123,20 +123,26 @@ export function Taraazu({
             strokeWidth="1.2"
           />
           <ellipse cx="54" cy="124" rx="32" ry="4.5" fill="#FCE59B" stroke="#774E0B" strokeWidth="1" />
+          {/* Small brass calibration weight inside left pan */}
+          <rect x="44" y="117.5" width="20" height="6" rx="2" fill="#B8811A" stroke="#543605" strokeWidth="0.8" />
+          <rect x="50" y="114.5" width="8" height="3" rx="1" fill="#E6B64B" stroke="#543605" strokeWidth="0.7" />
           {leftLabel && (
-            <text
-              x="54"
-              y="153"
-              textAnchor="middle"
-              className="fill-neel font-mono text-[9.5px] font-semibold uppercase tracking-wider"
-            >
-              {leftLabel}
-            </text>
+            <g>
+              <rect x="24" y="142" width="60" height="16" rx="8" fill="#FFFDF9" stroke="#C9A227" strokeWidth="0.9" />
+              <text
+                x="54"
+                y="153"
+                textAnchor="middle"
+                className="fill-neel font-mono text-[9.5px] font-semibold uppercase tracking-wider"
+              >
+                {leftLabel}
+              </text>
+            </g>
           )}
         </g>
 
         {/* Right suspended brass pan */}
-        <g data-taraazu-pan-right transform={`translate(0, ${dy})`}>
+        <g data-taraazu-pan-right transform={dy !== 0 ? `translate(0, ${dy})` : undefined}>
           <line x1="206" y1="60" x2="178" y2="124" stroke="#8F610F" strokeWidth="1.2" />
           <line x1="206" y1="60" x2="206" y2="128" stroke="#C9942A" strokeWidth="1" />
           <line x1="206" y1="60" x2="234" y2="124" stroke="#8F610F" strokeWidth="1.2" />
@@ -147,15 +153,21 @@ export function Taraazu({
             strokeWidth="1.2"
           />
           <ellipse cx="206" cy="124" rx="32" ry="4.5" fill="#FCE59B" stroke="#774E0B" strokeWidth="1" />
+          {/* Small brass safety weight inside right pan */}
+          <rect x="196" y="117.5" width="20" height="6" rx="2" fill="#0F6E6E" stroke="#0B5555" strokeWidth="0.8" />
+          <rect x="202" y="114.5" width="8" height="3" rx="1" fill="#C9A227" stroke="#543605" strokeWidth="0.7" />
           {rightLabel && (
-            <text
-              x="206"
-              y="153"
-              textAnchor="middle"
-              className="fill-mor font-mono text-[9.5px] font-semibold uppercase tracking-wider"
-            >
-              {rightLabel}
-            </text>
+            <g>
+              <rect x="176" y="142" width="60" height="16" rx="8" fill="#FFFDF9" stroke="#C9A227" strokeWidth="0.9" />
+              <text
+                x="206"
+                y="153"
+                textAnchor="middle"
+                className="fill-mor font-mono text-[9.5px] font-semibold uppercase tracking-wider"
+              >
+                {rightLabel}
+              </text>
+            </g>
           )}
         </g>
       </svg>

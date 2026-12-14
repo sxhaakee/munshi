@@ -103,12 +103,25 @@ export function TruckArtSign({
             });
         };
 
-        board.addEventListener("pointerenter", triggerSwing);
+        const onPointerEnter = (event: PointerEvent) => {
+          if (event.pointerType === "touch") {
+            return;
+          }
+          triggerSwing();
+        };
+
+        const onClick = () => {
+          triggerSwing();
+        };
+
+        board.addEventListener("pointerenter", onPointerEnter);
+        board.addEventListener("click", onClick);
         board.addEventListener("focusin", triggerSwing);
 
         return () => {
           activeTween?.kill();
-          board.removeEventListener("pointerenter", triggerSwing);
+          board.removeEventListener("pointerenter", onPointerEnter);
+          board.removeEventListener("click", onClick);
           board.removeEventListener("focusin", triggerSwing);
         };
       });
