@@ -17,7 +17,6 @@ import {
   DynamicTrustSection,
 } from "@/components/landing/BelowFoldIslands";
 import { HeroSection } from "@/components/landing/HeroSection";
-import { IntroCurtain } from "@/components/landing/IntroCurtain";
 
 function NavRangoliUnderline() {
   const patternId = useId().replace(/:/g, "");
@@ -74,7 +73,6 @@ function KolamDivider({
 export default function HomePage() {
   return (
     <div className="flex min-h-screen flex-col text-ink">
-      <IntroCurtain />
       <DynamicAmbientLayer />
 
       <header className="sticky top-0 z-40 bg-khadi/95 backdrop-blur-xs">

@@ -1,9 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import { Taraazu } from "@/components/bharat";
 import { ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
-import { Padlock } from "./Padlock";
+import { MunshiJi } from "./MunshiJi";
 
 const TRUST_CARDS = [
   {
@@ -34,7 +33,6 @@ const TRUST_CARDS = [
 
 export function TrustSection() {
   const scopeRef = useRef<HTMLElement>(null);
-  const scaleStageRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
@@ -55,43 +53,6 @@ export function TrustSection() {
           },
         });
 
-        // Scroll-scrubbed Taraazu: pans 'Speed' and 'Safety' swing and settle level
-        if (scaleStageRef.current) {
-          const beam = "[data-taraazu-beam]";
-          const leftPan = "[data-taraazu-pan-left]";
-          const rightPan = "[data-taraazu-pan-right]";
-
-          const scaleTl = gsap.timeline({
-            scrollTrigger: {
-              trigger: scaleStageRef.current,
-              start: "top 88%",
-              end: "center 46%",
-              scrub: 0.45,
-              invalidateOnRefresh: true,
-              refreshPriority: 6,
-            },
-          });
-
-          gsap.set(beam, { svgOrigin: "130 56" });
-
-          scaleTl
-            .fromTo(
-              beam,
-              { rotation: -11, svgOrigin: "130 56" },
-              { rotation: 8, svgOrigin: "130 56", duration: 1, ease: "sine.inOut" },
-              0,
-            )
-            .fromTo(leftPan, { y: 14 }, { y: -10, duration: 1, ease: "sine.inOut" }, 0)
-            .fromTo(rightPan, { y: -14 }, { y: 10, duration: 1, ease: "sine.inOut" }, 0)
-            .to(beam, { rotation: -4, duration: 0.9, ease: "sine.inOut" }, 1)
-            .to(leftPan, { y: 5, duration: 0.9, ease: "sine.inOut" }, 1)
-            .to(rightPan, { y: -5, duration: 0.9, ease: "sine.inOut" }, 1)
-            .to(beam, { rotation: 1.5, duration: 0.7, ease: "sine.inOut" }, 1.9)
-            .to(leftPan, { y: -2, duration: 0.7, ease: "sine.inOut" }, 1.9)
-            .to(rightPan, { y: 2, duration: 0.7, ease: "sine.inOut" }, 1.9)
-            .to(beam, { rotation: 0, duration: 0.6, ease: "power2.out" }, 2.6)
-            .to([leftPan, rightPan], { y: 0, duration: 0.6, ease: "power2.out" }, 2.6);
-        }
       });
     },
     { scope: scopeRef },
@@ -136,30 +97,23 @@ export function TrustSection() {
             ))}
           </div>
 
-          {/* Centre stage: Taraazu balance scale & Aligarh brass Tala */}
-          <div
-            ref={scaleStageRef}
-            className="order-1 flex flex-col items-center rounded-3xl border border-zari/65 bg-ivory/90 px-4 pt-6 pb-5 text-center shadow-[0_20px_48px_-20px_rgba(31,26,23,0.2)] lg:order-2 lg:col-span-4"
-          >
-            <span className="rounded-full border border-zari/50 bg-khadi px-3 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-neel">
-              Balanced by design
-            </span>
-            <Taraazu
-              leftLabel="Speed"
-              rightLabel="Safety"
-              className="mt-2 w-64 sm:w-72"
-            />
-            <div className="-mt-2 flex items-center justify-center gap-3 border-t border-zari/35 pt-3">
-              <Padlock size="sm" className="shrink-0" />
-              <div className="text-left">
-                <p className="font-display text-sm font-semibold text-neel">
-                  Aligarh Brass Tala
-                </p>
-                <p className="mt-0.5 text-xs leading-5 text-ink-soft">
-                  Speed without sacrificing a single guardrail.
-                </p>
+          {/* Centre stage: Munshi ji holding the two brass keys */}
+          <div className="order-1 flex flex-col items-center lg:order-2 lg:col-span-4">
+            <div className="relative w-full rounded-t-[999px] rounded-b-3xl border border-zari/65 bg-[radial-gradient(ellipse_at_50%_35%,#FFF6E4_0%,#F3E4C6_60%,#EAD6AF_100%)] px-4 pt-20 shadow-[0_20px_48px_-20px_rgba(31,26,23,0.25)]">
+              <div className="flex justify-center">
+                <MunshiJi
+                  pose="keys"
+                  alt="Munshi ji holds up two brass keys"
+                  say="Chaabi sirf aapke paas."
+                  bubbleSide="left"
+                  className="w-56 sm:w-64"
+                />
               </div>
             </div>
+            <p className="mt-4 max-w-xs text-center text-sm leading-6 text-ink-soft">
+              <span className="font-display font-semibold text-neel">Two keys, both yours.</span> The AI can only read,
+              never change, and never sees your customers&apos; personal details.
+            </p>
           </div>
 
           {/* Right 2 trust cards */}

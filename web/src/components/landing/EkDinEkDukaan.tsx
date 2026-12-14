@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { ShopShutter, UpiQrStand } from "@/components/bharat";
+import { UpiQrStand } from "@/components/bharat";
+import { MunshiJi } from "./MunshiJi";
 import { DrawSVGPlugin, ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
 
 const PHASES = [
@@ -119,10 +120,10 @@ export function EkDinEkDukaan() {
           }
         });
 
-        gsap.from("[data-subah-shutter] [data-shutter-curtain]", {
-          y: 120,
-          duration: 0.9,
-          ease: "power2.out",
+        gsap.fromTo("[data-subah-roller]", { clipPath: "inset(0% 0% 0% 0%)" }, {
+          clipPath: "inset(0% 0% 100% 0%)",
+          duration: 1.1,
+          ease: "power3.inOut",
           scrollTrigger: {
             trigger: "[data-ekdin-panel='subah']",
             start: "top 86%",
@@ -284,9 +285,9 @@ export function EkDinEkDukaan() {
 
           // Panel 1 — Subah: shutter rolls up revealing chai-counter.webp, sheet card lands
           .fromTo(
-            "[data-subah-shutter] [data-shutter-curtain]",
-            { y: 152 },
-            { y: 0, duration: 0.55, ease: "power2.out" },
+            "[data-subah-roller]",
+            { clipPath: "inset(0% 0% 0% 0%)" },
+            { clipPath: "inset(0% 0% 100% 0%)", duration: 0.55, ease: "power2.inOut" },
             0,
           )
           .fromTo(
@@ -337,12 +338,6 @@ export function EkDinEkDukaan() {
           )
 
           // Panel 4 — Raat: shutter settles half-down, answer card + mini teal bars + SQL chip
-          .fromTo(
-            "[data-raat-shutter] [data-shutter-curtain]",
-            { y: -62 },
-            { y: 0, duration: 0.45, ease: "power2.out" },
-            2.22,
-          )
           .fromTo(
             "[data-raat-card]",
             { opacity: 0, y: 14 },
@@ -496,13 +491,12 @@ export function EkDinEkDukaan() {
                   className="pointer-events-none absolute inset-0 z-[2] hidden bg-[linear-gradient(90deg,rgba(246,239,227,0.96)_0%,rgba(246,239,227,0.9)_35%,rgba(246,239,227,0.46)_52%,transparent_70%)] md:block"
                 />
 
-                {/* ShopShutter SVG rolls up over the photo at the start of the panel */}
+                {/* Steel rolling shutter: slats roll up off the photo (open by default without JS) */}
                 <div
-                  data-subah-shutter
-                  className="pointer-events-none absolute inset-x-0 top-0 z-10 md:inset-x-auto md:top-6 md:right-6 md:left-[47%] md:max-w-[580px] motion-safe:md:top-[108px]"
-                >
-                  <ShopShutter openProgress={0.95} className="w-full" />
-                </div>
+                  data-subah-roller
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-[1] [clip-path:inset(0%_0%_100%_0%)] bg-[repeating-linear-gradient(180deg,#4B6B6C_0px,#5E7F7F_10px,#3C5859_12px,#2E4647_14px)] shadow-[inset_0_-12px_24px_rgba(0,0,0,0.35)]"
+                />
               </div>
 
               {/* Editorial copy: stacked below 4:5 photo on mobile, left column on desktop */}
@@ -536,6 +530,12 @@ export function EkDinEkDukaan() {
                       </p>
                     </div>
                   </div>
+                  <MunshiJi
+                    pose="chai"
+                    alt="Munshi ji sips his morning chai with the ledger on his lap"
+                    say="Pehle chai, phir hisaab."
+                    className="mt-6 w-24 sm:w-28"
+                  />
                 </div>
               </div>
             </article>
@@ -771,13 +771,6 @@ export function EkDinEkDukaan() {
                   className="pointer-events-none absolute inset-0 z-[2] hidden bg-[linear-gradient(90deg,rgba(13,25,43,0.95)_0%,rgba(16,31,54,0.86)_38%,rgba(16,31,54,0.28)_55%,transparent_72%)] md:block"
                 />
 
-                {/* ShopShutter half down from the top */}
-                <div
-                  data-raat-shutter
-                  className="pointer-events-none absolute inset-x-0 top-0 z-10 md:inset-x-auto md:top-6 md:right-6 md:left-[48%] md:max-w-[540px] motion-safe:md:top-[104px]"
-                >
-                  <ShopShutter openProgress={0.5} className="w-full" />
-                </div>
               </div>
 
               {/* Editorial copy + Munshi answer card in the empty left third (desktop) / below photo (mobile) */}
@@ -787,11 +780,20 @@ export function EkDinEkDukaan() {
                     04 · Raat ·{" "}
                     <span className="font-devanagari text-sm tracking-normal">रात</span>
                   </span>
-                  <h3 className="font-display mt-2.5 text-2xl font-semibold tracking-tight text-khadi sm:text-3xl">
-                    Munshi answers, with the proof.
-                  </h3>
+                  <div className="flex items-end justify-between gap-3">
+                    <h3 className="font-display mt-2.5 text-2xl font-semibold tracking-tight text-khadi sm:text-3xl">
+                      Munshi answers, with the proof.
+                    </h3>
+                    <MunshiJi
+                      pose="night"
+                      alt="Munshi ji ties up the ledger for the night"
+                      say="Aaj ka hisaab poora."
+                      bubbleSide="left"
+                      className="w-24 shrink-0 sm:w-28"
+                    />
+                  </div>
                   <p className="mt-2 text-sm leading-6 text-khadi/90">
-                    Shutter half drawn for the night. Close your day with the
+                    Lamp lit, ledger tied for the night. Close your day with the
                     exact figure, a clean breakdown, and inspectable read-only
                     SQL.
                   </p>

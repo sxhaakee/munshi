@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { DrawSVGPlugin, ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
+import { MunshiJi } from "./MunshiJi";
 
 const STEPS = [
   {
@@ -154,13 +155,22 @@ export function HowItWorks() {
       className="py-16 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="max-w-2xl">
-          <span className="text-xs font-semibold uppercase tracking-[0.18em] text-sindoor">
-            How it works
-          </span>
-          <h2 className="font-display mt-2.5 text-3xl font-semibold tracking-tight text-neel sm:text-4xl">
-            From spreadsheet to verified answer in three steps.
-          </h2>
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:gap-8">
+          <MunshiJi
+            pose="pointing"
+            alt="Munshi ji points at the three steps with his pen"
+            say="Bas teen kadam!"
+            from="left"
+            className="w-36 shrink-0 sm:w-44"
+          />
+          <div className="max-w-2xl pb-2">
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-sindoor">
+              How it works
+            </span>
+            <h2 className="font-display mt-2.5 text-3xl font-semibold tracking-tight text-neel sm:text-4xl">
+              From spreadsheet to verified answer in three steps.
+            </h2>
+          </div>
         </div>
 
         {/* Desktop pinned container / Mobile stacked flow */}

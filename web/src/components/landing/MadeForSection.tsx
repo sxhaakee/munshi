@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { TruckArtSign } from "@/components/bharat";
 import { ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
+import { MunshiJi } from "./MunshiJi";
 
 const SEGMENTS = [
   {
@@ -132,34 +133,43 @@ export function MadeForSection() {
       aria-label="Made for Indian commerce"
       className="bg-khadi-deep/45 py-12 sm:py-16"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sindoor">
-              Made for
-            </p>
-            <h2 className="font-display mt-1 text-2xl font-semibold tracking-tight text-neel sm:text-3xl">
-              From neighbourhood kirana to multi-city distribution.
-            </h2>
-          </div>
-          <p className="text-xs text-ink-soft">
-            <span className="hint-hover">Hover</span>
-            <span className="hint-tap">Tap</span> any signboard to give it a nudge.
-          </p>
+      <div className="mx-auto grid max-w-6xl items-end gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,15rem)_1fr] lg:gap-12">
+        <div className="flex justify-center pt-16 lg:pt-20">
+          <MunshiJi
+            pose="namaste"
+            alt="Munshi ji greets you with a namaste"
+            say="Namaste! Main hoon aapka Munshi."
+            className="w-28 sm:w-32 lg:w-36"
+          />
         </div>
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {SEGMENTS.map((segment) => (
-            <div key={segment.title} data-made-for-sign>
-              <TruckArtSign
-                title={segment.title}
-                subtitle={segment.subtitle}
-                badge={segment.badge}
-                accent={segment.accent}
-                icon={segment.icon}
-              />
+        <div>
+          <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sindoor">Made for</p>
+              <h2 className="font-display mt-1 text-2xl font-semibold tracking-tight text-neel sm:text-3xl">
+                From neighbourhood kirana to multi-city distribution.
+              </h2>
             </div>
-          ))}
+            <p className="text-xs text-ink-soft">
+              <span className="hint-hover">Hover</span>
+              <span className="hint-tap">Tap</span> any signboard to give it a nudge.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            {SEGMENTS.map((segment) => (
+              <div key={segment.title} data-made-for-sign>
+                <TruckArtSign
+                  title={segment.title}
+                  subtitle={segment.subtitle}
+                  badge={segment.badge}
+                  accent={segment.accent}
+                  icon={segment.icon}
+                />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

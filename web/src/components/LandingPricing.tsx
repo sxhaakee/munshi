@@ -5,6 +5,7 @@ import { getPlans } from "@/lib/api";
 import { ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
 import { FALLBACK_PLANS } from "@/lib/plans";
 import type { Plan } from "@/lib/types";
+import { MunshiJi } from "./landing/MunshiJi";
 import { LedgerPricingCard } from "@/components/landing/LedgerPricingCard";
 
 export function LandingPricing() {
@@ -59,7 +60,7 @@ export function LandingPricing() {
             opacity: 0.9,
             rotation: -9,
             duration: 0.36,
-            delay: 0.25,
+            delay: 0.95, // lands just after Munshi ji presses his stamp
             ease: "back.out(1.9)",
             scrollTrigger: {
               trigger: "[data-pricing-grid]",
@@ -81,6 +82,7 @@ export function LandingPricing() {
       className="bg-khadi-deep/40 py-16 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
         <div className="max-w-2xl">
           <span className="text-xs font-semibold uppercase tracking-[0.18em] text-sindoor">
             Pricing
@@ -93,6 +95,14 @@ export function LandingPricing() {
             volume and larger sheets.
             {isLive ? " Live plan rates loaded from Munshi." : ""}
           </p>
+        </div>
+        <MunshiJi
+          pose="stamp"
+          alt="Munshi ji presses a red rubber stamp"
+          say="Pro pe shubh mohar!"
+          bubbleSide="left"
+          className="w-52 self-center sm:w-60 md:self-end"
+        />
         </div>
 
         <div

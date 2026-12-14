@@ -1,383 +1,306 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
-import { Diya, Jharokha, Patang } from "@/components/bharat";
-import { MotionPathPlugin, ScrollTrigger, SplitText, gsap, useGSAP } from "@/lib/gsap";
-import { BahiKhataScene } from "./BahiKhataScene";
+import { useEffect, useRef, useState } from "react";
+import { ScrollTrigger, SplitText, gsap, useGSAP } from "@/lib/gsap";
 import { Toran } from "./Toran";
 
-const BRAND_SCRIPTS = [
-  { text: "Munshi", lang: "en", fontClass: "font-display" },
-  { text: "मुंशी", lang: "hi", fontClass: "font-devanagari" },
-  { text: "ಮುನ್ಷಿ", lang: "kn", fontClass: "font-kannada" },
-  { text: "முன்ஷி", lang: "ta", fontClass: "font-tamil" },
-  { text: "মুন্সি", lang: "bn", fontClass: "font-bengali" },
-] as const;
+/**
+ * Hero v3: the illustrated scene of Munshi ji at his shop is the stage.
+ * A "cover box" keeps the painting's aspect ratio while covering the hero, so live overlays
+ * (lamp flame, chai steam, phone glow, the answer card) stay pinned to the right spots
+ * of the painting at every screen size.
+ */
+const IMG = { w: 1672, h: 941, focusX: 0.62, focusXNarrow: 0.7 };
+// overlay anchors, as fractions of the painting
+const LAMP = { x: 0.4575, y: 0.64 };
+const CHAI = { x: 0.681, y: 0.705 };
+const PHONE = { x: 0.815, y: 0.705 };
+// the answer card floats over the shelves, right of his head (never over his face)
+const CARD = { x: 0.805, y: 0.095 };
 
-const DIYA_INDICES = [0, 1, 2, 3, 4];
+const QUESTION = "Aaj sabse zyada kya bika?";
+const BARS = [
+  { label: "Rice", v: 92 },
+  { label: "Dal", v: 64 },
+  { label: "Oil", v: 51 },
+  { label: "Atta", v: 38 },
+];
+
+function useCoverBox(ref: React.RefObject<HTMLElement | null>) {
+  const [box, setBox] = useState({ w: 0, h: 0, x: 0, y: 0 });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => {
+      const { width: cw, height: ch } = entry.contentRect;
+      const scale = Math.max(cw / IMG.w, ch / IMG.h);
+      const w = IMG.w * scale;
+      const h = IMG.h * scale;
+      // keep the character in view when cropping: bias horizontal crop toward focusX
+      const focus = cw / ch < 1.5 ? IMG.focusXNarrow : IMG.focusX;
+      const x = Math.min(0, Math.max(cw - w, cw / 2 - w * focus));
+      setBox({ w, h, x, y: (ch - h) / 2 });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return box;
+}
+
+function Steam() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 40 70" className="h-full w-full overflow-visible">
+      {[0, 1, 2].map((i) => (
+        <path
+          key={i}
+          data-steam
+          d={`M${14 + i * 6} 68 C ${8 + i * 6} 52, ${22 + i * 6} 44, ${14 + i * 6} 30 S ${20 + i * 6} 10, ${15 + i * 6} 2`}
+          fill="none"
+          stroke="rgba(255,250,240,0.75)"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+      ))}
+    </svg>
+  );
+}
 
 export function HeroSection() {
   const scopeRef = useRef<HTMLElement>(null);
-  const headlineRef = useRef<HTMLHeadingElement>(null);
-  const ctaRef = useRef<HTMLAnchorElement>(null);
+  const stageWrapRef = useRef<HTMLDivElement>(null);
+  const box = useCoverBox(stageWrapRef);
+  const [typed, setTyped] = useState("");
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: reduce)", () => {
-        gsap.from("[data-hero-fade]", {
-          opacity: 0,
-          duration: 0.35,
-          stagger: 0.03,
-          ease: "power2.out",
-        });
+        setTyped(QUESTION);
       });
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        void MotionPathPlugin;
         void ScrollTrigger;
+        const split = SplitText.create("[data-hero-title]", { type: "lines", mask: "lines" });
 
-        let split: SplitText | null = null;
-        if (headlineRef.current) {
-          split = SplitText.create(headlineRef.current, {
-            type: "lines",
-            mask: "lines",
-          });
-          gsap.from(split.lines, {
-            yPercent: 100,
-            opacity: 0,
-            duration: 0.62,
-            stagger: { amount: 0.14 },
-            ease: "expo.out",
-          });
-        }
+        const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+        tl.fromTo("[data-stage]", { scale: 1.07 }, { scale: 1, duration: 2.4 }, 0)
+          .from("[data-hero-eyebrow]", { y: 14, opacity: 0, duration: 0.5 }, 0.05)
+          .from(split.lines, { yPercent: 105, duration: 0.8, stagger: 0.08 }, 0.1)
+          .from("[data-hero-fade]", { y: 16, opacity: 0, duration: 0.6, stagger: 0.07 }, 0.3)
+          .from("[data-flame]", { opacity: 0, scale: 0.4, duration: 0.6 }, 0.5)
+          .from("[data-phone-glow]", { opacity: 0, duration: 0.6 }, 1.0)
+          .from("[data-tether]", { drawSVG: "0%", duration: 0.6, ease: "power2.inOut" }, 1.1)
+          .from("[data-answer-card]", { opacity: 0, y: 18, scale: 0.92, duration: 0.7, ease: "back.out(1.6)" }, 1.35)
+          .add(() => {
+            const counter = { n: 0 };
+            gsap.to(counter, {
+              n: QUESTION.length,
+              duration: 1.0,
+              ease: "none",
+              onUpdate: () => setTyped(QUESTION.slice(0, Math.round(counter.n))),
+            });
+          }, 1.6)
+          .from("[data-answer]", { opacity: 0, y: 8, duration: 0.5 }, 2.75)
+          .from("[data-bar]", { scaleY: 0, transformOrigin: "50% 100%", duration: 0.7, stagger: 0.07, ease: "back.out(1.4)" }, 2.85)
+          .from("[data-sql-chip]", { opacity: 0, x: -8, duration: 0.4 }, 3.3);
 
-        gsap.from("[data-hero-fade]", {
-          y: 14,
-          opacity: 0,
-          duration: 0.52,
-          stagger: 0.04,
-          delay: 0.04,
-          ease: "expo.out",
+        // living details: lamp flicker, rising steam, phone pulse
+        gsap.to("[data-flame]", {
+          opacity: () => gsap.utils.random(0.55, 0.95),
+          scale: () => gsap.utils.random(0.9, 1.12),
+          duration: () => gsap.utils.random(0.12, 0.3),
+          repeat: -1,
+          repeatRefresh: true,
+          ease: "sine.inOut",
+          delay: 1.1,
         });
-
-        // Multilingual brand cycler every ~2.2s with mask + y + opacity crossfade
-        const scriptWords = gsap.utils.toArray<HTMLElement>("[data-brand-word]");
-        let cycleTl: gsap.core.Timeline | null = null;
-        if (scriptWords.length > 1) {
-          gsap.set(scriptWords, { opacity: 0, yPercent: 100 });
-          gsap.set(scriptWords[0], { opacity: 1, yPercent: 0 });
-
-          cycleTl = gsap.timeline({ repeat: -1, paused: true });
-          scriptWords.forEach((word, idx) => {
-            const nextWord = scriptWords[(idx + 1) % scriptWords.length];
-            const holdEnd = idx * 2.2 + 1.75;
-            cycleTl!
-              .to(
-                word,
-                {
-                  yPercent: -120,
-                  opacity: 0,
-                  duration: 0.24,
-                  ease: "power2.in",
-                },
-                holdEnd,
-              )
-              .fromTo(
-                nextWord,
-                { yPercent: 120, opacity: 0 },
-                {
-                  yPercent: 0,
-                  opacity: 1,
-                  duration: 0.28,
-                  ease: "expo.out",
-                  immediateRender: false,
-                },
-                holdEnd + 0.16,
-              );
-          });
-        }
-
-        // Two Patang kites drifting smoothly along MotionPaths high on the right
-        const patangTl = gsap.timeline({ repeat: -1, paused: true });
-        patangTl
-          .to(
-            "[data-patang-1]",
+        gsap.utils.toArray<SVGPathElement>("[data-steam]").forEach((p, i) => {
+          gsap.fromTo(
+            p,
+            { drawSVG: "0% 0%", y: 6 },
             {
-              duration: 12,
-              ease: "none",
-              motionPath: {
-                path: [
-                  { x: 0, y: 0 },
-                  { x: 22, y: -14 },
-                  { x: 36, y: 4 },
-                  { x: 14, y: 14 },
-                  { x: 0, y: 0 },
-                ],
-                curviness: 1.5,
-              },
+              drawSVG: "0% 100%",
+              y: -6,
+              duration: 2.4,
+              repeat: -1,
+              delay: i * 0.8,
+              ease: "sine.out",
+              keyframes: { opacity: [0, 0.9, 0] },
             },
-            0,
-          )
-          .to(
-            "[data-patang-1]",
-            {
-              rotation: 6,
-              duration: 3,
-              repeat: 3,
-              yoyo: true,
-              ease: "sine.inOut",
-            },
-            0,
-          )
-          .to(
-            "[data-patang-2]",
-            {
-              duration: 14,
-              ease: "none",
-              motionPath: {
-                path: [
-                  { x: 0, y: 0 },
-                  { x: -20, y: 10 },
-                  { x: -32, y: -8 },
-                  { x: -12, y: -16 },
-                  { x: 0, y: 0 },
-                ],
-                curviness: 1.5,
-              },
-            },
-            0,
-          )
-          .to(
-            "[data-patang-2]",
-            {
-              rotation: -5,
-              duration: 3.5,
-              repeat: 3,
-              yoyo: true,
-              ease: "sine.inOut",
-            },
-            0,
           );
+        });
+        gsap.to("[data-phone-glow]", { opacity: 0.55, duration: 1.4, repeat: -1, yoyo: true, ease: "sine.inOut", delay: 1.6 });
 
-        const st = ScrollTrigger.create({
-          trigger: scopeRef.current,
-          start: "top bottom",
-          end: "bottom top",
-          onToggle: (self) => {
-            if (self.isActive) {
-              cycleTl?.play();
-              patangTl.play();
-            } else {
-              cycleTl?.pause();
-              patangTl.pause();
-            }
-          },
+        // scroll: the painting drifts, the copy lifts away
+        gsap.to("[data-stage-drift]", {
+          yPercent: 6,
+          ease: "none",
+          scrollTrigger: { trigger: scopeRef.current, start: "top top", end: "bottom top", scrub: true },
+        });
+        gsap.to("[data-hero-copy]", {
+          y: -40,
+          opacity: 0.2,
+          ease: "none",
+          scrollTrigger: { trigger: scopeRef.current, start: "center center", end: "bottom top", scrub: true },
         });
 
-        if (st.isActive) {
-          cycleTl?.play();
-          patangTl.play();
-        }
-
-        // Subtle magnetic pull on primary CTA for fine-pointer devices
-        const cta = ctaRef.current;
-        let cleanupMagnet: (() => void) | undefined;
-        if (cta && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-          const xTo = gsap.quickTo(cta, "x", { duration: 0.35, ease: "power3.out" });
-          const yTo = gsap.quickTo(cta, "y", { duration: 0.35, ease: "power3.out" });
-
-          const onMove = (event: PointerEvent) => {
-            const rect = cta.getBoundingClientRect();
-            const relX = (event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
-            const relY = (event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
-            xTo(relX * 6);
-            yTo(relY * 4);
-          };
-          const onLeave = () => {
-            xTo(0);
-            yTo(0);
-          };
-
-          cta.addEventListener("pointermove", onMove);
-          cta.addEventListener("pointerleave", onLeave);
-          cleanupMagnet = () => {
-            cta.removeEventListener("pointermove", onMove);
-            cta.removeEventListener("pointerleave", onLeave);
-          };
-        }
-
-        return () => {
-          split?.revert();
-          cycleTl?.kill();
-          patangTl.kill();
-          cleanupMagnet?.();
-        };
+        return () => split.revert();
       });
     },
     { scope: scopeRef },
   );
 
+  const at = (p: { x: number; y: number }) => ({ left: `${p.x * 100}%`, top: `${p.y * 100}%` });
+  const answerDone = typed.length === QUESTION.length;
+
   return (
-    <section
-      ref={scopeRef}
-      className="relative overflow-x-clip bg-[linear-gradient(180deg,#FBE2AF_0%,#F6BF70_38%,#EE964B_62%,#425478_84%,#23395B_100%)] lg:bg-[linear-gradient(132deg,#FCE5B5_0%,#F7C374_30%,#EB9148_54%,#3F5275_78%,#23395B_100%)]"
-    >
-      {/* Warm saffron-khadi readability wash behind left editorial column */}
+    <section ref={scopeRef} className="relative overflow-hidden bg-[#E9CDA2]">
+      {/* ---------- the painting (stage) ---------- */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_96%_54%_at_50%_24%,rgba(252,246,235,0.92)_0%,rgba(250,236,210,0.82)_60%,transparent_100%)] lg:bg-[radial-gradient(ellipse_54%_78%_at_22%_50%,rgba(252,246,235,0.94)_0%,rgba(250,236,210,0.84)_52%,transparent_100%)]"
-      />
-
-      {/* Marigold & mango-leaf toran across the top of the hero */}
-      <Toran className="relative z-20 -mt-1" />
-
-      <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-10 px-4 pt-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:pt-8">
-        {/* Left editorial column */}
-        <div className="relative z-20 lg:col-span-6">
+        ref={stageWrapRef}
+        className="relative h-[78vw] max-h-[72vh] w-full overflow-hidden lg:absolute lg:inset-0 lg:h-auto lg:max-h-none"
+      >
+        <div data-stage-drift className="absolute inset-0 will-change-transform">
           <div
-            data-hero-fade
-            className="inline-flex items-center gap-2 rounded-full border border-zari/60 bg-ivory px-3.5 py-1 text-xs font-medium text-neel shadow-2xs"
+            data-stage
+            className="absolute origin-[62%_60%]"
+            style={{ width: box.w || "100%", height: box.h || "100%", left: box.x, top: box.y }}
           >
-            <span className="h-2 w-2 rounded-full bg-marigold" aria-hidden="true" />
-            <span>AI data analyst for Indian businesses</span>
-          </div>
+            <Image
+              src="/landing/v3/hero.webp"
+              alt="Munshi ji, an elderly shop accountant, writes in his red bahi-khata at dusk beside a brass lamp, a glass of chai and a glowing phone"
+              fill
+              priority
+              sizes="100vw"
+              quality={85}
+              className="object-cover"
+            />
 
-          {/* Multilingual brand cycler */}
-          <div
-            data-hero-fade
-            className="mt-4 flex flex-wrap items-baseline gap-3"
+            {/* lamp flame glow */}
+            <div aria-hidden="true" className="absolute -translate-x-1/2 -translate-y-1/2" style={at(LAMP)}>
+              <div
+                data-flame
+                className="h-[9vw] max-h-40 w-[9vw] max-w-40 rounded-full bg-[radial-gradient(circle,rgba(255,214,120,0.85)_0%,rgba(255,170,60,0.35)_35%,transparent_70%)] mix-blend-screen"
+              />
+            </div>
+
+            {/* chai steam */}
+            <div aria-hidden="true" className="absolute h-[5.5vw] w-[3vw] -translate-x-1/2 -translate-y-full" style={at(CHAI)}>
+              <Steam />
+            </div>
+
+            {/* phone glow */}
+            <div aria-hidden="true" className="absolute -translate-x-1/2 -translate-y-1/2" style={at(PHONE)}>
+              <div
+                data-phone-glow
+                className="h-[7vw] max-h-32 w-[7vw] max-w-32 rounded-full bg-[radial-gradient(circle,rgba(170,235,225,0.75)_0%,rgba(15,110,110,0.25)_40%,transparent_70%)] mix-blend-screen"
+              />
+            </div>
+
+            {/* answer card that pops out of the phone (desktop) */}
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+            >
+              <path
+                data-tether
+                d={`M ${PHONE.x * 100 + 1} ${PHONE.y * 100 - 2} C 93 64, 95 50, 92.5 ${CARD.y * 100 + 27}`}
+                fill="none"
+                stroke="#FFF6E0"
+                strokeWidth={2}
+                strokeDasharray="5 5"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+            <div
+              data-answer-card
+              className="absolute hidden w-[16.5vw] min-w-[240px] max-w-[290px] rounded-2xl border border-zari/70 bg-ivory/95 p-4 shadow-[0_24px_60px_rgba(31,26,23,0.28)] backdrop-blur-sm lg:block"
+              style={{ left: `${CARD.x * 100}%`, top: `${CARD.y * 100}%` }}
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-mor">Munshi · live</span>
+                <span className="rounded-full bg-khadi-deep px-2 py-0.5 font-mono text-[10px] text-ink-soft">read-only</span>
+              </div>
+              <p className="mt-2 min-h-[1.5rem] font-display text-[15px] italic text-neel">
+                “{typed}
+                {!answerDone && <span className="ml-0.5 inline-block h-4 w-[2px] translate-y-0.5 animate-pulse bg-sindoor" />}
+                {answerDone && "”"}
+              </p>
+              <p data-answer className="mt-1.5 text-sm leading-snug text-ink">
+                <b className="text-sindoor">Sona Masoori Rice 5kg</b> · ₹18,450 · 54 bags
+              </p>
+              <div className="mt-3 flex h-16 items-end gap-2 border-b border-ink/20">
+                {BARS.map((b, i) => (
+                  <div
+                    key={b.label}
+                    data-bar
+                    className={`flex-1 rounded-t-md ${i === 0 ? "bg-mor" : "bg-mor/45"}`}
+                    style={{ height: `${b.v * 0.6}px` }}
+                  />
+                ))}
+              </div>
+              <div className="mt-1 flex gap-2">
+                {BARS.map((b) => (
+                  <span key={b.label} className="flex-1 text-center font-mono text-[10px] text-ink-soft">
+                    {b.label}
+                  </span>
+                ))}
+              </div>
+              <div data-sql-chip className="mt-2.5 inline-flex items-center gap-1.5 rounded-md bg-ink px-2 py-1 font-mono text-[10px] text-khadi">
+                <span className="text-haldi">SELECT</span> read-only <span className="text-[#8FD3C6]">✓ safe</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* soft left wash so copy stays crisp on the wall (desktop) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(240,214,170,0.55)_0%,rgba(240,214,170,0.25)_32%,transparent_50%)] lg:block"
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#E9CDA2] to-transparent lg:hidden" />
+      </div>
+
+      <Toran className="pointer-events-none absolute inset-x-0 top-0 z-20" />
+
+      {/* ---------- copy ---------- */}
+      <div className="relative z-10 mx-auto flex max-w-6xl px-5 pb-14 pt-2 sm:px-6 lg:min-h-[calc(100svh-4.5rem)] lg:items-center lg:pb-16 lg:pt-24">
+        <div data-hero-copy className="max-w-xl lg:max-w-[34rem]">
+          <span
+            data-hero-eyebrow
+            className="inline-flex items-center gap-2 rounded-full border border-sindoor/25 bg-ivory/80 px-3 py-1 text-xs font-medium text-sindoor backdrop-blur-sm"
           >
-            <span className="sr-only">
-              Munshi (मुंशी · ಮುನ್ಷಿ · முன்ஷி · মুন্সি)
-            </span>
-            <span
-              aria-hidden="true"
-              className="inline-grid h-10 overflow-hidden align-baseline"
-            >
-              {BRAND_SCRIPTS.map((script, idx) => (
-                <span
-                  key={script.text}
-                  data-brand-word
-                  lang={script.lang}
-                  className={`col-start-1 row-start-1 inline-flex items-center text-2xl leading-10 font-semibold text-sindoor sm:text-[1.75rem] ${script.fontClass} ${
-                    idx === 0 ? "opacity-100" : "opacity-0"
-                  }`}
-                >
-                  {script.text}
-                </span>
-              ))}
-            </span>
-            <span
-              aria-hidden="true"
-              className="text-xs font-medium tracking-wide text-ink-soft"
-            >
-              Munshi · मुंशी · ಮುನ್ಷಿ · முன்ஷி · মুন্সি
-            </span>
-          </div>
-
+            <span className="h-1.5 w-1.5 rounded-full bg-haldi" /> AI data analyst for Indian businesses
+          </span>
           <h1
-            ref={headlineRef}
-            className="font-display mt-2 text-4xl leading-[1.08] font-semibold tracking-tight text-ink sm:text-5xl lg:text-[3.5rem]"
+            data-hero-title
+            className="mt-5 font-display text-[2.6rem] font-semibold leading-[1.04] tracking-tight text-neel sm:text-6xl lg:text-[4.2rem]"
           >
             Your munshi, now answers back.
           </h1>
-
-          <p
-            data-hero-fade
-            className="font-devanagari mt-3 text-xl text-sindoor sm:text-2xl"
-          >
+          <p data-hero-fade className="font-devanagari mt-3 text-2xl text-sindoor sm:text-3xl">
             हिसाब अब सवाल से।
           </p>
-
-          <p
-            data-hero-fade
-            className="mt-4 max-w-xl text-base leading-7 text-ink sm:text-lg sm:leading-8"
-          >
-            Upload your sales sheet. Ask in plain English, Hindi or Hinglish.
-            Get the number, the chart and the SQL, with your customers&apos; personal
-            data never shown to the AI.
+          <p data-hero-fade className="mt-5 max-w-md text-base leading-7 text-ink sm:text-lg sm:leading-8">
+            Upload your sales sheet and ask in English, Hindi or Hinglish. Munshi ji gives you the number, the chart and
+            the SQL behind it, and never shows your customers&apos; personal data to the AI.
           </p>
-
-          <div
-            data-hero-fade
-            className="mt-7 flex flex-wrap items-center gap-5"
-          >
+          <div data-hero-fade className="mt-8 flex flex-wrap items-center gap-4">
             <Link
-              ref={ctaRef}
               href="/signup"
-              className="btn-sindoor inline-flex items-center justify-center rounded-xl px-6 py-3.5 text-sm font-medium will-change-transform"
+              className="btn-sindoor inline-flex items-center rounded-xl px-6 py-3.5 text-sm font-medium shadow-[0_10px_30px_rgba(179,38,30,0.25)]"
             >
               Start free · 50 questions
             </Link>
-
-            <a
-              href="#how-it-works"
-              className="link-haldi inline-flex items-center gap-1.5 py-2 text-sm font-medium text-ink"
-            >
-              <span>See how it works</span>
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-hidden="true"
-              >
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
+            <a href="#how-it-works" className="link-haldi px-1 py-2 text-sm font-medium text-ink">
+              See how it works →
             </a>
           </div>
-
-          <div
-            data-hero-fade
-            className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-zari/45 pt-4 text-xs font-medium text-ink-soft"
-          >
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-mor" />
-              CSV &amp; Excel ready
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-mor" />
-              Read-only DuckDB engine
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-mor" />
-              Zero PII sent to model
-            </span>
-          </div>
-        </div>
-
-        {/* Right dusk sky + two Patang kites + Jharokha-framed BahiKhataScene */}
-        <div className="relative z-10 pt-14 sm:pt-16 lg:col-span-6 lg:pt-16">
-          {/* Two Patang kites drifting high on the right sky without overlapping hero text */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-0 right-2 left-4 flex items-start justify-end gap-8 sm:right-6 sm:gap-12"
-          >
-            <div data-patang-2 className="mt-3 w-12 opacity-90 sm:w-14 will-change-transform">
-              <Patang variant="mor" flip />
-            </div>
-            <div data-patang-1 className="-mt-1 w-14 sm:w-16 will-change-transform">
-              <Patang variant="sindoor" />
-            </div>
-          </div>
-
-          <Jharokha>
-            <BahiKhataScene />
-          </Jharokha>
-        </div>
-      </div>
-
-      {/* Dusk terrace parapet with 5 flickering diyas along the bottom edge */}
-      <div className="relative z-10 mt-10 bg-gradient-to-b from-[#23395B]/45 to-[#1B2D49]/95 pt-3 pb-3 sm:mt-14 sm:pt-4">
-        <div className="mx-auto flex max-w-5xl items-end justify-between px-3 sm:justify-around sm:px-6">
-          {DIYA_INDICES.map((phase) => (
-            <Diya key={phase} phase={phase} size="sm" className="sm:h-16 sm:w-16" />
-          ))}
         </div>
       </div>
     </section>
