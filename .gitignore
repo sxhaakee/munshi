@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.duckdb
+*.duckdb.wal
+.env
+node_modules/
+.next/
+data/
+*.egg-info/
