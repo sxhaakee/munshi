@@ -10,3 +10,4 @@ node_modules/
 .next/
 data/
 *.egg-info/
+evals_report.json

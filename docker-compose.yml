@@ -1,0 +1,38 @@
+# Local production-like stack: Postgres + API + web.
+#   cp .env.example .env   # fill in secrets
+#   docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: munshi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-munshi}
+      POSTGRES_DB: munshi
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U munshi"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    env_file: .env
+    environment:
+      MUNSHI_DATABASE_URL: postgresql+psycopg://munshi:${POSTGRES_PASSWORD:-munshi}@db:5432/munshi
+      MUNSHI_DATA_DIR: /data
+    volumes: [warehouse:/data]
+    ports: ["8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+
+  web:
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8000}
+    ports: ["3000:3000"]
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  warehouse:
