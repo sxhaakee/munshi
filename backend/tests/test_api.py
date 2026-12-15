@@ -351,3 +351,22 @@ def test_transcribe_endpoint(client, settings):
     h = signup(client)
     r = client.post("/media/transcribe", headers=h, files={"file": ("v.webm", b"\x1a\x45\xdf\xa3", "audio/webm")})
     assert r.status_code == 200 and r.json() == {"text": "sabse zyada kya bika?"}
+
+
+# ---------- admin ----------
+def test_admin_stats_only_for_admins(client, settings):
+    h = signup(client)
+    assert client.get("/admin/stats", headers=h).status_code == 404
+    settings.admin_emails = ["asha@example.com"]
+    client.post("/datasets/demo", headers=h)
+    tid = client.post("/threads", headers=h, json={"title": "t"}).json()["id"]
+    client.post(f"/threads/{tid}/ask", headers=h, json={"question": "Which city sells the most?"})
+    signup(client, email="ravi@example.com")
+    r = client.get("/admin/stats", headers=h)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["users"]["total"] == 2 and body["users"]["today"] == 2
+    assert body["activity"]["questions_total"] == 1 and body["activity"]["active_users_7_days"] == 1
+    assert body["activity"]["users_who_loaded_demo"] == 1
+    assert len(body["daily"]) == 14 and body["daily"][-1]["questions"] == 1
+    assert {s["email"] for s in body["recent_signups"]} == {"asha@example.com", "ravi@example.com"}

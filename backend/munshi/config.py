@@ -54,6 +54,8 @@ class Settings(BaseSettings):
     smtp_port: int = 587
     smtp_user: str = ""
     smtp_password: str = ""
+    # Who may open /admin (JSON list of emails), e.g. MUNSHI_ADMIN_EMAILS='["you@gmail.com"]'
+    admin_emails: list[str] = Field(default_factory=list)
     # Free Groq models for reading photos of bills/registers and for voice questions
     vision_model: str = "qwen/qwen3.8-27b"
     speech_model: str = "whisper-large-v3-turbo"

@@ -216,6 +216,26 @@ export function transcribeVoice(audio: Blob): Promise<{ text: string }> {
   return apiFetch<{ text: string }>("/media/transcribe", { method: "POST", formData });
 }
 
+export interface AdminStats {
+  users: { total: number; today: number; last_7_days: number; last_30_days: number; paid: number };
+  activity: {
+    active_users_7_days: number;
+    questions_today: number;
+    questions_7_days: number;
+    questions_total: number;
+    answered_with_data_30_days: number;
+    users_who_loaded_demo: number;
+    datasets_uploaded: number;
+  };
+  grounding_30_days: Record<string, number>;
+  daily: { day: string; signups: number; questions: number }[];
+  recent_signups: { name: string; email: string; plan: string; joined: string; questions_30_days: number }[];
+}
+
+export function getAdminStats(): Promise<AdminStats> {
+  return apiFetch<AdminStats>("/admin/stats");
+}
+
 export function listDatasets(): Promise<DatasetResponse[]> {
   return apiFetch<DatasetResponse[]>("/datasets");
 }

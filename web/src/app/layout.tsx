@@ -9,6 +9,8 @@ import {
   Noto_Serif_Tamil,
   Tiro_Devanagari_Hindi,
 } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -93,6 +95,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="relative min-h-full bg-khadi text-ink flex flex-col selection:bg-haldi/35 selection:text-ink">
         {children}
+        {/* cookieless page-view analytics and real-user speed metrics (free on Vercel Hobby) */}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

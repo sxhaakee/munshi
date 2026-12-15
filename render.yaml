@@ -31,6 +31,8 @@ services:
         value: '["https://munshi.shop","https://www.munshi.shop"]'
       - key: MUNSHI_RATE_LIMIT_PER_MINUTE
         value: "30"
+      - key: MUNSHI_ADMIN_EMAILS # who can open munshi.shop/admin, e.g. ["you@gmail.com"]
+        sync: false
       - key: MUNSHI_APP_URL # used in password reset links
         value: https://munshi.shop
       - key: MUNSHI_EMAIL_FROM
