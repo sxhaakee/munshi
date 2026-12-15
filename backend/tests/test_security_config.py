@@ -14,8 +14,9 @@ def test_production_refuses_default_jwt_secret():
     with pytest.raises(ValueError):
         Settings(env="production", razorpay_webhook_secret="x")
     with pytest.raises(ValueError):
-        Settings(env="production", jwt_secret="a" * 40)  # no webhook secret
-    assert Settings(env="production", jwt_secret="a" * 40, razorpay_webhook_secret="x")
+        Settings(env="production", jwt_secret="short")
+    # billing can be configured after launch; the webhook then refuses everything (see next test)
+    assert Settings(env="production", jwt_secret="a" * 40)
 
 
 def test_empty_webhook_secret_cannot_be_forged(tmp_path, embedder, make_llm):

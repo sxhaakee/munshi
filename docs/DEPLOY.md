@@ -1,3 +1,48 @@
+# Deploying Munshi to munshi.shop (Render)
+
+Everything is described in `render.yaml` at the repo root: the website (`munshi-web`), the API with a 1 GB
+disk for customer DuckDB files (`munshi-api`), and Postgres (`munshi-db`), all in Render's Singapore region.
+Approximate cost: 2 × Starter ($7) + disk ($0.25) + Postgres basic-256mb (~$6) ≈ **$20/month**.
+
+## 1. Create the services (10 minutes)
+1. Sign in at dashboard.render.com with GitHub and give Render access to `sxhaakee/munshi`.
+2. **New → Blueprint**, pick the repo, keep the branch `main`. Render reads `render.yaml`.
+3. It asks for the secret values (leave Razorpay blank for now if it isn't ready; billing stays off, safely):
+   - `GROQ_API_KEY`: your Groq key. `GOOGLE_API_KEY`: optional.
+   - `MUNSHI_RAZORPAY_*`: from Razorpay (step 4).
+   `MUNSHI_JWT_SECRET` is generated for you; `MUNSHI_DATABASE_URL` is wired to the database automatically.
+4. **Apply**. First build takes ~5 minutes. Check `https://munshi-api.onrender.com/healthz` says `{"status":"ok"}`
+   and `https://munshi-web.onrender.com` shows the site.
+
+## 2. Connect munshi.shop
+In Render: `munshi-web` → Settings → Custom Domains → add `munshi.shop` and `www.munshi.shop`;
+`munshi-api` → Custom Domains → add `api.munshi.shop`. Render then shows the exact DNS records. At your domain
+registrar's DNS settings, add what it shows, typically:
+
+| Type | Name | Value |
+|---|---|---|
+| A (or ALIAS/ANAME) | `@` | the IP Render shows for root domains |
+| CNAME | `www` | `munshi-web.onrender.com` |
+| CNAME | `api` | `munshi-api.onrender.com` |
+
+Remove any old A/AAAA/parking records for `@` and `www`. DNS takes minutes to a few hours; Render issues free
+HTTPS certificates automatically once it sees the records. The site is built to call `https://api.munshi.shop`.
+
+## 3. After it's live
+- Sign up on https://munshi.shop, load the demo data, ask a question.
+- Rotate any API keys that were ever pasted into a chat.
+
+## 4. Razorpay (when you're ready to take payments)
+1. Dashboard → API Keys (start in **Test mode**) → `MUNSHI_RAZORPAY_KEY_ID` / `MUNSHI_RAZORPAY_KEY_SECRET`.
+2. Subscriptions → Plans: Munshi Pro ₹999/month and Munshi Business ₹4,999/month → their `plan_…` ids.
+3. Webhooks → `https://api.munshi.shop/billing/webhook`, a strong secret → `MUNSHI_RAZORPAY_WEBHOOK_SECRET`,
+   events `subscription.*`.
+4. Put the values in Render → `munshi-api` → Environment → Save (it redeploys).
+5. Going live needs Razorpay KYC and website checks: they require Terms, Privacy, Refund/Cancellation and Contact
+   pages on munshi.shop.
+
+---
+
 # Deploying Munshi and taking payments
 
 ## 1. Razorpay (start in Test Mode)

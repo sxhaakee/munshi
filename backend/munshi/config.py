@@ -45,10 +45,12 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _production_secrets(self) -> Settings:
-        """Refuse to start in production with a guessable JWT secret or unsigned webhooks."""
+        """Refuse to start in production with a guessable JWT secret.
+
+        Billing may stay unconfigured at launch: without a webhook secret the webhook endpoint
+        answers 503, so no unsigned or forged event can ever change a plan.
+        """
         if self.env == "production":
             if self.jwt_secret == DEV_JWT_SECRET or len(self.jwt_secret) < 32:
                 raise ValueError("MUNSHI_JWT_SECRET must be set to a random string of 32+ characters")
-            if not self.razorpay_webhook_secret:
-                raise ValueError("MUNSHI_RAZORPAY_WEBHOOK_SECRET must be set in production")
         return self

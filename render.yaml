@@ -1,0 +1,70 @@
+# Render Blueprint for munshi.shop: website, API and Postgres in one place.
+# Render dashboard -> New -> Blueprint -> pick this repo. Values marked sync:false are asked for once.
+services:
+  - type: web
+    name: munshi-api
+    runtime: python
+    rootDir: backend
+    plan: starter # persistent disks need a paid instance
+    region: singapore # closest Render region to India
+    buildCommand: pip install --upgrade pip && pip install .
+    startCommand: uvicorn munshi.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /healthz
+    disk:
+      name: warehouse # per-customer DuckDB files
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.1
+      - key: MUNSHI_ENV
+        value: production
+      - key: MUNSHI_DATA_DIR
+        value: /data
+      - key: MUNSHI_DATABASE_URL
+        fromDatabase:
+          name: munshi-db
+          property: connectionString
+      - key: MUNSHI_JWT_SECRET
+        generateValue: true
+      - key: MUNSHI_CORS_ORIGINS
+        value: '["https://munshi.shop","https://www.munshi.shop"]'
+      - key: MUNSHI_RATE_LIMIT_PER_MINUTE
+        value: "30"
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GOOGLE_API_KEY # optional: better schema search embeddings
+        sync: false
+      - key: MUNSHI_RAZORPAY_KEY_ID
+        sync: false
+      - key: MUNSHI_RAZORPAY_KEY_SECRET
+        sync: false
+      - key: MUNSHI_RAZORPAY_WEBHOOK_SECRET # required in production
+        sync: false
+      - key: MUNSHI_RAZORPAY_PLAN_PRO
+        sync: false
+      - key: MUNSHI_RAZORPAY_PLAN_BUSINESS
+        sync: false
+
+  - type: web
+    name: munshi-web
+    runtime: node
+    rootDir: web
+    plan: starter
+    region: singapore
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start -- -p $PORT
+    envVars:
+      - key: NODE_VERSION
+        value: "20.19.0"
+      - key: NEXT_PUBLIC_API_URL # baked in at build time
+        value: https://api.munshi.shop
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+
+databases:
+  - name: munshi-db
+    databaseName: munshi
+    user: munshi
+    plan: basic-256mb
+    region: singapore
