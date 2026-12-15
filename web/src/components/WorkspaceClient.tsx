@@ -510,7 +510,7 @@ export function WorkspaceClient() {
   }
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-khadi text-ink">
+    <div className="flex h-[100dvh] flex-col overflow-hidden bg-khadi text-ink">
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-ink/15 bg-transparent px-4 sm:px-6">
         <div className="flex items-center gap-3">
           <button
@@ -529,7 +529,7 @@ export function WorkspaceClient() {
         <div className="flex items-center gap-2.5 sm:gap-3">
           {me && (
             <div className="flex items-center gap-2 text-xs text-ink-soft">
-              <span className="rounded-full border border-zari/50 bg-khadi px-2.5 py-1 font-medium text-neel">
+              <span className="hidden rounded-full border border-zari/50 bg-khadi px-2.5 py-1 font-medium text-neel min-[420px]:inline">
                 {formatPlanName(me.plan)}
               </span>
               <span className="hidden font-mono sm:inline">
@@ -540,7 +540,7 @@ export function WorkspaceClient() {
 
           <Link
             href="/billing"
-            className="btn-sindoor rounded-[2px] px-3 py-1.5 text-xs font-medium"
+            className="btn-sindoor whitespace-nowrap rounded-[2px] px-3 py-1.5 text-xs font-medium"
           >
             Upgrade
           </Link>
@@ -548,7 +548,7 @@ export function WorkspaceClient() {
           <button
             type="button"
             onClick={handleSignOut}
-            className="rounded-[2px] border border-zari/55 bg-khadi px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-sindoor hover:bg-khadi-deep"
+            className="whitespace-nowrap rounded-[2px] border border-zari/55 bg-khadi px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-sindoor hover:bg-khadi-deep sm:px-3"
           >
             Sign out
           </button>
@@ -630,21 +630,22 @@ export function WorkspaceClient() {
             </div>
           </div>
 
-          <div className="shrink-0 border-t border-zari/45 bg-ivory px-4 py-4 sm:px-8">
-            <form onSubmit={handleFormSubmit} className="mx-auto flex max-w-3xl items-end gap-3">
+          <div className="shrink-0 border-t border-zari/45 bg-ivory px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-4">
+            <form onSubmit={handleFormSubmit} className="mx-auto flex max-w-3xl items-end gap-2 sm:gap-3">
               <textarea
                 rows={1}
                 value={questionInput}
                 onChange={(e) => setQuestionInput(e.target.value)}
                 onKeyDown={handleKeyDown}
                 disabled={streaming}
-                placeholder="Ask a question about your sales, inventory, or expenses..."
-                className="max-h-36 min-h-[44px] flex-1 resize-none rounded-[2px] border border-zari/60 bg-ivory/70 px-4 py-2.5 text-sm text-ink placeholder:text-ink-soft/60 focus:border-sindoor focus:outline-none focus:ring-2 focus:ring-haldi/35 disabled:bg-khadi"
+                placeholder="Ask about your sales…"
+                aria-label="Your question"
+                className="max-h-36 min-h-[44px] min-w-0 flex-1 resize-none rounded-[2px] border border-zari/60 bg-ivory/70 px-3 py-2.5 text-base sm:px-4 sm:text-sm text-ink placeholder:text-ink-soft/60 focus:border-sindoor focus:outline-none focus:ring-2 focus:ring-haldi/35 disabled:bg-khadi"
               />
               <button
                 type="submit"
                 disabled={streaming || questionInput.trim().length === 0}
-                className="btn-sindoor inline-flex h-[44px] shrink-0 items-center justify-center rounded-[2px] px-5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
+                className="btn-sindoor inline-flex h-[44px] shrink-0 items-center justify-center rounded-[2px] px-4 text-sm sm:px-5 font-medium disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {streaming ? "Running..." : "Send"}
               </button>

@@ -54,7 +54,7 @@ export function StorySection() {
     >
       <div className="relative md:min-h-[540px] lg:min-h-[600px]">
         {/* Full-bleed photo on desktop; stacked 3:2 frame above copy on mobile */}
-        <div className="relative aspect-[3/2] w-full overflow-hidden md:absolute md:inset-0 md:aspect-auto">
+        <div className="relative aspect-[16/10] w-full overflow-hidden md:absolute md:inset-0 md:aspect-auto">
           <div
             data-story-parallax
             className="relative -top-[10%] h-[120%] w-full will-change-transform"

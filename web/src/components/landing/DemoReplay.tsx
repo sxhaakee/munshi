@@ -119,7 +119,7 @@ export function DemoReplay() {
           <span aria-hidden="true" className="absolute right-3 bottom-3 z-20 h-2 w-2 rounded-full border border-[#5D3E07]/70 bg-[#FFF2BA] shadow-2xs" />
 
           {/* Woven natural jute mat (chatai) card */}
-          <div className="relative overflow-hidden rounded-[1.25rem] border border-[#6E4909]/45 bg-[#D8C094] p-3.5 shadow-[inset_0_2px_10px_rgba(61,40,12,0.22)] sm:p-5 md:p-6">
+          <div className="relative overflow-hidden rounded-[1.25rem] border border-[#6E4909]/45 bg-[#D8C094] p-2 shadow-[inset_0_2px_10px_rgba(61,40,12,0.22)] sm:p-5 md:p-6">
             <svg
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 h-full w-full"
@@ -183,7 +183,7 @@ export function DemoReplay() {
               <span className="h-2.5 w-2.5 rounded-full bg-haldi/85" />
               <span className="h-2.5 w-2.5 rounded-full bg-mor/80" />
             </div>
-            <span className="font-mono text-[11px] text-ink-soft">
+            <span className="whitespace-nowrap font-mono text-[11px] text-ink-soft">
               munshi.in/app · Retail Demo Ledger
             </span>
             <span className="stamp stamp--mor">
@@ -200,12 +200,12 @@ export function DemoReplay() {
             </div>
 
             {/* Assistant card */}
-            <div className="space-y-4 rounded-[2px] border border-zari/45 bg-khadi/35 p-4 sm:p-5">
+            <div className="space-y-4 rounded-[2px] border border-zari/45 bg-khadi/35 p-2.5 sm:p-5">
               {/* Step checklist */}
-              <div className="rounded-[2px] border border-zari/40 bg-khadi/70 px-4 py-3">
+              <div className="rounded-[2px] border border-zari/40 bg-khadi/70 px-2.5 py-3 sm:px-4">
                 <div className="flex items-center justify-between text-xs font-medium text-ink-soft">
                   <span>Agent steps</span>
-                  <span className="font-mono">542 ms total</span>
+                  <span className="whitespace-nowrap font-mono">542 ms total</span>
                 </div>
                 <ul className="mt-2.5 grid gap-2 sm:grid-cols-2">
                   {DEMO_STEPS.map((step) => (

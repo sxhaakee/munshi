@@ -2,12 +2,27 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { ApiError, login, setStoredToken, signup } from "@/lib/api";
-import { BrandLogo } from "./BrandLogo";
+import { useEffect, useState } from "react";
+import { login, setStoredToken, signup } from "@/lib/api";
+import { AuthShell } from "./auth/AuthShell";
+import { Field, FormError, errorText } from "./auth/Field";
 
 interface AuthFormProps {
   mode: "login" | "signup";
+}
+
+/** Shows a gentle note if the server takes long (free hosting can need a moment to wake). */
+export function useSlowHint(active: boolean, afterMs = 4000) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!active) return;
+    const t = setTimeout(() => setSlow(true), afterMs);
+    return () => {
+      clearTimeout(t);
+      setSlow(false);
+    };
+  }, [active, afterMs]);
+  return slow;
 }
 
 export function AuthForm({ mode }: AuthFormProps) {
@@ -17,6 +32,7 @@ export function AuthForm({ mode }: AuthFormProps) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const slow = useSlowHint(submitting);
 
   const isSignup = mode === "signup";
 
@@ -24,145 +40,109 @@ export function AuthForm({ mode }: AuthFormProps) {
     event.preventDefault();
     setError(null);
     setSubmitting(true);
-
     try {
       const response = isSignup
         ? await signup({ name: name.trim(), email: email.trim(), password })
         : await login({ email: email.trim(), password });
-
       setStoredToken(response.access_token);
       router.push("/app");
     } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err.detail);
-      } else if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError("Unable to reach the server. Please try again.");
-      }
+      setError(errorText(err));
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-khadi px-4 py-12 sm:px-6">
-      <div className="mx-auto w-full max-w-md">
-        <div className="mb-8 flex justify-center">
-          <BrandLogo />
-        </div>
-
-        <div className="relative overflow-hidden rounded-[2px] border border-zari/65 bg-ivory p-6 shadow-[0_14px_34px_-14px_rgba(31,26,23,0.16)] sm:p-8">
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sindoor via-zari to-mor"
+    <AuthShell
+      eyebrow={isSignup ? "Naya khata" : "Swagat hai"}
+      title={isSignup ? "Open your khata with Munshi" : "Sign in to your khata"}
+      subtitle={
+        isSignup
+          ? "50 free questions every month. No card, no setup call."
+          : "Your sheets, your answers, right where you left them."
+      }
+    >
+      <form onSubmit={handleSubmit} className="space-y-6">
+        {isSignup && (
+          <Field
+            id="name"
+            label="Your name"
+            required
+            autoComplete="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Asha Rao"
           />
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-neel">
-            {isSignup ? "Create your Munshi account" : "Sign in to Munshi"}
-          </h1>
-          <p className="mt-1.5 text-sm text-ink-soft">
-            {isSignup
-              ? "Start with 50 free questions a month."
-              : "Welcome back. Enter your email and password to continue."}
+        )}
+        <Field
+          id="email"
+          label="Email"
+          type="email"
+          required
+          autoComplete="email"
+          inputMode="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="asha@gmail.com"
+        />
+        <Field
+          id="password"
+          label="Password"
+          type="password"
+          required
+          minLength={isSignup ? 8 : undefined}
+          autoComplete={isSignup ? "new-password" : "current-password"}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder={isSignup ? "At least 8 characters" : "Your password"}
+          hint={
+            !isSignup && (
+              <Link href="/forgot-password" className="link-haldi text-sm text-ink-soft">
+                Forgot password?
+              </Link>
+            )
+          }
+        />
+
+        <FormError message={error} />
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="btn-sindoor inline-flex w-full items-center justify-center px-4 py-3.5 text-base font-semibold disabled:cursor-not-allowed disabled:opacity-70"
+        >
+          {submitting ? (isSignup ? "Opening your khata…" : "Signing in…") : isSignup ? "Create free account" : "Sign in"}
+        </button>
+        {slow && (
+          <p className="text-center text-xs text-ink-soft" role="status">
+            Munshi ji is waking up. The first request can take up to a minute.
           </p>
+        )}
+      </form>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            {isSignup && (
-              <div>
-                <label htmlFor="name" className="block text-sm font-medium text-ink">
-                  Full name
-                </label>
-                <input
-                  id="name"
-                  name="name"
-                  type="text"
-                  required
-                  autoComplete="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Asha Rao"
-                  className="mt-1.5 block w-full rounded-[2px] border border-zari/60 bg-ivory/70 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft/60 focus:border-sindoor focus:outline-none focus:ring-2 focus:ring-haldi/35"
-                />
-              </div>
-            )}
-
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-ink">
-                Work email
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                required
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="asha@company.in"
-                className="mt-1.5 block w-full rounded-[2px] border border-zari/60 bg-ivory/70 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft/60 focus:border-sindoor focus:outline-none focus:ring-2 focus:ring-haldi/35"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-ink">
-                Password
-              </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                required
-                autoComplete={isSignup ? "new-password" : "current-password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={isSignup ? "At least 8 characters" : "Enter your password"}
-                className="mt-1.5 block w-full rounded-[2px] border border-zari/60 bg-ivory/70 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft/60 focus:border-sindoor focus:outline-none focus:ring-2 focus:ring-haldi/35"
-              />
-            </div>
-
-            {error && (
-              <div
-                role="alert"
-                className="rounded-[2px] border border-sindoor/35 bg-sindoor/10 px-3.5 py-2.5 text-sm text-sindoor"
-              >
-                {error}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="btn-sindoor mt-2 inline-flex w-full items-center justify-center rounded-[2px] px-4 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {submitting
-                ? isSignup
-                  ? "Creating account..."
-                  : "Signing in..."
-                : isSignup
-                  ? "Create account"
-                  : "Sign in"}
-            </button>
-          </form>
-
-          <p className="mt-6 text-center text-sm text-ink-soft">
-            {isSignup ? (
-              <>
-                Already have an account?{" "}
-                <Link href="/login" className="link-haldi font-medium text-ink">
-                  Sign in
-                </Link>
-              </>
-            ) : (
-              <>
-                New to Munshi?{" "}
-                <Link href="/signup" className="link-haldi font-medium text-ink">
-                  Create a free account
-                </Link>
-              </>
-            )}
-          </p>
-        </div>
-      </div>
-    </div>
+      <p className="mt-8 border-t border-dashed border-ink/25 pt-5 text-center text-sm text-ink-soft">
+        {isSignup ? (
+          <>
+            Already have an account?{" "}
+            <Link href="/login" className="link-haldi font-semibold text-ink">
+              Sign in
+            </Link>
+          </>
+        ) : (
+          <>
+            New to Munshi?{" "}
+            <Link href="/signup" className="link-haldi font-semibold text-ink">
+              Create a free account
+            </Link>
+          </>
+        )}
+      </p>
+      {isSignup && (
+        <p className="mt-4 text-center text-xs leading-5 text-ink-soft">
+          Your data stays yours. We never sell or share it.
+        </p>
+      )}
+    </AuthShell>
   );
 }

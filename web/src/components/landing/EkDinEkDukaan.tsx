@@ -471,7 +471,7 @@ export function EkDinEkDukaan() {
               className="ledger-card relative flex flex-col overflow-hidden md:min-h-[580px] md:justify-center motion-safe:md:h-full motion-safe:md:min-h-0 motion-safe:md:w-1/4 motion-safe:md:shrink-0"
             >
               {/* Photo stage: 4:5 crop on < 768px, full-panel background on >= 768px */}
-              <div className="relative aspect-[4/5] w-full overflow-hidden md:absolute md:inset-0 md:aspect-auto">
+              <div className="relative aspect-[16/11] w-full overflow-hidden sm:aspect-[4/3] md:absolute md:inset-0 md:aspect-auto">
                 <div
                   data-ekdin-photo
                   className="relative -top-[10%] h-[120%] w-full will-change-transform"
@@ -539,7 +539,7 @@ export function EkDinEkDukaan() {
                     pose="chai"
                     alt="Munshi ji sips his morning chai with the ledger on his lap"
                     say="Pehle chai, phir hisaab."
-                    className="mt-6 w-40 sm:w-48"
+                    className="mt-6 w-28 sm:w-48"
                   />
                 </div>
               </div>
@@ -551,7 +551,7 @@ export function EkDinEkDukaan() {
               className="ledger-card relative flex flex-col overflow-hidden md:min-h-[580px] md:justify-center motion-safe:md:h-full motion-safe:md:min-h-0 motion-safe:md:w-1/4 motion-safe:md:shrink-0"
             >
               {/* Photo stage: 4:5 crop on < 768px, full-panel background on >= 768px */}
-              <div className="relative aspect-[4/5] w-full overflow-hidden md:absolute md:inset-0 md:aspect-auto">
+              <div className="relative aspect-[16/11] w-full overflow-hidden sm:aspect-[4/3] md:absolute md:inset-0 md:aspect-auto">
                 <div
                   data-ekdin-photo
                   className="relative -top-[10%] h-[120%] w-full will-change-transform"
@@ -657,7 +657,7 @@ export function EkDinEkDukaan() {
               className="relative flex flex-col overflow-hidden rounded-[2px] border border-zari/55 bg-[#1B2B45] text-khadi shadow-sm md:min-h-[580px] md:justify-center motion-safe:md:h-full motion-safe:md:min-h-0 motion-safe:md:w-1/4 motion-safe:md:shrink-0 motion-safe:md:rounded-none motion-safe:md:border-0 motion-safe:md:shadow-none"
             >
               {/* Photo stage: 4:5 crop on < 768px, full-panel background on >= 768px */}
-              <div className="relative aspect-[4/5] w-full overflow-hidden md:absolute md:inset-0 md:aspect-auto">
+              <div className="relative aspect-[16/11] w-full overflow-hidden sm:aspect-[4/3] md:absolute md:inset-0 md:aspect-auto">
                 <div
                   data-ekdin-photo
                   className="relative -top-[10%] h-[120%] w-full will-change-transform"
@@ -751,7 +751,7 @@ export function EkDinEkDukaan() {
               className="relative flex flex-col overflow-hidden rounded-[2px] border border-zari/55 bg-[#111E33] text-khadi shadow-sm md:min-h-[580px] md:justify-center motion-safe:md:h-full motion-safe:md:min-h-0 motion-safe:md:w-1/4 motion-safe:md:shrink-0 motion-safe:md:rounded-none motion-safe:md:border-0 motion-safe:md:shadow-none"
             >
               {/* Photo stage: 4:5 crop on < 768px, full-panel background on >= 768px */}
-              <div className="relative aspect-[4/5] w-full overflow-hidden md:absolute md:inset-0 md:aspect-auto">
+              <div className="relative aspect-[16/11] w-full overflow-hidden sm:aspect-[4/3] md:absolute md:inset-0 md:aspect-auto">
                 <div
                   data-ekdin-photo
                   className="relative -top-[10%] h-[120%] w-full will-change-transform"
@@ -785,7 +785,7 @@ export function EkDinEkDukaan() {
                     04 · Raat ·{" "}
                     <span className="font-devanagari text-sm tracking-normal">रात</span>
                   </span>
-                  <div className="flex items-end justify-between gap-3">
+                  <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <h3 className="font-display mt-2.5 text-2xl font-semibold tracking-tight text-khadi sm:text-3xl">
                       Munshi answers, with the proof.
                     </h3>
@@ -794,7 +794,7 @@ export function EkDinEkDukaan() {
                       alt="Munshi ji ties up the ledger for the night"
                       say="Aaj ka hisaab poora."
                       bubbleSide="left"
-                      className="w-40 shrink-0 sm:w-48"
+                      className="ml-auto w-28 shrink-0 sm:ml-0 sm:w-48"
                     />
                   </div>
                   <p className="mt-2 text-sm leading-6 text-khadi/90">

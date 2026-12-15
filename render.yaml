@@ -31,6 +31,12 @@ services:
         value: '["https://munshi.shop","https://www.munshi.shop"]'
       - key: MUNSHI_RATE_LIMIT_PER_MINUTE
         value: "30"
+      - key: MUNSHI_APP_URL # used in password reset links
+        value: https://munshi.shop
+      - key: MUNSHI_EMAIL_FROM
+        value: Munshi <hello@munshi.shop>
+      - key: RESEND_API_KEY # password reset emails; see docs/DEPLOY.md "Password reset emails"
+        sync: false
       - key: GROQ_API_KEY
         sync: false
       - key: GOOGLE_API_KEY # optional: better schema search embeddings

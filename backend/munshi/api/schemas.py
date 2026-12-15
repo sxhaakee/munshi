@@ -46,6 +46,24 @@ class LoginRequest(BaseModel):
         return value.strip().lower()
 
 
+class ForgotPasswordRequest(BaseModel):
+    """Ask for a password reset link by email."""
+
+    email: str = Field(min_length=3, max_length=320)
+
+    @field_validator("email")
+    @classmethod
+    def _normalize_email(cls, value: str) -> str:
+        return value.strip().lower()
+
+
+class ResetPasswordRequest(BaseModel):
+    """Set a new password with the token from the reset email."""
+
+    token: str = Field(min_length=20, max_length=200)
+    password: str = Field(min_length=8, max_length=128)
+
+
 class TokenResponse(BaseModel):
     """Bearer access token response."""
 

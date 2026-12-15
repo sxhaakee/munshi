@@ -43,7 +43,7 @@ export function MarigoldPetals({ className = "" }: MarigoldPetalsProps) {
         const swayNodes = gsap.utils.toArray<HTMLElement>("[data-marigold-sway]", container);
         const fallMaster = gsap.timeline();
         const swayMaster = gsap.timeline();
-        const fallDistance = window.innerHeight + 140;
+        const fallDistance = container.offsetHeight + 80; // petals stay inside their section
 
         petalNodes.forEach((node, idx) => {
           const cfg = PETALS[idx % PETALS.length];
@@ -120,14 +120,15 @@ export function MarigoldPetals({ className = "" }: MarigoldPetalsProps) {
     <div
       ref={containerRef}
       aria-hidden="true"
-      className={`pointer-events-none fixed inset-0 z-20 overflow-hidden select-none ${className}`}
+      className={`pointer-events-none absolute inset-0 z-20 overflow-hidden select-none ${className}`}
     >
       {PETALS.map((petal, idx) => (
         <div
           key={idx}
           data-marigold-petal
-          className="absolute -top-12 will-change-transform"
-          style={{ left: petal.left, opacity: 0.62 }}
+          // phones get a third of the petals, lighter, so they never sit on top of copy
+          className={`absolute -top-12 opacity-40 will-change-transform sm:opacity-60 ${idx % 3 === 0 ? "" : "max-sm:hidden"}`}
+          style={{ left: petal.left }}
         >
           <div data-marigold-sway className="will-change-transform">
             <svg

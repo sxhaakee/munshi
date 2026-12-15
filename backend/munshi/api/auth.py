@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import datetime
+import hashlib
+import secrets
+
 import bcrypt
 import sqlalchemy as sa
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, status
 from sqlalchemy.exc import IntegrityError
 
 from munshi.api.deps import (
@@ -14,11 +18,31 @@ from munshi.api.deps import (
     create_access_token,
     current_month,
 )
-from munshi.api.schemas import LoginRequest, MeResponse, SignupRequest, TokenResponse, UsageSummary
-from munshi.models import Dataset, Usage, User
+from munshi.api.schemas import (
+    ForgotPasswordRequest,
+    LoginRequest,
+    MeResponse,
+    ResetPasswordRequest,
+    SignupRequest,
+    TokenResponse,
+    UsageSummary,
+)
+from munshi.mailer import reset_email, send_email
+from munshi.models import Dataset, PasswordReset, Usage, User
 from munshi.plans import get_plan
 
 router = APIRouter(tags=["auth"])
+
+RESET_TTL = datetime.timedelta(minutes=30)
+
+
+def _hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def _aware(ts: datetime.datetime) -> datetime.datetime:
+    # SQLite returns naive datetimes; Postgres returns aware ones.
+    return ts if ts.tzinfo else ts.replace(tzinfo=datetime.UTC)
 
 
 @router.post("/auth/signup", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
@@ -56,6 +80,65 @@ def login(
         req.password.encode("utf-8"), user.password_hash.encode("utf-8")
     ):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
+    return TokenResponse(access_token=create_access_token(user.id, state.settings))
+
+
+@router.post("/auth/forgot", status_code=status.HTTP_202_ACCEPTED)
+def forgot_password(
+    req: ForgotPasswordRequest,
+    db: DbSession,
+    state: StateDep,
+    background: BackgroundTasks,
+) -> dict[str, str]:
+    """Email a single-use reset link. Answers the same whether or not the account exists."""
+    generic = {"detail": "If that email has a Munshi account, a reset link is on its way."}
+    if not state.check_rate_limit(f"forgot:{req.email}"):
+        return generic
+    user = db.execute(sa.select(User).where(User.email == req.email)).scalar_one_or_none()
+    if user is None:
+        return generic
+    token = secrets.token_urlsafe(32)
+    db.add(
+        PasswordReset(
+            user_id=user.id,
+            token_hash=_hash_token(token),
+            expires_at=datetime.datetime.now(datetime.UTC) + RESET_TTL,
+        )
+    )
+    db.commit()
+    link = f"{state.settings.app_url.rstrip('/')}/reset-password?token={token}"
+    subject, text, html = reset_email(user.name.split(" ")[0] or "ji", link)
+    background.add_task(send_email, state.settings, user.email, subject, text, html)
+    return generic
+
+
+@router.post("/auth/reset", response_model=TokenResponse)
+def reset_password(
+    req: ResetPasswordRequest,
+    db: DbSession,
+    state: StateDep,
+) -> TokenResponse:
+    """Set a new password with a valid reset token and sign the user in."""
+    now = datetime.datetime.now(datetime.UTC)
+    row = db.execute(
+        sa.select(PasswordReset).where(PasswordReset.token_hash == _hash_token(req.token))
+    ).scalar_one_or_none()
+    if row is None or row.used_at is not None or _aware(row.expires_at) < now:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This reset link has expired or was already used. Ask for a new one.",
+        )
+    user = db.get(User, row.user_id)
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Account not found")
+    user.password_hash = bcrypt.hashpw(req.password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+    # burn this token and any other open ones for the same account
+    db.execute(
+        sa.update(PasswordReset)
+        .where(PasswordReset.user_id == user.id, PasswordReset.used_at.is_(None))
+        .values(used_at=now)
+    )
+    db.commit()
     return TokenResponse(access_token=create_access_token(user.id, state.settings))
 
 

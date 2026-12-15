@@ -134,12 +134,12 @@ export function MadeForSection() {
       className="bg-khadi-deep/45 py-12 sm:py-16"
     >
       <div className="mx-auto grid max-w-6xl items-end gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,15rem)_1fr] lg:gap-12">
-        <div className="flex justify-center pt-16 lg:pt-20">
+        <div className="flex justify-center pt-12 sm:pt-16 lg:pt-20">
           <MunshiJi
             pose="namaste"
             alt="Munshi ji greets you with a namaste"
             say="Namaste! Main hoon aapka Munshi."
-            className="w-36 sm:w-40 lg:w-48"
+            className="w-24 sm:w-40 lg:w-48"
           />
         </div>
 

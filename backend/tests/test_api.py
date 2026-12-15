@@ -259,3 +259,48 @@ def test_off_topic_reply_is_free(settings, make_llm, embedder):
         assert r.status_code == 200 and r.json()["sql"] is None
         assert "business data" in r.json()["answer"]
         assert c.get("/me", headers=h).json()["usage"]["questions_used"] == 0
+
+
+# ---------- password reset ----------
+def test_password_reset_flow(client, monkeypatch):
+    import munshi.api.auth as auth_mod
+
+    sent = {}
+    monkeypatch.setattr(auth_mod, "send_email", lambda s, to, subj, text, html: sent.update(to=to, text=text))
+    signup(client)
+    r = client.post("/auth/forgot", json={"email": "Asha@Example.com"})
+    assert r.status_code == 202 and sent["to"] == "asha@example.com"
+    token = sent["text"].split("token=")[1].split()[0]
+
+    r = client.post("/auth/reset", json={"token": token, "password": "brand-new-pass"})
+    assert r.status_code == 200 and r.json()["access_token"]
+    assert client.post("/auth/login", json={"email": "asha@example.com", "password": "s3cure-pass"}).status_code == 401
+    assert client.post("/auth/login", json={"email": "asha@example.com", "password": "brand-new-pass"}).status_code == 200
+    # single use
+    assert client.post("/auth/reset", json={"token": token, "password": "another-pass1"}).status_code == 400
+
+
+def test_forgot_unknown_email_looks_the_same(client, monkeypatch):
+    import munshi.api.auth as auth_mod
+
+    calls = []
+    monkeypatch.setattr(auth_mod, "send_email", lambda *a: calls.append(a))
+    r = client.post("/auth/forgot", json={"email": "nobody@example.com"})
+    assert r.status_code == 202 and "reset link" in r.json()["detail"] and calls == []
+
+
+def test_reset_rejects_bad_and_expired_tokens(client, settings):
+    import datetime
+
+    from munshi.api.auth import _hash_token
+    from munshi.models import PasswordReset, User
+
+    assert client.post("/auth/reset", json={"token": "x" * 40, "password": "whatever-123"}).status_code == 400
+    signup(client)
+    state = client.app.state.container
+    with state.session_factory() as db:
+        uid = db.query(User).one().id
+        db.add(PasswordReset(user_id=uid, token_hash=_hash_token("y" * 40),
+                             expires_at=datetime.datetime.now(datetime.UTC) - datetime.timedelta(minutes=1)))
+        db.commit()
+    assert client.post("/auth/reset", json={"token": "y" * 40, "password": "whatever-123"}).status_code == 400

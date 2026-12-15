@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ScrollTrigger, SplitText, gsap, useGSAP } from "@/lib/gsap";
 import { Toran } from "./Toran";
+import { DynamicAmbientLayer } from "./BelowFoldIslands";
 
 /**
  * Hero v3: the illustrated scene of Munshi ji at his shop is the stage.
@@ -129,6 +130,8 @@ export function HeroSection() {
 
   return (
     <section ref={scopeRef} className="relative overflow-hidden bg-[#E9CDA2]">
+      {/* marigold petals fall only over the hero, never across the rest of the page */}
+      <DynamicAmbientLayer />
       {/* ---------- the painting (stage) ---------- */}
       <div
         ref={stageWrapRef}

@@ -11,6 +11,11 @@ try {
   const p = await b.newPage({context: () => null, logLevel: 'error', indent: false, pageIndex: 0, onBrowserLog: null, onLog: () => {}});
   await send(p, 'Emulation.setDeviceMetricsOverride', {width: +w, height: +h, deviceScaleFactor: 1, mobile: mob === '1'});
   if (mob === '1') await send(p, 'Emulation.setTouchEmulationEnabled', {enabled: true});
+  if (process.env.TOKEN) {
+    // signed-in audit: put the session token in localStorage on the same origin first
+    await p.goto({url: new URL(url).origin + '/favicon.ico', timeout: 40000, options: {waitUntil: 'load'}});
+    await send(p, 'Runtime.evaluate', {expression: `localStorage.setItem('munshi_token', ${JSON.stringify(process.env.TOKEN)})`});
+  }
   await p.goto({url, timeout: 40000, options: {waitUntil: 'load'}});
   await new Promise((r) => setTimeout(r, 3000));
   const H = (await send(p, 'Runtime.evaluate', {expression: 'document.documentElement.scrollHeight', returnByValue: true})).result.value;

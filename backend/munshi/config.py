@@ -46,6 +46,14 @@ class Settings(BaseSettings):
         default=None, validation_alias=AliasChoices("SUPABASE_SECRET_KEY", "MUNSHI_SUPABASE_SECRET_KEY")
     )
     storage_bucket: str = "warehouses"
+    # Password reset emails (see munshi/mailer.py)
+    app_url: str = "http://localhost:3000"
+    email_from: str = "Munshi <hello@munshi.shop>"
+    resend_api_key: str | None = Field(default=None, validation_alias=AliasChoices("RESEND_API_KEY", "MUNSHI_RESEND_API_KEY"))
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
     llm_provider: Literal["groq", "gemini"] | None = None
     model: str | None = None
 

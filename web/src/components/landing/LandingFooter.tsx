@@ -47,7 +47,7 @@ export function LandingFooter() {
       {/* Full-width Mangalore coastal rooftops & palms photo band fading into indigo footer body */}
       <div
         data-footer-rooftops
-        className="relative h-52 w-full overflow-hidden sm:h-64 md:h-[45vh] md:min-h-[300px] md:max-h-[460px]"
+        className="relative h-36 w-full overflow-hidden sm:h-64 md:h-[45vh] md:min-h-[300px] md:max-h-[460px]"
       >
         <div
           data-footer-rooftops-parallax
@@ -110,6 +110,9 @@ export function LandingFooter() {
               <a href="#pricing" className="transition-colors hover:text-haldi">
                 Pricing
               </a>
+              <Link href="/blog" className="transition-colors hover:text-haldi">
+                Blog
+              </Link>
               <Link href="/login" className="transition-colors hover:text-haldi">
                 Sign in
               </Link>
@@ -120,7 +123,18 @@ export function LandingFooter() {
           </div>
 
           <div className="mt-12 flex flex-col items-start justify-between gap-2 border-t border-khadi/15 pt-6 text-xs text-khadi/80 sm:flex-row sm:items-center">
-            <span>Munshi · Trustworthy AI Bookkeeper</span>
+            <span>© 2026 Munshi · Trustworthy AI bookkeeper for Indian businesses</span>
+            <span>
+              Made in India by{" "}
+              <a
+                href="https://shakeebportfolio.vercel.app"
+                target="_blank"
+                rel="noreferrer"
+                className="font-medium text-haldi hover:underline"
+              >
+                Mohammed Shakeeb
+              </a>
+            </span>
           </div>
         </div>
       </div>

@@ -170,6 +170,24 @@ export function login(payload: LoginRequest): Promise<TokenResponse> {
   });
 }
 
+export function forgotPassword(email: string): Promise<{ detail: string }> {
+  return apiFetch<{ detail: string }>("/auth/forgot", {
+    method: "POST",
+    body: { email },
+    auth: false,
+    redirectOn401: false,
+  });
+}
+
+export function resetPassword(token: string, password: string): Promise<TokenResponse> {
+  return apiFetch<TokenResponse>("/auth/reset", {
+    method: "POST",
+    body: { token, password },
+    auth: false,
+    redirectOn401: false,
+  });
+}
+
 export function getMe(): Promise<MeResponse> {
   return apiFetch<MeResponse>("/me");
 }

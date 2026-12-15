@@ -1,7 +1,6 @@
 import { FilmSection } from "@/components/landing/FilmSection";
 import { MangaloreTiles } from "@/components/bharat";
 import {
-  DynamicAmbientLayer,
   DynamicDemoReplay,
   DynamicEkDinEkDukaan,
   DynamicFinalCta,
@@ -15,6 +14,35 @@ import {
 } from "@/components/landing/BelowFoldIslands";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { Masthead } from "@/components/landing/Masthead";
+import { SITE } from "@/lib/site";
+
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      name: SITE.name,
+      url: SITE.url,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      description: SITE.description,
+      inLanguage: ["en-IN", "hi-IN"],
+      offers: [
+        { "@type": "Offer", name: "Free", price: "0", priceCurrency: "INR" },
+        { "@type": "Offer", name: "Pro", price: "999", priceCurrency: "INR" },
+        { "@type": "Offer", name: "Business", price: "4999", priceCurrency: "INR" },
+      ],
+      author: { "@type": "Person", name: SITE.author.name, url: SITE.author.url },
+    },
+    {
+      "@type": "Organization",
+      name: SITE.name,
+      url: SITE.url,
+      logo: `${SITE.url}/icons/icon-512.png`,
+      founder: { "@type": "Person", name: SITE.author.name, url: SITE.author.url },
+    },
+  ],
+};
 
 function KolamDivider({
   bgClass = "bg-transparent",
@@ -35,7 +63,10 @@ function KolamDivider({
 export default function HomePage() {
   return (
     <div className="relative flex min-h-screen flex-col text-ink">
-      <DynamicAmbientLayer />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }}
+      />
 
       <Masthead />
 

@@ -63,6 +63,19 @@ Open https://munshi.shop → sign up → load the demo data → ask "which city 
 click **Manual Deploy → Restart service**, sign in again and ask once more: the answer still works, which
 proves the warehouse came back from Supabase Storage.
 
+## 5b. Password reset emails (Resend, free 3,000/month)
+1. Sign up at resend.com → **Domains → Add domain** → `munshi.shop`, region closest to you.
+2. Resend shows 3–4 DNS records (an MX and TXT on `send.munshi.shop`, a DKIM TXT on `resend._domainkey`).
+   Add exactly those at GoDaddy → DNS. They live on subdomains, so your GoDaddy mailbox (MX on `@`) keeps
+   working. Click **Verify** in Resend.
+3. Resend → **API Keys → Create** (sending access) → copy `re_…`.
+4. Render → your API service → Environment: `RESEND_API_KEY=re_…`, `MUNSHI_APP_URL=https://munshi.shop`,
+   `MUNSHI_EMAIL_FROM=Munshi <hello@munshi.shop>` → Save and deploy.
+5. Test: munshi.shop/login → Forgot password? → your Gmail. Until the key is set, the API logs
+   "no email provider configured" and nothing is sent.
+Alternative without a domain: Gmail SMTP with an app password (`MUNSHI_SMTP_HOST=smtp.gmail.com`,
+`MUNSHI_SMTP_USER`, `MUNSHI_SMTP_PASSWORD`, `MUNSHI_EMAIL_FROM` = that Gmail address); fine for low volume.
+
 ## 6. Razorpay (when you're ready to take payments)
 1. Dashboard → API Keys (start in **Test mode**) → `MUNSHI_RAZORPAY_KEY_ID` / `MUNSHI_RAZORPAY_KEY_SECRET`.
 2. Subscriptions → Plans: Munshi Pro ₹999/month and Munshi Business ₹4,999/month → their `plan_…` ids.

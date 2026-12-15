@@ -3,19 +3,7 @@ import { ResultChart } from "./ResultChart";
 import { ResultsTable } from "./ResultsTable";
 import { SqlPanel } from "./SqlPanel";
 import { StepChecklist } from "./StepChecklist";
-
-/** Renders the model's light markdown (**bold**) as React nodes; never injects HTML. */
-function renderAnswer(text: string) {
-  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-    part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
-      <strong key={i} className="font-semibold">
-        {part.slice(2, -2)}
-      </strong>
-    ) : (
-      part
-    ),
-  );
-}
+import { AnswerMarkdown } from "./AnswerMarkdown";
 
 export interface ChatTurn {
   id: string;
@@ -37,12 +25,12 @@ export function ChatMessage({ turn }: ChatMessageProps) {
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <div className="max-w-2xl rounded-[2px] rounded-br-xs bg-sindoor px-4 py-2.5 text-sm leading-6 text-khadi shadow-2xs">
+        <div className="max-w-[85%] rounded-[2px] rounded-br-xs bg-sindoor px-4 py-3 text-[1rem] leading-7 text-khadi shadow-2xs sm:max-w-2xl">
           {turn.question}
         </div>
       </div>
 
-      <div className="space-y-3 rounded-[2px] border border-zari/50 bg-ivory p-4 shadow-2xs sm:p-5">
+      <div className="space-y-4 rounded-[2px] border border-zari/50 bg-ivory p-4 shadow-2xs sm:p-6">
         {(turn.streaming || turn.steps.length > 0) && (
           <StepChecklist steps={turn.steps} streaming={turn.streaming} />
         )}
@@ -54,9 +42,7 @@ export function ChatMessage({ turn }: ChatMessageProps) {
         )}
 
         {turn.answer && (
-          <div className="whitespace-pre-wrap text-sm leading-6 text-ink">
-            {renderAnswer(turn.answer)}
-          </div>
+          <AnswerMarkdown text={turn.answer} />
         )}
 
         {turn.chart && turn.result && (
