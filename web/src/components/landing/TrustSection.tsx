@@ -99,7 +99,7 @@ export function TrustSection() {
 
           {/* Centre stage: Munshi ji holding the two brass keys, rising from the arch's base */}
           <div className="relative order-1 flex flex-col items-center pt-14 lg:order-2 lg:col-span-4">
-            <p className="absolute left-2 top-0 z-10 -rotate-2 border border-ink/80 bg-ivory px-3 py-1.5 font-display text-base italic text-neel shadow-[3px_3px_0_rgba(31,26,23,0.85)]">
+            <p className="absolute left-2 top-0 z-10 -rotate-2 border border-ink/80 bg-ivory px-3 py-1.5 font-display text-base italic text-neel shadow-[0_12px_24px_-16px_rgba(31,26,23,0.35)]">
               “Chaabi sirf aapke paas.”
             </p>
             <div className="relative w-full overflow-hidden rounded-t-[999px] border border-ink/70 bg-[radial-gradient(ellipse_at_50%_35%,#FFF6E4_0%,#F3E4C6_60%,#EAD6AF_100%)] px-4 pt-16">

@@ -182,10 +182,10 @@ export function HeroSection() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#E9CDA2] to-transparent lg:hidden" />
       </div>
 
-      <Toran className="pointer-events-none absolute inset-x-0 top-0 z-20" />
+      <Toran className="pointer-events-none absolute inset-x-0 top-[64px] z-20 hidden lg:block" />
 
       {/* ---------- copy ---------- */}
-      <div className="relative z-10 mx-auto flex max-w-6xl px-5 pb-14 pt-2 sm:px-6 lg:min-h-[calc(100svh-4.5rem)] lg:items-center lg:pb-16 lg:pt-24">
+      <div className="relative z-10 mx-auto flex max-w-6xl px-5 pb-14 pt-2 sm:px-6 lg:min-h-[100svh] lg:items-center lg:pb-16 lg:pt-40">
         <div data-hero-copy className="max-w-xl lg:max-w-[34rem]">
           <span
             data-hero-eyebrow
@@ -209,7 +209,7 @@ export function HeroSection() {
           <div data-hero-fade className="mt-8 flex flex-wrap items-center gap-4">
             <Link
               href="/signup"
-              className="btn-sindoor inline-flex items-center rounded-[2px] px-6 py-3.5 text-sm font-medium shadow-[0_10px_30px_rgba(179,38,30,0.25)]"
+              className="btn-sindoor inline-flex items-center rounded-[2px] px-6 py-3.5 text-sm font-medium"
             >
               Start free · 50 questions
             </Link>

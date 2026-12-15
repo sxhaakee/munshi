@@ -34,11 +34,16 @@ function KolamDivider({
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-screen flex-col text-ink">
+    <div className="relative flex min-h-screen flex-col text-ink">
       <DynamicAmbientLayer />
 
-      <header className="sticky top-0 z-40 bg-khadi/95 backdrop-blur-[3px]">
-        <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between px-4 sm:px-6">
+      <header className="absolute inset-x-0 top-0 z-40">
+        {/* no bar: a faint warm fade only, so links stay readable over the painting */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-[linear-gradient(180deg,rgba(233,205,162,0.72)_0%,rgba(233,205,162,0.35)_55%,transparent_100%)]"
+        />
+        <div className="relative mx-auto flex h-[72px] max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" aria-label="Munshi home" className="flex items-center gap-3">
             <svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true" className="shrink-0">
               <rect x="1" y="1" width="26" height="32" fill="#B3261E" stroke="#1F1A17" strokeWidth="1.5" />
@@ -68,7 +73,6 @@ export default function HomePage() {
             </Link>
           </nav>
         </div>
-        <div className="rule-double" />
       </header>
 
       <main className="flex-1">

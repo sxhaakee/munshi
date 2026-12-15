@@ -169,41 +169,41 @@ button:focus-visible {
 
 /* =====================================================================
    "Bahi" design language: letterpress, ledger paper, rubber stamps.
-   Square corners, ink hairlines, offset print shadows. No pills, no glass.
+   Square corners, ink hairlines, soft paper shadows. No pills, no glass, no raised buttons.
    These rules are unlayered on purpose so they win over Tailwind utilities
    (e.g. a stray rounded-xl on a .btn-sindoor).
    ===================================================================== */
 
-/* Letterpress button: ink border, offset shadow, presses in when clicked */
+/* Buttons: flat sindoor with a fine zari hairline, like a printed shop label.
+   No raised, offset or neumorphic shadows anywhere. */
 .btn-sindoor {
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--sindoor-deep);
   border-radius: 2px;
-  box-shadow: 4px 4px 0 var(--ink);
-  letter-spacing: 0.01em;
-  transition: transform 120ms ease, box-shadow 120ms ease, background-color 160ms ease;
+  box-shadow: inset 0 0 0 1px rgba(227, 160, 24, 0.35);
+  letter-spacing: 0.015em;
+  transition: background-color 160ms ease, box-shadow 160ms ease;
 }
 .btn-sindoor:hover:not(:disabled) {
   background-color: var(--sindoor-deep);
-  box-shadow: 5px 5px 0 var(--ink);
-  transform: translate(-1px, -1px);
+  box-shadow: inset 0 0 0 1px rgba(227, 160, 24, 0.75);
+  transform: none;
 }
 .btn-sindoor:active:not(:disabled) {
-  box-shadow: 1px 1px 0 var(--ink);
-  transform: translate(3px, 3px);
+  background-color: #7a1812;
+  box-shadow: inset 0 0 0 1px rgba(227, 160, 24, 0.9);
+  transform: none;
 }
 .btn-ink {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--ivory);
+  background: transparent;
   color: var(--ink);
-  border: 1.5px solid var(--ink);
+  border: 1px solid rgba(31, 26, 23, 0.85);
   border-radius: 2px;
-  box-shadow: 4px 4px 0 var(--ink);
-  transition: transform 120ms ease, box-shadow 120ms ease;
+  transition: background-color 160ms ease;
 }
-.btn-ink:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
-.btn-ink:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.btn-ink:hover { background: rgba(31, 26, 23, 0.06); }
 
 /* Ledger page: ruled paper + double red margin line, square, printed shadow */
 .ledger-card {
@@ -218,7 +218,7 @@ button:focus-visible {
     rgba(35, 57, 91, 0.075) 27px,
     rgba(35, 57, 91, 0.075) 28px
   );
-  box-shadow: 6px 6px 0 rgba(31, 26, 23, 0.1);
+  box-shadow: 0 1px 0 rgba(31, 26, 23, 0.05), 0 18px 32px -24px rgba(31, 26, 23, 0.35);
   padding-left: 2.4rem !important;
 }
 .ledger-card::before {
@@ -237,7 +237,7 @@ button:focus-visible {
   border: 1px solid rgba(31, 26, 23, 0.78);
   border-radius: 2px;
   background: #fffbf2;
-  box-shadow: 5px 5px 0 rgba(31, 26, 23, 0.14);
+  box-shadow: 0 12px 24px -16px rgba(31, 26, 23, 0.35);
 }
 
 /* Rubber stamp label: sindoor ink, worn texture, slightly crooked */
