@@ -1,4 +1,4 @@
-# Render Blueprint for munshi.shop: website, API and Postgres in one place.
+# Render Blueprint for munshi.shop: website and API on Render, Postgres on Supabase.
 # Render dashboard -> New -> Blueprint -> pick this repo. Values marked sync:false are asked for once.
 services:
   - type: web
@@ -21,10 +21,8 @@ services:
         value: production
       - key: MUNSHI_DATA_DIR
         value: /data
-      - key: MUNSHI_DATABASE_URL
-        fromDatabase:
-          name: munshi-db
-          property: connectionString
+      - key: MUNSHI_DATABASE_URL # Supabase Postgres: Session pooler URI (IPv4), see docs/DEPLOY.md
+        sync: false
       - key: MUNSHI_JWT_SECRET
         generateValue: true
       - key: MUNSHI_CORS_ORIGINS
@@ -62,9 +60,3 @@ services:
       - key: NEXT_TELEMETRY_DISABLED
         value: "1"
 
-databases:
-  - name: munshi-db
-    databaseName: munshi
-    user: munshi
-    plan: basic-256mb
-    region: singapore

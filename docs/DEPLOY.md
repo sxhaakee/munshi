@@ -1,8 +1,16 @@
 # Deploying Munshi to munshi.shop (Render)
 
-Everything is described in `render.yaml` at the repo root: the website (`munshi-web`), the API with a 1 GB
-disk for customer DuckDB files (`munshi-api`), and Postgres (`munshi-db`), all in Render's Singapore region.
-Approximate cost: 2 × Starter ($7) + disk ($0.25) + Postgres basic-256mb (~$6) ≈ **$20/month**.
+`render.yaml` at the repo root describes the website (`munshi-web`) and the API with a 1 GB disk for customer
+DuckDB files (`munshi-api`), in Render's Singapore region. The app database is your **Supabase Postgres**
+(free tier). Approximate cost: 2 × Render Starter ($7) + disk ($0.25) ≈ **$14/month**.
+
+## 0. Get the Supabase connection string
+Munshi needs the database URI, not the Supabase API keys. Supabase dashboard → your project → **Connect**
+(or Project Settings → Database) → **Session pooler** → copy the URI. It looks like
+`postgresql://postgres.<project-ref>:[YOUR-PASSWORD]@aws-0-<region>.pooler.supabase.com:5432/postgres`.
+Use the *Session pooler* (port 5432), not the direct connection: Render has no IPv6, and Supabase's direct
+host is IPv6-only. Replace `[YOUR-PASSWORD]` with your database password (reset it on that page if you don't
+know it). Munshi converts the `postgresql://` prefix to the psycopg 3 driver by itself.
 
 ## 1. Create the services (10 minutes)
 1. Sign in at dashboard.render.com with GitHub and give Render access to `sxhaakee/munshi`.
@@ -10,7 +18,8 @@ Approximate cost: 2 × Starter ($7) + disk ($0.25) + Postgres basic-256mb (~$6) 
 3. It asks for the secret values (leave Razorpay blank for now if it isn't ready; billing stays off, safely):
    - `GROQ_API_KEY`: your Groq key. `GOOGLE_API_KEY`: optional.
    - `MUNSHI_RAZORPAY_*`: from Razorpay (step 4).
-   `MUNSHI_JWT_SECRET` is generated for you; `MUNSHI_DATABASE_URL` is wired to the database automatically.
+   - `MUNSHI_DATABASE_URL`: the Supabase Session pooler URI from step 0.
+   `MUNSHI_JWT_SECRET` is generated for you.
 4. **Apply**. First build takes ~5 minutes. Check `https://munshi-api.onrender.com/healthz` says `{"status":"ok"}`
    and `https://munshi-web.onrender.com` shows the site.
 
