@@ -12,6 +12,7 @@ import structlog
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
+from sqlalchemy import text
 
 from munshi.api import auth, billing, datasets, threads
 from munshi.api.state import AppState
@@ -101,6 +102,13 @@ def create_app(
     @app.get("/healthz", tags=["ops"])
     def healthz() -> dict[str, str]:
         """Liveness probe endpoint."""
+        return {"status": "ok"}
+
+    @app.get("/readyz", tags=["ops"])
+    def readyz() -> dict[str, str]:
+        """Readiness probe that also touches the database (the keep-alive job pings it so free tiers stay awake)."""
+        with state.engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
         return {"status": "ok"}
 
     @app.get("/metrics", tags=["ops"])

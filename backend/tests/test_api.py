@@ -59,6 +59,7 @@ def signup(client, email="asha@example.com", password="s3cure-pass", name="Asha"
 # ---------- health & metrics ----------
 def test_health_and_metrics(client):
     assert client.get("/healthz").json() == {"status": "ok"}
+    assert client.get("/readyz").json() == {"status": "ok"}
     m = client.get("/metrics")
     assert m.status_code == 200 and "munshi_" in m.text
 

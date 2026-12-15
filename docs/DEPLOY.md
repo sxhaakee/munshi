@@ -1,47 +1,69 @@
-# Deploying Munshi to munshi.shop (Render)
+# Deploying Munshi to munshi.shop for free
 
-`render.yaml` at the repo root describes the website (`munshi-web`) and the API with a 1 GB disk for customer
-DuckDB files (`munshi-api`), in Render's Singapore region. The app database is your **Supabase Postgres**
-(free tier). Approximate cost: 2 × Render Starter ($7) + disk ($0.25) ≈ **$14/month**.
+| Piece | Where | Free tier |
+|---|---|---|
+| Website (`web/`) | **Vercel** Hobby | fine until you start charging customers (then Pro, $20/mo) |
+| API (`backend/`) | **Render** free web service (`render.yaml`) | 750 h/month = one service 24/7; no disk |
+| App database | **Supabase** Postgres | 500 MB; pauses after 7 idle days |
+| Customer DuckDB files | **Supabase** Storage (private bucket `warehouses`) | 1 GB |
+| Keep-alive | **GitHub Actions** (`.github/workflows/keepalive.yml`) | free on public repos |
 
-## 0. Get the Supabase connection string
-Munshi needs the database URI, not the Supabase API keys. Supabase dashboard → your project → **Connect**
-(or Project Settings → Database) → **Session pooler** → copy the URI. It looks like
-`postgresql://postgres.<project-ref>:[YOUR-PASSWORD]@aws-0-<region>.pooler.supabase.com:5432/postgres`.
-Use the *Session pooler* (port 5432), not the direct connection: Render has no IPv6, and Supabase's direct
-host is IPv6-only. Replace `[YOUR-PASSWORD]` with your database password (reset it on that page if you don't
-know it). Munshi converts the `postgresql://` prefix to the psycopg 3 driver by itself.
+How the free pieces fit: Render's free instance has no disk and sleeps after 15 idle minutes. Munshi keeps
+each customer's DuckDB file in `/tmp/munshi` while running, uploads it to Supabase Storage after every
+upload/demo-load/delete, and downloads it again the first time it is needed after a restart. The keep-alive
+workflow calls `https://api.munshi.shop/readyz` every 5 minutes, which keeps Render awake and runs a
+`SELECT 1` so Supabase never pauses.
 
-## 1. Create the services (10 minutes)
-1. Sign in at dashboard.render.com with GitHub and give Render access to `sxhaakee/munshi`.
-2. **New → Blueprint**, pick the repo, keep the branch `main`. Render reads `render.yaml`.
-3. It asks for the secret values (leave Razorpay blank for now if it isn't ready; billing stays off, safely):
-   - `GROQ_API_KEY`: your Groq key. `GOOGLE_API_KEY`: optional.
-   - `MUNSHI_RAZORPAY_*`: from Razorpay (step 4).
-   - `MUNSHI_DATABASE_URL`: the Supabase Session pooler URI from step 0.
+## 0. Supabase (5 minutes)
+1. **Rotate the secret key first** (it was pasted into a chat): Project Settings → API Keys → secret key →
+   create a new one, delete the old. Keep the new `sb_secret_…` for step 1. Never put it in the website.
+2. **Database URI**: dashboard → **Connect** → **Session pooler** → copy the URI, e.g.
+   `postgresql://postgres.<ref>:[YOUR-PASSWORD]@aws-0-<region>.pooler.supabase.com:5432/postgres`.
+   Use the Session pooler (port 5432), not the direct host: Render has no IPv6 and the direct host is
+   IPv6-only. Put your database password in place of `[YOUR-PASSWORD]` (reset it on that page if needed).
+3. Storage needs no setup: the API creates the private `warehouses` bucket on first use.
+
+## 1. API on Render (10 minutes)
+1. dashboard.render.com → sign in with GitHub → **New → Blueprint** → pick `sxhaakee/munshi`, branch `main`.
+2. Fill the values it asks for:
+   - `MUNSHI_DATABASE_URL`: the Session pooler URI from step 0.
+   - `SUPABASE_URL`: `https://ijgwfitqgklqudknxeyw.supabase.co`
+   - `SUPABASE_SECRET_KEY`: the new `sb_secret_…` key.
+   - `GROQ_API_KEY`: your (rotated) Groq key. `GOOGLE_API_KEY`: optional, leave blank.
    `MUNSHI_JWT_SECRET` is generated for you.
-4. **Apply**. First build takes ~5 minutes. Check `https://munshi-api.onrender.com/healthz` says `{"status":"ok"}`
-   and `https://munshi-web.onrender.com` shows the site.
+3. **Apply**. When it's live, `https://munshi-api.onrender.com/readyz` returns `{"status":"ok"}`.
+4. `munshi-api` → Settings → **Custom Domains** → add `api.munshi.shop`. Note the target it shows.
 
-## 2. Connect munshi.shop
-In Render: `munshi-web` → Settings → Custom Domains → add `munshi.shop` and `www.munshi.shop`;
-`munshi-api` → Custom Domains → add `api.munshi.shop`. Render then shows the exact DNS records. At your domain
-registrar's DNS settings, add what it shows, typically:
+## 2. Website on Vercel (5 minutes)
+1. vercel.com → sign in with GitHub → **Add New → Project** → import `sxhaakee/munshi`.
+2. **Root Directory**: `web` (framework is detected as Next.js; keep the default build command).
+3. Environment variable: `NEXT_PUBLIC_API_URL` = `https://api.munshi.shop` → **Deploy**.
+4. Project → Settings → **Domains** → add `munshi.shop` and `www.munshi.shop` (redirect www to the apex).
+
+## 3. DNS at your domain registrar
+Delete any parking/old A, AAAA or CNAME records for `@`, `www` and `api`, then add:
 
 | Type | Name | Value |
 |---|---|---|
-| A (or ALIAS/ANAME) | `@` | the IP Render shows for root domains |
-| CNAME | `www` | `munshi-web.onrender.com` |
+| A | `@` | `76.76.21.21` (Vercel; use whatever Vercel's Domains page shows) |
+| CNAME | `www` | `cname.vercel-dns.com` (or the value Vercel shows) |
 | CNAME | `api` | `munshi-api.onrender.com` |
 
-Remove any old A/AAAA/parking records for `@` and `www`. DNS takes minutes to a few hours; Render issues free
-HTTPS certificates automatically once it sees the records. The site is built to call `https://api.munshi.shop`.
+DNS takes minutes to a few hours. Vercel and Render issue HTTPS certificates by themselves once they see it.
 
-## 3. After it's live
-- Sign up on https://munshi.shop, load the demo data, ask a question.
-- Rotate any API keys that were ever pasted into a chat.
+## 4. Keep-alive
+Nothing to do: once pushed, `.github/workflows/keepalive.yml` runs every 5 minutes (GitHub → Actions →
+keep-alive shows the runs; **Run workflow** triggers one by hand). GitHub can delay a scheduled run by a few
+minutes, which is still inside Render's 15-minute window. If the repo gets no commits for 60 days GitHub
+disables the schedule and emails you; click **Enable workflow** in the Actions tab.
+Optional backup: a free cron-job.org job hitting the same URL every 5 minutes.
 
-## 4. Razorpay (when you're ready to take payments)
+## 5. Check it end to end
+Open https://munshi.shop → sign up → load the demo data → ask "which city sold the most?". Then in Render
+click **Manual Deploy → Restart service**, sign in again and ask once more: the answer still works, which
+proves the warehouse came back from Supabase Storage.
+
+## 6. Razorpay (when you're ready to take payments)
 1. Dashboard → API Keys (start in **Test mode**) → `MUNSHI_RAZORPAY_KEY_ID` / `MUNSHI_RAZORPAY_KEY_SECRET`.
 2. Subscriptions → Plans: Munshi Pro ₹999/month and Munshi Business ₹4,999/month → their `plan_…` ids.
 3. Webhooks → `https://api.munshi.shop/billing/webhook`, a strong secret → `MUNSHI_RAZORPAY_WEBHOOK_SECRET`,
@@ -63,7 +85,7 @@ HTTPS certificates automatically once it sees the records. The site is built to 
 5. To go live: complete Razorpay KYC and activate Subscriptions, switch to **live** keys and live plan ids, and re-create the webhook in live mode. Add a refund/cancellation policy, Terms and Privacy pages (Razorpay requires them on your site).
 
 ## 2. Production checklist
-- `MUNSHI_ENV=production`: the API now **refuses to start** with the default JWT secret or without a webhook secret.
+- `MUNSHI_ENV=production`: the API **refuses to start** with the default JWT secret. Without a webhook secret billing stays off (the webhook answers 503).
 - `MUNSHI_JWT_SECRET`: `python -c "import secrets;print(secrets.token_urlsafe(48))"`
 - Postgres for `MUNSHI_DATABASE_URL`; a persistent volume for `MUNSHI_DATA_DIR` (the per-customer DuckDB files) and nightly backups of both.
 - HTTPS in front of the API and web (a load balancer or Caddy/Nginx); set `MUNSHI_CORS_ORIGINS` to your web domain only.

@@ -1,27 +1,29 @@
-# Render Blueprint for munshi.shop: website and API on Render, Postgres on Supabase.
+# Render Blueprint for the Munshi API on the FREE plan (website is on Vercel, database on Supabase).
 # Render dashboard -> New -> Blueprint -> pick this repo. Values marked sync:false are asked for once.
+# Free instances sleep after 15 idle minutes (first request then takes ~50 s) and have no disk, so each
+# customer's DuckDB file is mirrored to Supabase Storage and restored on wake. See docs/DEPLOY.md.
 services:
   - type: web
     name: munshi-api
     runtime: python
     rootDir: backend
-    plan: starter # persistent disks need a paid instance
+    plan: free
     region: singapore # closest Render region to India
     buildCommand: pip install --upgrade pip && pip install .
     startCommand: uvicorn munshi.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
     healthCheckPath: /healthz
-    disk:
-      name: warehouse # per-customer DuckDB files
-      mountPath: /data
-      sizeGB: 1
     envVars:
       - key: PYTHON_VERSION
         value: 3.13.1
       - key: MUNSHI_ENV
         value: production
-      - key: MUNSHI_DATA_DIR
-        value: /data
+      - key: MUNSHI_DATA_DIR # scratch copy; the durable copy lives in Supabase Storage
+        value: /tmp/munshi
       - key: MUNSHI_DATABASE_URL # Supabase Postgres: Session pooler URI (IPv4), see docs/DEPLOY.md
+        sync: false
+      - key: SUPABASE_URL # https://<project-ref>.supabase.co
+        sync: false
+      - key: SUPABASE_SECRET_KEY # sb_secret_... (server-side only, never in the website)
         sync: false
       - key: MUNSHI_JWT_SECRET
         generateValue: true
@@ -33,30 +35,4 @@ services:
         sync: false
       - key: GOOGLE_API_KEY # optional: better schema search embeddings
         sync: false
-      - key: MUNSHI_RAZORPAY_KEY_ID
-        sync: false
-      - key: MUNSHI_RAZORPAY_KEY_SECRET
-        sync: false
-      - key: MUNSHI_RAZORPAY_WEBHOOK_SECRET # required in production
-        sync: false
-      - key: MUNSHI_RAZORPAY_PLAN_PRO
-        sync: false
-      - key: MUNSHI_RAZORPAY_PLAN_BUSINESS
-        sync: false
-
-  - type: web
-    name: munshi-web
-    runtime: node
-    rootDir: web
-    plan: starter
-    region: singapore
-    buildCommand: npm ci && npm run build
-    startCommand: npm run start -- -p $PORT
-    envVars:
-      - key: NODE_VERSION
-        value: "20.19.0"
-      - key: NEXT_PUBLIC_API_URL # baked in at build time
-        value: https://api.munshi.shop
-      - key: NEXT_TELEMETRY_DISABLED
-        value: "1"
-
+      # Razorpay comes later: add MUNSHI_RAZORPAY_* in the dashboard when ready (billing stays off until then).

@@ -102,7 +102,7 @@ async def load_demo_datasets(
     db.commit()
     for ds in datasets:
         db.refresh(ds)
-    state.invalidate_agent(current_user.id)
+    state.warehouse_changed(current_user.id)
     return [_serialize_dataset(ds) for ds in datasets]
 
 
@@ -159,7 +159,7 @@ async def upload_dataset(
         if existing is not None:
             db.delete(existing)
             db.commit()
-        state.invalidate_agent(current_user.id)
+        state.warehouse_changed(current_user.id)
         raise HTTPException(
             status_code=status.HTTP_413_CONTENT_TOO_LARGE,
             detail=f"Dataset exceeds plan row limit ({plan.max_rows}). Please upgrade your plan.",
@@ -168,7 +168,7 @@ async def upload_dataset(
     ds = _upsert_dataset(db, current_user.id, profile, is_demo=False)
     db.commit()
     db.refresh(ds)
-    state.invalidate_agent(current_user.id)
+    state.warehouse_changed(current_user.id)
     return _serialize_dataset(ds)
 
 
@@ -207,5 +207,5 @@ async def delete_dataset(
     await run_in_threadpool(_drop_duckdb_table, state.user_db_path(current_user.id), ds.name)
     db.delete(ds)
     db.commit()
-    state.invalidate_agent(current_user.id)
+    state.warehouse_changed(current_user.id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

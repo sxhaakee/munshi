@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import threading
 import time
@@ -16,6 +17,9 @@ from sqlalchemy.orm import Session, sessionmaker
 from munshi.agent import Agent
 from munshi.config import Settings
 from munshi.db import make_engine, make_session_factory
+from munshi.storage import WarehouseStore
+
+log = logging.getLogger(__name__)
 
 
 class AppState:
@@ -39,6 +43,12 @@ class AppState:
         self._rate_windows: dict[str, tuple[int, int]] = {}
         self._lock = threading.Lock()
 
+        # Durable copies of warehouses (free hosts have no persistent disk); off when not configured.
+        self.store: WarehouseStore | None = None
+        if settings.supabase_url and settings.supabase_secret_key:
+            self.store = WarehouseStore(settings.supabase_url, settings.supabase_secret_key, settings.storage_bucket)
+        self._restored: set[str] = set()
+
         self.registry = CollectorRegistry()
         self.requests_total = Counter(
             "munshi_requests_total",
@@ -58,8 +68,25 @@ class AppState:
         )
 
     def user_db_path(self, user_id: str) -> Path:
-        """Return the per-user DuckDB warehouse path."""
-        return Path(self.settings.data_dir) / f"{user_id}.duckdb"
+        """Return the per-user DuckDB warehouse path, restoring it from storage on a fresh instance."""
+        path = Path(self.settings.data_dir) / f"{user_id}.duckdb"
+        if self.store is not None and user_id not in self._restored:
+            self._restored.add(user_id)
+            if not path.exists():
+                try:
+                    self.store.download(path)
+                except Exception:
+                    log.exception("warehouse restore failed for %s", user_id)
+        return path
+
+    def warehouse_changed(self, user_id: str) -> None:
+        """Call after any write to a user's warehouse: rebuild their agent and save a durable copy."""
+        self.invalidate_agent(user_id)
+        if self.store is not None:
+            try:
+                self.store.upload(Path(self.settings.data_dir) / f"{user_id}.duckdb")
+            except Exception:
+                log.exception("warehouse upload failed for %s", user_id)
 
     def _resolve_models(self) -> tuple[Any, Any]:
         if self._llm is None or self._embedder is None:

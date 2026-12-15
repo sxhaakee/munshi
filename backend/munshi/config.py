@@ -40,6 +40,12 @@ class Settings(BaseSettings):
     groq_api_key: str | None = Field(
         default=None, validation_alias=AliasChoices("GROQ_API_KEY", "MUNSHI_GROQ_API_KEY")
     )
+    # Supabase Storage keeps durable copies of each user's warehouse (needed on free hosts with no disk)
+    supabase_url: str | None = Field(default=None, validation_alias=AliasChoices("SUPABASE_URL", "MUNSHI_SUPABASE_URL"))
+    supabase_secret_key: str | None = Field(
+        default=None, validation_alias=AliasChoices("SUPABASE_SECRET_KEY", "MUNSHI_SUPABASE_SECRET_KEY")
+    )
+    storage_bucket: str = "warehouses"
     llm_provider: Literal["groq", "gemini"] | None = None
     model: str | None = None
 
@@ -50,7 +56,6 @@ class Settings(BaseSettings):
         Billing may stay unconfigured at launch: without a webhook secret the webhook endpoint
         answers 503, so no unsigned or forged event can ever change a plan.
         """
-        if self.env == "production":
-            if self.jwt_secret == DEV_JWT_SECRET or len(self.jwt_secret) < 32:
-                raise ValueError("MUNSHI_JWT_SECRET must be set to a random string of 32+ characters")
+        if self.env == "production" and (self.jwt_secret == DEV_JWT_SECRET or len(self.jwt_secret) < 32):
+            raise ValueError("MUNSHI_JWT_SECRET must be set to a random string of 32+ characters")
         return self
