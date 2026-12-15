@@ -11,3 +11,5 @@ node_modules/
 data/
 *.egg-info/
 evals_report.json
+video/promo/hf/stage/
+video/promo/out/

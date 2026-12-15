@@ -97,7 +97,7 @@ function Ledger() {
 }
 
 // ---------- 2. Ask in your words ----------
-const QUESTION = "Diwali week mein sabse zyada kaunsa shehar bika?";
+const QUESTION = "Sabse zyada kaunsa shehar bikta hai?";
 function Ask() {
   const f = useCurrentFrame();
   const { u, vertical } = useU();
@@ -125,7 +125,7 @@ function Ask() {
         </div>
         <div style={{ fontFamily: serif, fontStyle: "italic", fontSize: u * (vertical ? 3.2 : 1.7), color: C.inkSoft,
           opacity: ramp(f, 80, 96) }}>
-          “Which city sold the most in Diwali week?”
+          “Which city sells the most?”
         </div>
       </AbsoluteFill>
     </AbsoluteFill>
@@ -183,7 +183,8 @@ function Steps() {
 }
 
 // ---------- 4. The answer, with a chart ----------
-const BARS: [string, number][] = [["Bengaluru", 3.2], ["Mangaluru", 2.7], ["Kochi", 1.9], ["Udupi", 1.5], ["Mysuru", 1.4]];
+// real demo dataset totals for the year (₹ lakh)
+const BARS: [string, number][] = [["Bengaluru", 3.24], ["Mangaluru", 2.32], ["Kochi", 1.5], ["Udupi", 1.22], ["Mysuru", 1.18]];
 function Chart() {
   const f = useCurrentFrame();
   const { u, vertical } = useU();
@@ -196,7 +197,7 @@ function Chart() {
         <div style={{ width: vertical ? u * 86 : u * 60, background: "#FFFDF8", borderRadius: u * 1.4,
           border: `${u * 0.12}px solid ${C.zari}`, padding: `${u * 2}px ${u * 2.4}px`, boxShadow: "0 30px 80px rgba(31,26,23,.14)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-            <Eyebrow color={C.mor}>Revenue by city · Diwali week (₹ lakh)</Eyebrow>
+            <Eyebrow color={C.mor}>Revenue by city · 2026 (₹ lakh)</Eyebrow>
             <div style={{ fontFamily: mono, fontSize: u * (vertical ? 2 : 0.85), color: C.inkSoft }}>demo data</div>
           </div>
           <div style={{ height: chartH, display: "flex", alignItems: "flex-end", gap: u * 2, marginTop: u * 2.2,
@@ -207,7 +208,7 @@ function Chart() {
               return (
                 <div key={city} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", height: "100%" }}>
                   <div style={{ fontFamily: mono, fontSize: u * (vertical ? 2.4 : 1.1), color: C.ink, marginBottom: u * 0.5, opacity: g }}>
-                    ₹{(v * g).toFixed(1)}L
+                    ₹{(v * g).toFixed(2)}L
                   </div>
                   <div style={{ width: "100%", height: `${(v / max) * 100 * g}%`, borderRadius: `${u * 0.5}px ${u * 0.5}px 0 0`,
                     background: top ? C.mor : "#8DB8B5" }} />
@@ -229,7 +230,7 @@ function Chart() {
         </div>
         <div style={{ width: vertical ? u * 86 : u * 60, fontFamily: serif, fontSize: u * (vertical ? 3.6 : 1.9), color: C.ink, lineHeight: 1.35,
           opacity: ramp(f, 60, 80), transform: `translateY(${ramp(f, 60, 80, 18, 0)}px)` }}>
-          Bengaluru led Diwali week with <b style={{ color: C.mor }}>₹3.2 lakh</b>, ahead of Mangaluru.
+          Bengaluru leads with <b style={{ color: C.mor }}>₹3.24 lakh</b>, ahead of Mangaluru.
         </div>
       </AbsoluteFill>
     </AbsoluteFill>
@@ -240,7 +241,6 @@ function Chart() {
 const SQL = [
   ["SELECT", " st.city, SUM(sa.revenue) AS revenue"],
   ["FROM", " sales sa JOIN stores st USING (store_id)"],
-  ["WHERE", " sa.sale_date BETWEEN '2026-10-17' AND '2026-10-24'"],
   ["GROUP BY", " st.city ORDER BY revenue DESC LIMIT 1000"],
 ];
 function Proof() {
