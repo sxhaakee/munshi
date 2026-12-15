@@ -21,7 +21,7 @@ export function SqlPanel({ sql }: SqlPanelProps) {
   }
 
   return (
-    <div className="rounded-xl border border-zari/45 bg-ivory">
+    <div className="rounded-[2px] border border-zari/45 bg-ivory">
       <div className="flex items-center justify-between px-4 py-2.5">
         <button
           type="button"
@@ -45,7 +45,7 @@ export function SqlPanel({ sql }: SqlPanelProps) {
         <button
           type="button"
           onClick={handleCopy}
-          className="rounded-lg border border-zari/45 bg-khadi/60 px-2.5 py-1 text-xs font-medium text-ink-soft transition-colors hover:border-sindoor hover:text-ink"
+          className="rounded-[2px] border border-zari/45 bg-khadi/60 px-2.5 py-1 text-xs font-medium text-ink-soft transition-colors hover:border-sindoor hover:text-ink"
         >
           {copied ? "Copied" : "Copy"}
         </button>

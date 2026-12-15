@@ -30,7 +30,7 @@ export function ResultsTable({ result }: ResultsTableProps) {
   const clipped = result.rows.length > MAX_VISIBLE_ROWS || result.truncated;
 
   return (
-    <div className="rounded-xl border border-zari/45 bg-ivory">
+    <div className="rounded-[2px] border border-zari/45 bg-ivory">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}

@@ -121,7 +121,6 @@ export function LandingFooter() {
 
           <div className="mt-12 flex flex-col items-start justify-between gap-2 border-t border-khadi/15 pt-6 text-xs text-khadi/80 sm:flex-row sm:items-center">
             <span>Munshi · Trustworthy AI Bookkeeper</span>
-            <span>Made in Mangaluru, India</span>
           </div>
         </div>
       </div>

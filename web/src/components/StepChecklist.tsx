@@ -21,7 +21,7 @@ export function StepChecklist({ steps, streaming = false }: StepChecklistProps) 
   }
 
   return (
-    <div className="rounded-xl border border-zari/45 bg-khadi/65 px-4 py-3">
+    <div className="rounded-[2px] border border-zari/45 bg-khadi/65 px-4 py-3">
       <div className="flex items-center justify-between text-xs font-medium text-ink-soft">
         <span>{streaming ? "Working through your question..." : "Agent steps"}</span>
         {steps.length > 0 && (

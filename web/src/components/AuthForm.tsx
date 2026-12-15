@@ -52,7 +52,7 @@ export function AuthForm({ mode }: AuthFormProps) {
           <BrandLogo />
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-zari/65 bg-ivory p-6 shadow-[0_14px_34px_-14px_rgba(31,26,23,0.16)] sm:p-8">
+        <div className="relative overflow-hidden rounded-[2px] border border-zari/65 bg-ivory p-6 shadow-[0_14px_34px_-14px_rgba(31,26,23,0.16)] sm:p-8">
           <div
             aria-hidden="true"
             className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sindoor via-zari to-mor"
@@ -81,7 +81,7 @@ export function AuthForm({ mode }: AuthFormProps) {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Asha Rao"
-                  className="mt-1.5 block w-full rounded-xl border border-zari/60 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft/60 focus:border-sindoor focus:outline-none focus:ring-2 focus:ring-haldi/35"
+                  className="mt-1.5 block w-full rounded-[2px] border border-zari/60 bg-ivory/70 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft/60 focus:border-sindoor focus:outline-none focus:ring-2 focus:ring-haldi/35"
                 />
               </div>
             )}
@@ -99,7 +99,7 @@ export function AuthForm({ mode }: AuthFormProps) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="asha@company.in"
-                className="mt-1.5 block w-full rounded-xl border border-zari/60 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft/60 focus:border-sindoor focus:outline-none focus:ring-2 focus:ring-haldi/35"
+                className="mt-1.5 block w-full rounded-[2px] border border-zari/60 bg-ivory/70 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft/60 focus:border-sindoor focus:outline-none focus:ring-2 focus:ring-haldi/35"
               />
             </div>
 
@@ -116,14 +116,14 @@ export function AuthForm({ mode }: AuthFormProps) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={isSignup ? "At least 8 characters" : "Enter your password"}
-                className="mt-1.5 block w-full rounded-xl border border-zari/60 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft/60 focus:border-sindoor focus:outline-none focus:ring-2 focus:ring-haldi/35"
+                className="mt-1.5 block w-full rounded-[2px] border border-zari/60 bg-ivory/70 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft/60 focus:border-sindoor focus:outline-none focus:ring-2 focus:ring-haldi/35"
               />
             </div>
 
             {error && (
               <div
                 role="alert"
-                className="rounded-xl border border-sindoor/35 bg-sindoor/10 px-3.5 py-2.5 text-sm text-sindoor"
+                className="rounded-[2px] border border-sindoor/35 bg-sindoor/10 px-3.5 py-2.5 text-sm text-sindoor"
               >
                 {error}
               </div>
@@ -132,7 +132,7 @@ export function AuthForm({ mode }: AuthFormProps) {
             <button
               type="submit"
               disabled={submitting}
-              className="btn-sindoor mt-2 inline-flex w-full items-center justify-center rounded-xl px-4 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn-sindoor mt-2 inline-flex w-full items-center justify-center rounded-[2px] px-4 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting
                 ? isSignup

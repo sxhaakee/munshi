@@ -24,18 +24,18 @@ export function ChatMessage({ turn }: ChatMessageProps) {
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <div className="max-w-2xl rounded-xl rounded-br-xs bg-sindoor px-4 py-2.5 text-sm leading-6 text-khadi shadow-2xs">
+        <div className="max-w-2xl rounded-[2px] rounded-br-xs bg-sindoor px-4 py-2.5 text-sm leading-6 text-khadi shadow-2xs">
           {turn.question}
         </div>
       </div>
 
-      <div className="space-y-3 rounded-2xl border border-zari/50 bg-ivory p-4 shadow-2xs sm:p-5">
+      <div className="space-y-3 rounded-[2px] border border-zari/50 bg-ivory p-4 shadow-2xs sm:p-5">
         {(turn.streaming || turn.steps.length > 0) && (
           <StepChecklist steps={turn.steps} streaming={turn.streaming} />
         )}
 
         {turn.error && (
-          <div className="rounded-xl border border-sindoor/35 bg-sindoor/10 px-4 py-3 text-sm text-sindoor">
+          <div className="rounded-[2px] border border-sindoor/35 bg-sindoor/10 px-4 py-3 text-sm text-sindoor">
             {turn.error}
           </div>
         )}

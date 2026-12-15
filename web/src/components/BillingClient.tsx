@@ -184,12 +184,12 @@ export function BillingClient() {
         onError={() => setError("Unable to load Razorpay Checkout script.")}
       />
 
-      <header className="border-b border-zari/45 bg-ivory">
+      <header className="border-b border-ink/15 bg-transparent">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
           <BrandLogo href="/app" />
           <Link
             href="/app"
-            className="rounded-xl border border-zari/60 bg-khadi px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-sindoor hover:bg-khadi-deep"
+            className="rounded-[2px] border border-zari/60 bg-khadi px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-sindoor hover:bg-khadi-deep"
           >
             Back to workspace
           </Link>
@@ -207,7 +207,7 @@ export function BillingClient() {
         {statusMessage && (
           <div
             role="status"
-            className="mt-6 rounded-xl border border-mor/35 bg-mor/10 px-4 py-3 text-sm text-ink"
+            className="mt-6 rounded-[2px] border border-mor/35 bg-mor/10 px-4 py-3 text-sm text-ink"
           >
             {statusMessage}
           </div>
@@ -216,19 +216,19 @@ export function BillingClient() {
         {error && (
           <div
             role="alert"
-            className="mt-6 rounded-xl border border-sindoor/35 bg-sindoor/10 px-4 py-3 text-sm text-sindoor"
+            className="mt-6 rounded-[2px] border border-sindoor/35 bg-sindoor/10 px-4 py-3 text-sm text-sindoor"
           >
             {error}
           </div>
         )}
 
         {loading || !me ? (
-          <div className="mt-8 rounded-2xl border border-zari/50 bg-ivory p-6 text-sm text-ink-soft">
+          <div className="mt-8 rounded-[2px] border border-zari/50 bg-ivory p-6 text-sm text-ink-soft">
             Loading billing details...
           </div>
         ) : (
           <>
-            <section className="mt-6 rounded-2xl border border-zari/55 bg-ivory p-6">
+            <section className="mt-6 rounded-[2px] border border-zari/55 bg-ivory p-6">
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
                   <span className="text-xs font-semibold uppercase tracking-wider text-ink-soft">
@@ -270,7 +270,7 @@ export function BillingClient() {
                 return (
                   <div
                     key={plan.id}
-                    className={`flex flex-col justify-between rounded-2xl border bg-ivory p-6 ${
+                    className={`flex flex-col justify-between rounded-[2px] border bg-ivory p-6 ${
                       isCurrent
                         ? "border-zari ring-1 ring-zari/45"
                         : "border-zari/45"
@@ -310,7 +310,7 @@ export function BillingClient() {
                         <button
                           type="button"
                           disabled
-                          className="w-full rounded-xl border border-zari/40 bg-khadi px-4 py-2.5 text-sm font-medium text-ink-soft"
+                          className="w-full rounded-[2px] border border-zari/40 bg-khadi px-4 py-2.5 text-sm font-medium text-ink-soft"
                         >
                           Current plan
                         </button>
@@ -319,7 +319,7 @@ export function BillingClient() {
                           type="button"
                           disabled={subscribingPlan !== null}
                           onClick={() => void handleUpgrade(paidId)}
-                          className="btn-sindoor w-full rounded-xl px-4 py-2.5 text-sm font-medium disabled:opacity-60"
+                          className="btn-sindoor w-full rounded-[2px] px-4 py-2.5 text-sm font-medium disabled:opacity-60"
                         >
                           {subscribingPlan === paidId
                             ? "Opening checkout..."
@@ -329,7 +329,7 @@ export function BillingClient() {
                         <button
                           type="button"
                           disabled
-                          className="w-full rounded-xl border border-zari/40 bg-khadi px-4 py-2.5 text-sm font-medium text-ink-soft"
+                          className="w-full rounded-[2px] border border-zari/40 bg-khadi px-4 py-2.5 text-sm font-medium text-ink-soft"
                         >
                           Included by default
                         </button>

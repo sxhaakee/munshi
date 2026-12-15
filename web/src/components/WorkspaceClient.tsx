@@ -391,7 +391,7 @@ export function WorkspaceClient() {
             type="button"
             disabled={uploadingDataset}
             onClick={() => fileInputRef.current?.click()}
-            className="btn-sindoor inline-flex w-full items-center justify-center rounded-xl px-3 py-2 text-xs font-medium disabled:opacity-60"
+            className="btn-sindoor inline-flex w-full items-center justify-center rounded-[2px] px-3 py-2 text-xs font-medium disabled:opacity-60"
           >
             {uploadingDataset ? "Uploading..." : "Upload CSV or Excel"}
           </button>
@@ -399,28 +399,28 @@ export function WorkspaceClient() {
             type="button"
             disabled={loadingDemo}
             onClick={handleLoadDemo}
-            className="inline-flex w-full items-center justify-center rounded-xl border border-zari/55 bg-khadi px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-sindoor hover:bg-khadi-deep disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center rounded-[2px] border border-zari/55 bg-khadi px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-sindoor hover:bg-khadi-deep disabled:opacity-60"
           >
             {loadingDemo ? "Loading demo data..." : "Load demo retail data"}
           </button>
         </div>
 
         {sidebarError && (
-          <div className="mt-3 rounded-xl border border-sindoor/35 bg-sindoor/10 px-3 py-2 text-xs text-sindoor">
+          <div className="mt-3 rounded-[2px] border border-sindoor/35 bg-sindoor/10 px-3 py-2 text-xs text-sindoor">
             {sidebarError}
           </div>
         )}
 
         <ul className="mt-3 max-h-52 space-y-1.5 overflow-y-auto">
           {datasets.length === 0 ? (
-            <li className="rounded-xl border border-dashed border-zari/50 px-3 py-2.5 text-xs text-ink-soft">
+            <li className="rounded-[2px] border border-dashed border-zari/50 px-3 py-2.5 text-xs text-ink-soft">
               No datasets uploaded yet.
             </li>
           ) : (
             datasets.map((ds) => (
               <li
                 key={ds.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-zari/45 bg-khadi/65 px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-[2px] border border-zari/45 bg-khadi/65 px-3 py-2"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
@@ -441,7 +441,7 @@ export function WorkspaceClient() {
                   type="button"
                   onClick={() => handleDeleteDataset(ds.name)}
                   aria-label={`Delete dataset ${ds.name}`}
-                  className="shrink-0 rounded-lg p-1 text-ink-soft transition-colors hover:bg-khadi-deep hover:text-sindoor"
+                  className="shrink-0 rounded-[2px] p-1 text-ink-soft transition-colors hover:bg-khadi-deep hover:text-sindoor"
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
@@ -462,7 +462,7 @@ export function WorkspaceClient() {
             type="button"
             disabled={creatingThread || streaming}
             onClick={handleCreateThread}
-            className="rounded-lg border border-zari/50 bg-khadi/60 px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:border-sindoor hover:bg-khadi-deep disabled:opacity-50"
+            className="rounded-[2px] border border-zari/50 bg-khadi/60 px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:border-sindoor hover:bg-khadi-deep disabled:opacity-50"
           >
             New chat
           </button>
@@ -481,7 +481,7 @@ export function WorkspaceClient() {
                   <button
                     type="button"
                     onClick={() => handleSelectThread(thread.id)}
-                    className={`w-full truncate rounded-xl px-3 py-2 text-left text-xs font-medium transition-colors ${
+                    className={`w-full truncate rounded-[2px] px-3 py-2 text-left text-xs font-medium transition-colors ${
                       selected
                         ? "bg-mor/12 text-mor ring-1 ring-mor/30"
                         : "text-ink-soft hover:bg-khadi hover:text-ink"
@@ -508,13 +508,13 @@ export function WorkspaceClient() {
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-khadi text-ink">
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-zari/45 bg-ivory px-4 sm:px-6">
+      <header className="flex h-14 shrink-0 items-center justify-between border-b border-ink/15 bg-transparent px-4 sm:px-6">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => setMobileSidebarOpen(true)}
             aria-label="Open sidebar"
-            className="rounded-lg p-1.5 text-ink-soft hover:bg-khadi md:hidden"
+            className="rounded-[2px] p-1.5 text-ink-soft hover:bg-khadi md:hidden"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M4 6h16M4 12h16M4 18h16" />
@@ -537,7 +537,7 @@ export function WorkspaceClient() {
 
           <Link
             href="/billing"
-            className="btn-sindoor rounded-xl px-3 py-1.5 text-xs font-medium"
+            className="btn-sindoor rounded-[2px] px-3 py-1.5 text-xs font-medium"
           >
             Upgrade
           </Link>
@@ -545,7 +545,7 @@ export function WorkspaceClient() {
           <button
             type="button"
             onClick={handleSignOut}
-            className="rounded-xl border border-zari/55 bg-khadi px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-sindoor hover:bg-khadi-deep"
+            className="rounded-[2px] border border-zari/55 bg-khadi px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-sindoor hover:bg-khadi-deep"
           >
             Sign out
           </button>
@@ -577,7 +577,7 @@ export function WorkspaceClient() {
                   Loading conversation...
                 </div>
               ) : turns.length === 0 ? (
-                <div className="rounded-2xl border border-zari/55 bg-ivory p-6 shadow-2xs sm:p-8">
+                <div className="rounded-[2px] border border-zari/55 bg-ivory p-6 shadow-2xs sm:p-8">
                   <h1 className="font-display text-xl font-semibold text-neel">
                     Ask your business data anything.
                   </h1>
@@ -593,14 +593,14 @@ export function WorkspaceClient() {
                         type="button"
                         disabled={loadingDemo}
                         onClick={handleLoadDemo}
-                        className="btn-sindoor rounded-xl px-4 py-2 text-sm font-medium disabled:opacity-60"
+                        className="btn-sindoor rounded-[2px] px-4 py-2 text-sm font-medium disabled:opacity-60"
                       >
                         {loadingDemo ? "Loading demo data..." : "Load demo retail data"}
                       </button>
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="rounded-xl border border-zari/60 bg-khadi px-4 py-2 text-sm font-medium text-ink hover:border-sindoor hover:bg-khadi-deep"
+                        className="rounded-[2px] border border-zari/60 bg-khadi px-4 py-2 text-sm font-medium text-ink hover:border-sindoor hover:bg-khadi-deep"
                       >
                         Upload CSV or Excel
                       </button>
@@ -612,7 +612,7 @@ export function WorkspaceClient() {
                           key={sample}
                           type="button"
                           onClick={() => void submitQuestion(sample)}
-                          className="rounded-xl border border-zari/50 bg-khadi px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-mor/50 hover:bg-mor/10 hover:text-mor"
+                          className="rounded-[2px] border border-zari/50 bg-khadi px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-mor/50 hover:bg-mor/10 hover:text-mor"
                         >
                           {sample}
                         </button>
@@ -636,12 +636,12 @@ export function WorkspaceClient() {
                 onKeyDown={handleKeyDown}
                 disabled={streaming}
                 placeholder="Ask a question about your sales, inventory, or expenses..."
-                className="max-h-36 min-h-[44px] flex-1 resize-none rounded-xl border border-zari/60 bg-white px-4 py-2.5 text-sm text-ink placeholder:text-ink-soft/60 focus:border-sindoor focus:outline-none focus:ring-2 focus:ring-haldi/35 disabled:bg-khadi"
+                className="max-h-36 min-h-[44px] flex-1 resize-none rounded-[2px] border border-zari/60 bg-ivory/70 px-4 py-2.5 text-sm text-ink placeholder:text-ink-soft/60 focus:border-sindoor focus:outline-none focus:ring-2 focus:ring-haldi/35 disabled:bg-khadi"
               />
               <button
                 type="submit"
                 disabled={streaming || questionInput.trim().length === 0}
-                className="btn-sindoor inline-flex h-[44px] shrink-0 items-center justify-center rounded-xl px-5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
+                className="btn-sindoor inline-flex h-[44px] shrink-0 items-center justify-center rounded-[2px] px-5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {streaming ? "Running..." : "Send"}
               </button>

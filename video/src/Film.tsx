@@ -304,7 +304,7 @@ function EndCard() {
           हिसाब अब सवाल से।
         </div>
         <div style={{ fontFamily: mono, fontSize: u * (vertical ? 2 : 1), color: C.inkSoft, letterSpacing: u * 0.15, marginTop: u * 1.2, opacity: ramp(f, 52, 68) }}>
-          MADE IN MANGALURU · READ-ONLY · PII-SAFE
+          READ-ONLY · PII-SAFE
         </div>
       </AbsoluteFill>
     </AbsoluteFill>

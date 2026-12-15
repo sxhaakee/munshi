@@ -34,7 +34,7 @@ export function ResultChart({ chart, result }: ResultChartProps) {
   }));
 
   return (
-    <div className="rounded-xl border border-zari/45 bg-ivory p-4">
+    <div className="rounded-[2px] border border-zari/45 bg-ivory p-4">
       <div className="mb-3 flex items-center justify-between text-xs font-medium text-ink-soft">
         <span>
           {chart.y} by {chart.x}
