@@ -40,12 +40,10 @@ export function DemoReplay() {
         void ScrollTrigger;
 
         const tl = gsap.timeline({
-          repeat: -1,
-          repeatDelay: 2.8,
           scrollTrigger: {
             trigger: scopeRef.current,
-            start: "top 92%",
-            toggleActions: "play pause resume pause",
+            start: "top 75%",
+            once: true,
             refreshPriority: 4,
           },
         });
@@ -67,10 +65,19 @@ export function DemoReplay() {
             { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" },
             "+=0.1",
           )
+          // SVG-safe: grow each bar's real height from the baseline (no CSS transform origin on SVG)
           .fromTo(
             "[data-demo-bar]",
-            { scaleY: 0, transformOrigin: "bottom center" },
-            { scaleY: 1, duration: 0.55, stagger: 0.08, ease: "expo.out" },
+            { attr: { height: 0, y: 82 } },
+            {
+              attr: {
+                height: (_i: number, el: SVGRectElement) => Number(el.dataset.h),
+                y: (_i: number, el: SVGRectElement) => 82 - Number(el.dataset.h),
+              },
+              duration: 0.6,
+              stagger: 0.08,
+              ease: "expo.out",
+            },
             "-=0.25",
           )
           .fromTo(
@@ -260,6 +267,7 @@ export function DemoReplay() {
                           </text>
                           <rect
                             data-demo-bar
+                            data-h={bar.height}
                             x={x}
                             y={82 - bar.height}
                             width="34"
@@ -292,7 +300,7 @@ export function DemoReplay() {
                   <span>SQL (verified read-only)</span>
                   <span className="font-mono text-mor">LIMIT 100</span>
                 </div>
-                <pre className="overflow-x-auto font-mono text-[11px] text-ink">
+                <pre className="whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed text-ink">
                   <code>
                     SELECT strftime(return_date, &apos;%b&apos;) AS month, SUM(amount) AS monthly_returns FROM returns GROUP BY 1 ORDER BY MIN(return_date) LIMIT 100;
                   </code>

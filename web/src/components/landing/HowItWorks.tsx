@@ -179,7 +179,7 @@ export function HowItWorks() {
           className="mt-10 grid items-start gap-8 md:mt-12 md:grid-cols-12 md:gap-10"
         >
           {/* Left: Kolam progress rail + 3 step cards */}
-          <div className="relative md:col-span-5">
+          <div className="relative min-w-0 md:col-span-5">
             {/* Continuous kolam progress path (desktop) */}
             <svg
               aria-hidden="true"
@@ -220,10 +220,10 @@ export function HowItWorks() {
                   <div
                     key={step.title}
                     data-how-card
-                    className={`rounded-2xl border p-5 transition-colors ${
+                    className={`ledger-card p-5 transition-colors ${
                       isActive
-                        ? "border-zari bg-ivory shadow-sm"
-                        : "border-zari/40 bg-ivory/65 md:opacity-75"
+                        ? "border-ink/80"
+                        : "md:opacity-70"
                     }`}
                   >
                     <div className="flex items-center gap-2.5">

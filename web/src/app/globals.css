@@ -47,6 +47,12 @@ html {
   scroll-behavior: smooth;
 }
 
+/* never scroll sideways on phones (clip, unlike hidden, keeps sticky/fixed working) */
+html,
+body {
+  overflow-x: clip;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -296,12 +302,12 @@ button:focus-visible {
 .mast-link {
   position: relative;
   font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--ink);
-  padding: 0.35rem 0;
+  padding: 0.4rem 0;
   white-space: nowrap;
 }
 .mast-link::after {

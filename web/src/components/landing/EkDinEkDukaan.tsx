@@ -206,8 +206,7 @@ export function EkDinEkDukaan() {
         }
 
         gsap.from("[data-raat-bar]", {
-          scaleY: 0,
-          transformOrigin: "bottom center",
+          attr: { height: 0, y: 78 },
           duration: 0.55,
           stagger: 0.07,
           ease: "expo.out",
@@ -352,8 +351,8 @@ export function EkDinEkDukaan() {
           )
           .fromTo(
             "[data-raat-bar]",
-            { scaleY: 0, transformOrigin: "bottom center" },
-            { scaleY: 1, duration: 0.32, stagger: 0.06, ease: "expo.out" },
+            { attr: { height: 0, y: 78 } },
+            { attr: { height: (_i: number, el: SVGRectElement) => Number(el.dataset.h), y: (_i: number, el: SVGRectElement) => 78 - Number(el.dataset.h) }, duration: 0.32, stagger: 0.06, ease: "expo.out" },
             2.42,
           )
           .fromTo(
@@ -841,6 +840,7 @@ export function EkDinEkDukaan() {
                               </text>
                               <rect
                                 data-raat-bar
+                                data-h={bar.height}
                                 x={x}
                                 y={78 - bar.height}
                                 width="34"

@@ -101,7 +101,7 @@ export function LandingPricing() {
           alt="Munshi ji presses a red rubber stamp"
           say="Pro pe shubh mohar!"
           bubbleSide="left"
-          className="w-52 self-center sm:w-60 md:self-end"
+          className="mt-16 w-52 self-center sm:w-60 md:mt-0 md:self-end"
         />
         </div>
 

@@ -132,7 +132,7 @@ export function HeroSection() {
       {/* ---------- the painting (stage) ---------- */}
       <div
         ref={stageWrapRef}
-        className="relative h-[78vw] max-h-[72vh] w-full overflow-hidden lg:absolute lg:inset-0 lg:h-auto lg:max-h-none"
+        className="relative mt-0 h-[86vw] max-h-[74vh] w-full overflow-hidden lg:absolute lg:inset-0 lg:h-auto lg:max-h-none"
       >
         <div data-stage-drift className="absolute inset-0 will-change-transform">
           <div
@@ -182,10 +182,10 @@ export function HeroSection() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#E9CDA2] to-transparent lg:hidden" />
       </div>
 
-      <Toran className="pointer-events-none absolute inset-x-0 top-[64px] z-20 hidden lg:block" />
+      <Toran className="pointer-events-none absolute inset-x-0 top-[92px] z-20 hidden lg:block" />
 
       {/* ---------- copy ---------- */}
-      <div className="relative z-10 mx-auto flex max-w-6xl px-5 pb-14 pt-2 sm:px-6 lg:min-h-[100svh] lg:items-center lg:pb-16 lg:pt-40">
+      <div className="relative z-10 mx-auto flex max-w-6xl px-5 pb-14 pt-2 sm:px-6 lg:min-h-[100svh] lg:items-center lg:pb-16 lg:pt-48">
         <div data-hero-copy className="max-w-xl lg:max-w-[34rem]">
           <span
             data-hero-eyebrow
