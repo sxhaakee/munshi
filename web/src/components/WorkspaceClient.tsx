@@ -373,8 +373,11 @@ export function WorkspaceClient() {
             Datasets
           </h2>
           {me && (
-            <span className="font-mono text-xs text-ink-soft">
-              {me.usage.datasets_used} / {me.usage.datasets_limit}
+            <span
+              className="font-mono text-xs text-ink-soft"
+              title="Your own uploads on this plan. Demo tables don't count."
+            >
+              {me.usage.datasets_used} / {me.usage.datasets_limit} uploads
             </span>
           )}
         </div>

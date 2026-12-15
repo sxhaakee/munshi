@@ -33,7 +33,10 @@ export function StepChecklist({ steps, streaming = false }: StepChecklistProps) 
 
       <ul className="mt-2.5 space-y-2">
         {steps.map((step, idx) => {
-          const label = STEP_LABELS[step.node] ?? step.node;
+          const label =
+            step.node === "write_sql" && !step.detail.sql
+              ? "Reading your question"
+              : (STEP_LABELS[step.node] ?? step.node);
           const isError = typeof step.detail.error === "string" && step.detail.error.length > 0;
           return (
             <li

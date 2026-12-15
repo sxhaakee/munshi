@@ -4,6 +4,19 @@ import { ResultsTable } from "./ResultsTable";
 import { SqlPanel } from "./SqlPanel";
 import { StepChecklist } from "./StepChecklist";
 
+/** Renders the model's light markdown (**bold**) as React nodes; never injects HTML. */
+function renderAnswer(text: string) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
+      <strong key={i} className="font-semibold">
+        {part.slice(2, -2)}
+      </strong>
+    ) : (
+      part
+    ),
+  );
+}
+
 export interface ChatTurn {
   id: string;
   question: string;
@@ -42,7 +55,7 @@ export function ChatMessage({ turn }: ChatMessageProps) {
 
         {turn.answer && (
           <div className="whitespace-pre-wrap text-sm leading-6 text-ink">
-            {turn.answer}
+            {renderAnswer(turn.answer)}
           </div>
         )}
 

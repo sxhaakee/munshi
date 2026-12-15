@@ -85,13 +85,16 @@ def _persist_ask_turn(
                 )
             )
 
-        usage = session.execute(
-            sa.select(Usage).where(Usage.user_id == user_id, Usage.month == month)
-        ).scalar_one_or_none()
-        if usage is None:
-            session.add(Usage(user_id=user_id, month=month, questions=1))
-        else:
-            usage.questions += 1
+        # Only questions that ran a query count towards the monthly quota; greetings and
+        # off-topic messages the agent turned away are free.
+        if result_dict.get("sql"):
+            usage = session.execute(
+                sa.select(Usage).where(Usage.user_id == user_id, Usage.month == month)
+            ).scalar_one_or_none()
+            if usage is None:
+                session.add(Usage(user_id=user_id, month=month, questions=1))
+            else:
+                usage.questions += 1
 
         session.commit()
     except Exception:

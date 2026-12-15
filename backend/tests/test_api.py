@@ -249,3 +249,13 @@ def test_webhook_is_idempotent(client):
     assert _webhook(client, _sub_event("subscription.activated", uid), event_id="evt_9").status_code == 200
     assert _webhook(client, _sub_event("subscription.cancelled", uid), event_id="evt_9").status_code == 200
     assert client.get("/me", headers=h).json()["plan"] == "pro"  # replayed id ignored
+
+
+def test_off_topic_reply_is_free(settings, make_llm, embedder):
+    refusal = '{"sql": null, "reply": "I only answer questions about your business data."}'
+    with TestClient(create_app(settings, llm=make_llm(refusal), embedder=embedder)) as c:
+        h, tid = demo_user(c)
+        r = c.post(f"/threads/{tid}/ask", headers=h, json={"question": "write me python code"})
+        assert r.status_code == 200 and r.json()["sql"] is None
+        assert "business data" in r.json()["answer"]
+        assert c.get("/me", headers=h).json()["usage"]["questions_used"] == 0
