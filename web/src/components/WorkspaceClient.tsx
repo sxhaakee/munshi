@@ -17,6 +17,8 @@ import {
   listThreads,
   loadDemoDatasets,
   uploadDataset,
+  extractTableFromPhoto,
+  type TableExtraction,
 } from "@/lib/api";
 import { formatNumber, formatPlanName } from "@/lib/plans";
 import type {
@@ -27,6 +29,8 @@ import type {
   ThreadResponse,
   TraceStep,
 } from "@/lib/types";
+import { PhotoTableReview } from "./PhotoTableReview";
+import { VoiceButton } from "./VoiceButton";
 import { BrandLogo } from "./BrandLogo";
 import { ChatMessage, type ChatTurn } from "./ChatMessage";
 import { UpgradeModal } from "./UpgradeModal";
@@ -71,6 +75,11 @@ export function WorkspaceClient() {
   const [upgradeModalMessage, setUpgradeModalMessage] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const [readingPhoto, setReadingPhoto] = useState(false);
+  const [photoTable, setPhotoTable] = useState<TableExtraction | null>(null);
+  const [photoSaving, setPhotoSaving] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const activeStreamAbortRef = useRef<AbortController | null>(null);
   const turnSeqRef = useRef(0);
@@ -204,6 +213,42 @@ export function WorkspaceClient() {
       }
     } finally {
       setUploadingDataset(false);
+    }
+  }
+
+  async function handlePhoto(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setSidebarError(null);
+    setReadingPhoto(true);
+    try {
+      setPhotoError(null);
+      setPhotoTable(await extractTableFromPhoto(file));
+      setMobileSidebarOpen(false);
+    } catch (err) {
+      setSidebarError(err instanceof ApiError ? err.detail : "Couldn't read that photo. Please try again.");
+    } finally {
+      setReadingPhoto(false);
+    }
+  }
+
+  async function savePhotoTable(file: File) {
+    setPhotoSaving(true);
+    setPhotoError(null);
+    try {
+      await uploadDataset(file);
+      await refreshMeAndDatasets();
+      setPhotoTable(null);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 402) {
+        setPhotoTable(null);
+        setUpgradeModalMessage(err.detail);
+      } else {
+        setPhotoError(err instanceof ApiError ? err.detail : "Couldn't save the table.");
+      }
+    } finally {
+      setPhotoSaving(false);
     }
   }
 
@@ -397,6 +442,25 @@ export function WorkspaceClient() {
             className="btn-sindoor inline-flex w-full items-center justify-center rounded-[2px] px-3 py-2 text-xs font-medium disabled:opacity-60"
           >
             {uploadingDataset ? "Uploading..." : "Upload CSV or Excel"}
+          </button>
+          <input
+            ref={photoInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handlePhoto}
+            className="hidden"
+          />
+          <button
+            type="button"
+            disabled={readingPhoto}
+            onClick={() => photoInputRef.current?.click()}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-[2px] border border-sindoor/60 bg-ivory px-3 py-2 text-xs font-medium text-sindoor transition-colors hover:bg-sindoor/5 disabled:opacity-60"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M4 7h3l2-3h6l2 3h3v13H4z" />
+              <circle cx="12" cy="13" r="3.5" />
+            </svg>
+            {readingPhoto ? "Reading your photo…" : "Photo of a bill or register"}
           </button>
           <button
             type="button"
@@ -642,6 +706,10 @@ export function WorkspaceClient() {
                 aria-label="Your question"
                 className="max-h-36 min-h-[44px] min-w-0 flex-1 resize-none rounded-[2px] border border-zari/60 bg-ivory/70 px-3 py-2.5 text-base sm:px-4 sm:text-sm text-ink placeholder:text-ink-soft/60 focus:border-sindoor focus:outline-none focus:ring-2 focus:ring-haldi/35 disabled:bg-khadi"
               />
+              <VoiceButton
+                disabled={streaming}
+                onText={(text) => setQuestionInput((prev) => (prev.trim() ? `${prev.trim()} ${text}` : text))}
+              />
               <button
                 type="submit"
                 disabled={streaming || questionInput.trim().length === 0}
@@ -653,6 +721,16 @@ export function WorkspaceClient() {
           </div>
         </main>
       </div>
+
+      {photoTable && (
+        <PhotoTableReview
+          extraction={photoTable}
+          saving={photoSaving}
+          error={photoError}
+          onCancel={() => setPhotoTable(null)}
+          onSave={savePhotoTable}
+        />
+      )}
 
       <UpgradeModal
         open={upgradeModalMessage !== null}

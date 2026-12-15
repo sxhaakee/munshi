@@ -23,6 +23,8 @@ from langchain_core.language_models import BaseChatModel
 
 DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
 DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
+# Free-tier rate limits are per model, so when one model is busy (HTTP 429) the next one answers.
+GROQ_FALLBACK_MODELS = ("qwen/qwen3.8-27b", "openai/gpt-oss-20b")
 DEFAULT_EMBED_MODEL = "gemini-embedding-001"
 
 
@@ -35,19 +37,33 @@ def provider() -> str:
 
 
 def make_llm(model: str | None = None, temperature: float = 0.0) -> BaseChatModel:
-    """Create the chat model for the configured provider."""
+    """Create the chat model for the configured provider.
+
+    Groq is wrapped with fallbacks: other free Groq models (separate rate limits), then Gemini when a
+    GOOGLE_API_KEY is set. Each model retries with backoff before handing over, so a busy minute on
+    the free tier slows an answer down instead of failing it."""
     if provider() == "groq":
         from langchain_groq import ChatGroq
 
-        return ChatGroq(
-            model=model or os.environ.get("MUNSHI_MODEL") or DEFAULT_GROQ_MODEL,
-            temperature=temperature,
-            max_retries=2,
-        )
+        primary_name = model or os.environ.get("MUNSHI_MODEL") or DEFAULT_GROQ_MODEL
+        primary = ChatGroq(model=primary_name, temperature=temperature, max_retries=3)
+        fallbacks: list[BaseChatModel] = [
+            ChatGroq(model=name, temperature=temperature, max_retries=2)
+            for name in GROQ_FALLBACK_MODELS
+            if name != primary_name
+        ]
+        if os.environ.get("GOOGLE_API_KEY"):
+            fallbacks.append(_gemini(None, temperature))
+        return primary.with_fallbacks(fallbacks) if fallbacks else primary  # type: ignore[return-value]
+    return _gemini(model, temperature)
+
+
+def _gemini(model: str | None, temperature: float) -> BaseChatModel:
     from langchain_google_genai import ChatGoogleGenerativeAI
 
+    gemini_model = model or (os.environ.get("MUNSHI_MODEL") if provider() == "gemini" else None)
     kwargs: dict[str, object] = {
-        "model": model or os.environ.get("MUNSHI_MODEL") or DEFAULT_GEMINI_MODEL,
+        "model": gemini_model or DEFAULT_GEMINI_MODEL,
         "temperature": temperature,
     }
     if os.environ.get("GOOGLE_API_KEY"):

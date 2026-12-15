@@ -192,6 +192,30 @@ export function getMe(): Promise<MeResponse> {
   return apiFetch<MeResponse>("/me");
 }
 
+export interface TableExtraction {
+  title: string;
+  columns: string[];
+  rows: string[][];
+  warnings: string[];
+  checks: string[];
+  model: string;
+}
+
+/** Read a table from a photo of a bill or register page. Nothing is saved until the user confirms. */
+export function extractTableFromPhoto(file: File): Promise<TableExtraction> {
+  const formData = new FormData();
+  formData.append("file", file);
+  return apiFetch<TableExtraction>("/media/extract-table", { method: "POST", formData });
+}
+
+/** Voice question to text (Whisper on the server); the user reviews the text before sending. */
+export function transcribeVoice(audio: Blob): Promise<{ text: string }> {
+  const formData = new FormData();
+  const ext = audio.type.includes("mp4") ? "m4a" : audio.type.includes("ogg") ? "ogg" : "webm";
+  formData.append("file", audio, `voice.${ext}`);
+  return apiFetch<{ text: string }>("/media/transcribe", { method: "POST", formData });
+}
+
 export function listDatasets(): Promise<DatasetResponse[]> {
   return apiFetch<DatasetResponse[]>("/datasets");
 }

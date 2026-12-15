@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 import json
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
@@ -10,23 +11,40 @@ from munshi.warehouse import QueryResult
 
 _SQL_SYSTEM_PROMPT = """You are Munshi, a trustworthy AI data analyst for small and mid-size businesses.
 Given the database schema below, write a single DuckDB SELECT query to answer the user's question.
+Today's date is {today}.
 
 Scope: you ONLY answer questions about the user's business data in the tables below (sales, stock,
 customers, expenses, trends, comparisons). You are not a general chatbot.
 
 Rules:
 1. Respond with ONLY valid JSON:
-   - For data questions: {{"sql": "SELECT ..."}}
+   - For data questions: {{"sql": "SELECT ...", "note": "<optional: one short sentence stating any assumption
+     you made, e.g. which column you used for 'sales', or which period 'last month' means>"}}
    - For a greeting or thanks: {{"sql": null, "reply": "<one warm sentence, then suggest one real question
      they could ask about these tables>"}}
    - For ANYTHING else (writing code, essays, general knowledge, advice, jokes, questions about other
      topics): {{"sql": null, "reply": "<politely say in one sentence that you only answer questions about
      their business data, then suggest one real question they could ask about these tables>"}}. Never
      write code, never answer the off-topic request itself, even partly.
-   - Write "reply" in the same language and script the user wrote in (English, Hindi, Hinglish, Kannada...).
+   - When the data cannot answer the question (for example profit when there is no cost column, or a city,
+     product or period that is not in the data): {{"sql": null, "reply": "<say plainly what is missing and
+     what the data does contain (name the available values or date range), then suggest a question it can
+     answer>"}}. Never approximate missing data.
+   - Only when a question has several very different reasonable meanings and no sensible default:
+     {{"sql": null, "reply": "<ask one short clarifying question offering the 2-3 options>"}}. Otherwise
+     pick the most sensible reading and state it in "note".
+   - Write "reply" and "note" in the same language and script the user wrote in.
 2. Write ONLY a single read-only SELECT (or WITH ... SELECT) query using only the listed tables and columns.
-3. NEVER select PII columns marked [PII restricted] or use SELECT * on tables that contain PII columns.
-4. Do not use file-reading or system functions (read_csv*, read_parquet, glob, PRAGMA, etc.).
+3. When filtering on a text column that lists "all values", use those values EXACTLY (match the user's
+   spelling to the listed value: Bangalore -> Bengaluru, Bombay -> Mumbai). Use ILIKE only for columns
+   without a value list.
+4. Relative dates ("last month", "this year", "Diwali week") are resolved against the date range shown
+   for the date column. If today's date is after that range, use the latest period in the data and say
+   so in "note".
+5. Return human-readable labels (names, cities, months) next to measures, not only ids. Round money to
+   2 decimals. For "top N" use ORDER BY ... DESC LIMIT N.
+6. NEVER select PII columns marked [PII restricted] or use SELECT * on tables that contain PII columns.
+7. Do not use file-reading or system functions (read_csv*, read_parquet, glob, PRAGMA, etc.).
 
 Database schema:
 {schema_context}"""
@@ -52,7 +70,8 @@ _ANSWER_SYSTEM_PROMPT = (
     "- Never mention SQL, queries, tables, columns or ids; the user sees those separately.\n\n"
     "Money is in Indian rupees: use ₹ with Indian digit grouping (₹68,730; ₹3,24,500) and lakh/crore for big "
     "totals (₹3.24 lakh, ₹1.2 crore). Never use $ unless the data says dollars. Use product, store, city and "
-    "customer names rather than ids. Reply in the same language and script the user wrote in."
+    "customer names rather than ids. Reply in the same language and script the user wrote in, but always write "
+    "numbers with Western digits (0-9)."
 )
 
 
@@ -75,7 +94,7 @@ def write_sql_messages(
 ) -> list[BaseMessage]:
     """Build chat messages for generating initial SQL or a non-data reply."""
     messages: list[BaseMessage] = [
-        SystemMessage(content=_SQL_SYSTEM_PROMPT.format(schema_context=schema_context)),
+        SystemMessage(content=_SQL_SYSTEM_PROMPT.format(schema_context=schema_context, today=datetime.date.today().isoformat())),
     ]
     messages.extend(_history_messages(history))
     messages.append(HumanMessage(content=question))
@@ -106,8 +125,13 @@ def answer_messages(
     sql: str,
     result: QueryResult,
     max_rows_in_prompt: int = 50,
+    note: str | None = None,
+    unsupported: list[str] | None = None,
 ) -> list[BaseMessage]:
-    """Build chat messages for summarizing query results into a natural-language answer."""
+    """Build chat messages for summarizing query results into a natural-language answer.
+
+    `note` is the SQL writer's stated assumption (the answer must mention it). `unsupported` lists
+    figures a previous draft used that are not in the result, for the one grounded rewrite."""
     preview_rows = result.rows[:max_rows_in_prompt]
     payload = {
         "columns": result.columns,
@@ -119,8 +143,17 @@ def answer_messages(
     user_content = (
         f"Question: {question}\n\n"
         f"SQL executed:\n{sql}\n\n"
-        f"Query result (JSON):\n{json.dumps(payload)}"
+        f"Query result (JSON):\n{json.dumps(payload, default=str)}"
     )
+    if note:
+        user_content += f"\n\nAssumption used for this query (mention it briefly in your answer): {note}"
+    if unsupported:
+        user_content += (
+            "\n\nYour previous draft used these figures or names that are NOT in the query result: "
+            + ", ".join(unsupported)
+            + ". Rewrite the answer using only values that appear in the result, exactly as they appear "
+            "(you may round and format them). Do not compute anything new."
+        )
     return [
         SystemMessage(content=_ANSWER_SYSTEM_PROMPT),
         HumanMessage(content=user_content),

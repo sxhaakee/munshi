@@ -8,6 +8,7 @@ const STEP_LABELS: Record<string, string> = {
   fix_sql: "Fixing a mistake",
   make_chart: "Drawing chart",
   answer: "Writing answer",
+  verify: "Checking every number",
 };
 
 interface StepChecklistProps {

@@ -29,7 +29,7 @@ def test_happy_path(retail_db, embedder, make_llm):
     assert "LIMIT" in r.sql.upper()
     assert r.result.columns == ["city", "revenue"] and r.result.rows
     assert r.chart == {"type": "bar", "x": "city", "y": "revenue"}
-    assert nodes(r) == ["retrieve_schema", "write_sql", "guard_sql", "run_sql", "make_chart", "answer"]
+    assert nodes(r) == ["retrieve_schema", "write_sql", "guard_sql", "run_sql", "make_chart", "answer", "verify"]
     assert all(s.ms >= 0 for s in r.steps)
     assert [s.node for s in seen_steps] == nodes(r)
     json.dumps(r.to_dict())
@@ -100,5 +100,5 @@ def test_stream_emits_steps_then_final(retail_db, embedder, make_llm):
     assert events[-1]["type"] == "final"
     assert events[-1]["result"]["answer"] == "Mangaluru."
     assert [e["node"] for e in events[:-1]] == [
-        "retrieve_schema", "write_sql", "guard_sql", "run_sql", "make_chart", "answer"
+        "retrieve_schema", "write_sql", "guard_sql", "run_sql", "make_chart", "answer", "verify"
     ]

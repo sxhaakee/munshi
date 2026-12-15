@@ -24,6 +24,10 @@ def _format_column_doc(table: TableProfile, col: ColumnProfile) -> str:
     base = f"table {table.name} ({table.row_count} rows), column {col.name} ({col.dtype})"
     if col.pii:
         return f"{base} [PII restricted]"
+    if col.values:
+        return f"{base}, all values: {' | '.join(col.values)}"
+    if col.value_range:
+        return f"{base}, range {col.value_range[0]} to {col.value_range[1]}"
     if col.samples:
         return f"{base}, samples: {', '.join(col.samples)}"
     return base

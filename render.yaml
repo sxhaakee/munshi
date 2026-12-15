@@ -39,6 +39,6 @@ services:
         sync: false
       - key: GROQ_API_KEY
         sync: false
-      - key: GOOGLE_API_KEY # optional: better schema search embeddings
+      - key: GOOGLE_API_KEY # optional, free at aistudio.google.com: backup model for answers and photo reading, better schema search
         sync: false
       # Razorpay comes later: add MUNSHI_RAZORPAY_* in the dashboard when ready (billing stays off until then).

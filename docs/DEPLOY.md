@@ -63,6 +63,13 @@ Open https://munshi.shop → sign up → load the demo data → ask "which city 
 click **Manual Deploy → Restart service**, sign in again and ask once more: the answer still works, which
 proves the warehouse came back from Supabase Storage.
 
+## 5a. AI models (all free tiers)
+- `GROQ_API_KEY` (required): answers (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b when one
+  model hits its per-minute limit), photo-to-table (qwen3.8-27b vision) and voice questions
+  (whisper-large-v3-turbo).
+- `GOOGLE_API_KEY` (optional, free from aistudio.google.com → Get API key): a second provider for answers
+  and photo reading when Groq is busy, plus better schema search. Recommended once you have real users.
+
 ## 5b. Password reset emails (Resend, free 3,000/month)
 1. Sign up at resend.com → **Domains → Add domain** → `munshi.shop`, region closest to you.
 2. Resend shows 3–4 DNS records (an MX and TXT on `send.munshi.shop`, a DKIM TXT on `resend._domainkey`).

@@ -2,6 +2,7 @@
 import hashlib
 import hmac
 import json
+from pathlib import Path
 
 import httpx
 import pytest
@@ -304,3 +305,49 @@ def test_reset_rejects_bad_and_expired_tokens(client, settings):
                              expires_at=datetime.datetime.now(datetime.UTC) - datetime.timedelta(minutes=1)))
         db.commit()
     assert client.post("/auth/reset", json={"token": "y" * 40, "password": "whatever-123"}).status_code == 400
+
+
+# ---------- photo to table, voice ----------
+BILL = Path(__file__).parent / "fixtures" / "bill.jpg"
+BILL_COLS = ["Item", "Qty", "Rate", "Amount"]
+BILL_ROWS = [["Rice 5kg", "2", "340", "680"], ["Toor Dal 1kg", "3", "165", "495"]]
+
+
+def _groq_reply(payload: dict) -> httpx.Response:
+    return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(payload)}}]})
+
+
+@respx.mock
+def test_extract_table_endpoint(client, settings):
+    settings.groq_api_key = "gsk_test"
+    respx.post("https://api.groq.com/openai/v1/chat/completions").mock(
+        return_value=_groq_reply(
+            {"title": "Bill 1043", "columns": BILL_COLS, "rows": BILL_ROWS, "unreadable": ["row 2 / Rate: smudged"],
+             "printed_totals": [{"label": "TOTAL", "column": "Amount", "value": "1175"}]}
+        )
+    )
+    h = signup(client)
+    r = client.post("/media/extract-table", headers=h, files={"file": ("bill.jpg", BILL.read_bytes(), "image/jpeg")})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["columns"] == BILL_COLS and body["rows"] == BILL_ROWS
+    assert body["warnings"] == ["Couldn't read: row 2 / Rate: smudged"]
+    assert "Items add up to the printed TOTAL (1175)." in body["checks"]
+    assert client.get("/datasets", headers=h).json() == []  # nothing saved until the user confirms
+
+
+def test_extract_rejects_non_images(client):
+    h = signup(client)
+    r = client.post("/media/extract-table", headers=h, files={"file": ("x.pdf", b"%PDF", "application/pdf")})
+    assert r.status_code == 400
+
+
+@respx.mock
+def test_transcribe_endpoint(client, settings):
+    settings.groq_api_key = "gsk_test"
+    respx.post("https://api.groq.com/openai/v1/audio/transcriptions").mock(
+        return_value=httpx.Response(200, json={"text": "sabse zyada kya bika?"})
+    )
+    h = signup(client)
+    r = client.post("/media/transcribe", headers=h, files={"file": ("v.webm", b"\x1a\x45\xdf\xa3", "audio/webm")})
+    assert r.status_code == 200 and r.json() == {"text": "sabse zyada kya bika?"}

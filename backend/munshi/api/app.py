@@ -14,7 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from sqlalchemy import text
 
-from munshi.api import auth, billing, datasets, threads
+from munshi.api import auth, billing, datasets, media, threads
 from munshi.api.state import AppState
 from munshi.config import Settings
 from munshi.db import init_db
@@ -119,5 +119,6 @@ def create_app(
     app.include_router(auth.router)
     app.include_router(datasets.router)
     app.include_router(threads.router)
+    app.include_router(media.router)
     app.include_router(billing.router)
     return app

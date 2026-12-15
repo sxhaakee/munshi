@@ -19,7 +19,7 @@ from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, StateGraph
 
-from munshi import sql_guard, warehouse
+from munshi import grounding, sql_guard, warehouse
 from munshi.agent.prompts import answer_messages, fix_sql_messages, write_sql_messages
 from munshi.agent.types import AgentResult, Step
 from munshi.schema_index import SchemaIndex
@@ -51,6 +51,7 @@ class _AgentState(TypedDict):
     error: str | None
     error_kind: str | None
     fix_attempts: int
+    note: str | None
     steps: list[Step]
 
 
@@ -85,6 +86,23 @@ def _parse_sql_json(raw: str) -> tuple[str | None, str | None]:
         return sql_val.strip(), str(reply_val) if reply_val is not None else None
     reply_text = str(reply_val) if reply_val is not None else _FIXED_FAILURE_ANSWER
     return None, reply_text
+
+
+def _parse_note(raw: str) -> str | None:
+    """The optional "note" (stated assumption) from the SQL writer's JSON."""
+    text = raw.strip()
+    match = _FENCE_RE.match(text)
+    if match:
+        text = match.group(1).strip()
+    start, end = text.find("{"), text.rfind("}")
+    if start == -1 or end <= start:
+        return None
+    try:
+        data = json.loads(text[start : end + 1])
+    except json.JSONDecodeError:
+        return None
+    note = data.get("note") if isinstance(data, dict) else None
+    return str(note).strip()[:300] if isinstance(note, str) and note.strip() else None
 
 
 def _is_date_or_timestamp(value: Any) -> bool:
@@ -147,6 +165,7 @@ def _initial_state(question: str) -> _AgentState:
         "error": None,
         "error_kind": None,
         "fix_attempts": 0,
+        "note": None,
         "steps": [],
     }
 
@@ -228,8 +247,9 @@ class Agent:
                 ],
                 "steps": steps,
             }
-        steps = self._emit_step(state, "write_sql", t0, {"sql": sql})
-        return {"sql": sql, "error": None, "error_kind": None, "steps": steps}
+        note = _parse_note(str(resp.content))
+        steps = self._emit_step(state, "write_sql", t0, {"sql": sql, "note": note})
+        return {"sql": sql, "note": note, "error": None, "error_kind": None, "steps": steps}
 
     def _node_guard_sql(self, state: _AgentState) -> dict[str, Any]:
         t0 = time.perf_counter()
@@ -331,29 +351,63 @@ class Agent:
         return {"chart": chart, "steps": steps}
 
     def _node_answer(self, state: _AgentState) -> dict[str, Any]:
+        """Write the answer, then prove it: every figure and name must come from the result."""
         t0 = time.perf_counter()
         result = state.get("result")
         sql = state.get("guarded_sql") or state.get("sql") or ""
+        note = state.get("note")
+        question = state["question"]
+        verify: dict[str, Any]
+
         if result is None:
             answer_text = _FIXED_FAILURE_ANSWER
+            verify = {"status": "no_result", "checked": 0}
+        elif grounding.is_empty(result):
+            # nothing to summarise: never let a model narrate an empty result
+            answer_text = grounding.no_rows_answer(note)
+            verify = {"status": "no_rows", "checked": 0}
         else:
-            msgs = answer_messages(
-                state["question"],
-                sql,
-                result,
-                max_rows_in_prompt=_MAX_ANSWER_ROWS,
-            )
-            resp = self._llm.invoke(msgs)
-            answer_text = str(resp.content).strip()
+            answer_text = self._draft_answer(question, sql, result, note)
+            check = grounding.verify_answer(answer_text, result, question, note)
+            if check.ok:
+                verify = {"status": "verified", "checked": check.checked}
+            else:
+                first_unsupported = check.unsupported
+                answer_text = self._draft_answer(question, sql, result, note, unsupported=check.unsupported)
+                check = grounding.verify_answer(answer_text, result, question, note)
+                if check.ok:
+                    verify = {"status": "repaired", "checked": check.checked, "removed": first_unsupported}
+                else:
+                    logger.warning("answer not grounded after repair: %s", check.unsupported)
+                    answer_text = grounding.fallback_answer(result)
+                    verify = {"status": "fallback", "checked": 0, "removed": check.unsupported}
+            if result.truncated:
+                answer_text += f"\n\n_Only the first {len(result.rows)} rows were read; the answer covers those._"
+
         steps = self._emit_step(state, "answer", t0, {"chars": len(answer_text)})
+        t1 = time.perf_counter()
+        steps = self._emit_step({**state, "steps": steps}, "verify", t1, verify)
         return {
             "answer": answer_text,
             "history": [
-                {"role": "user", "content": state["question"]},
+                {"role": "user", "content": question},
                 {"role": "assistant", "content": answer_text},
             ],
             "steps": steps,
         }
+
+    def _draft_answer(
+        self,
+        question: str,
+        sql: str,
+        result: QueryResult,
+        note: str | None,
+        unsupported: list[str] | None = None,
+    ) -> str:
+        msgs = answer_messages(
+            question, sql, result, max_rows_in_prompt=_MAX_ANSWER_ROWS, note=note, unsupported=unsupported
+        )
+        return str(self._llm.invoke(msgs).content).strip()
 
     def _route_after_write(self, state: _AgentState) -> str:
         return "end" if state.get("sql") is None else "guard_sql"
@@ -421,13 +475,15 @@ class Agent:
         """Stream step events as nodes finish, followed by a final result event."""
         config = {"configurable": {"thread_id": thread_id}}
         initial = _initial_state(question)
+        seen = 0  # a node may add more than one step (answer + verify)
         for chunk in self._graph.stream(initial, config=config, stream_mode="updates"):
             if not isinstance(chunk, dict):
                 continue
             for update in chunk.values():
                 if isinstance(update, dict) and update.get("steps"):
-                    step: Step = update["steps"][-1]
-                    yield {"type": "step", "node": step.node, "ms": step.ms, "detail": step.detail}
+                    for step in update["steps"][seen:]:
+                        yield {"type": "step", "node": step.node, "ms": step.ms, "detail": step.detail}
+                    seen = len(update["steps"])
         snapshot = self._graph.get_state(config)
         final_values = snapshot.values if snapshot else initial
         yield {"type": "final", "result": _to_agent_result(final_values).to_dict()}

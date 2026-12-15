@@ -7,7 +7,7 @@ import io
 import logging
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -48,6 +48,10 @@ class ColumnProfile:
     dtype: str
     pii: bool
     samples: list[str]
+    # Grounding facts for the SQL writer: every distinct value of a small text column, and the
+    # min/max of date and numeric columns. Never filled for PII columns.
+    values: list[str] = field(default_factory=list)
+    value_range: tuple[str, str] | None = None
 
 
 @dataclass
@@ -66,6 +70,10 @@ class QueryResult:
     columns: list[str]
     rows: list[list[Any]]
     truncated: bool
+
+
+MAX_LISTED_VALUES = 60
+_NUMERIC_TYPES = {"TINYINT", "SMALLINT", "INTEGER", "BIGINT", "HUGEINT", "FLOAT", "DOUBLE", "REAL"}
 
 
 def sanitize_table_name(name: str) -> str:
@@ -152,7 +160,31 @@ def _profile_table(con: duckdb.DuckDBPyConnection, table_name: str) -> TableProf
                         samples.append(text[:100])
                         if len(samples) >= 5:
                             break
-        columns.append(ColumnProfile(name=col_name, dtype=str(col_type), pii=pii, samples=samples))
+        values: list[str] = []
+        value_range: tuple[str, str] | None = None
+        if not pii:
+            q_col = _quote_ident(col_name)
+            dtype = str(col_type).upper()
+            if dtype.startswith(("VARCHAR", "TEXT", "STRING")):
+                n_distinct = con.execute(f"SELECT COUNT(DISTINCT {q_col}) FROM {q_table}").fetchone()[0]
+                if 0 < n_distinct <= MAX_LISTED_VALUES:
+                    distinct = [
+                        r[0]
+                        for r in con.execute(
+                            f"SELECT DISTINCT {q_col} FROM {q_table} WHERE {q_col} IS NOT NULL ORDER BY 1"
+                        ).fetchall()
+                    ]
+                    if not any(_is_pii_value(v) for v in distinct):
+                        values = [str(v)[:80] for v in distinct]
+            elif dtype.startswith(("DATE", "TIMESTAMP")) or dtype in _NUMERIC_TYPES:
+                lo, hi = con.execute(f"SELECT MIN({q_col}), MAX({q_col}) FROM {q_table}").fetchone()
+                if lo is not None and hi is not None:
+                    value_range = (str(_serialize_scalar(lo)), str(_serialize_scalar(hi)))
+        columns.append(
+            ColumnProfile(
+                name=col_name, dtype=str(col_type), pii=pii, samples=samples, values=values, value_range=value_range
+            )
+        )
 
     return TableProfile(name=table_name, row_count=row_count, columns=columns)
 

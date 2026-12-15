@@ -18,8 +18,11 @@ def test_groq_model_from_env(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "gsk_dummy")
     monkeypatch.setenv("MUNSHI_MODEL", "some-groq-model")
     monkeypatch.delenv("MUNSHI_LLM_PROVIDER", raising=False)
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
     m = llm.make_llm()
-    assert type(m).__name__ == "ChatGroq" and m.model_name == "some-groq-model"
+    # primary model from env, then free Groq fallbacks with separate rate limits
+    assert type(m.runnable).__name__ == "ChatGroq" and m.runnable.model_name == "some-groq-model"
+    assert [f.model_name for f in m.fallbacks] == list(llm.GROQ_FALLBACK_MODELS)
 
 
 def test_keyless_embedder_ranks_related_columns(monkeypatch):

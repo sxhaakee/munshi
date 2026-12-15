@@ -54,6 +54,9 @@ class Settings(BaseSettings):
     smtp_port: int = 587
     smtp_user: str = ""
     smtp_password: str = ""
+    # Free Groq models for reading photos of bills/registers and for voice questions
+    vision_model: str = "qwen/qwen3.8-27b"
+    speech_model: str = "whisper-large-v3-turbo"
     llm_provider: Literal["groq", "gemini"] | None = None
     model: str | None = None
 

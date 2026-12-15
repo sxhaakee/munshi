@@ -5,6 +5,37 @@ import { SqlPanel } from "./SqlPanel";
 import { StepChecklist } from "./StepChecklist";
 import { AnswerMarkdown } from "./AnswerMarkdown";
 
+/** What Munshi's own (non-AI) checker concluded about the written answer. */
+function GroundingBadge({ steps }: { steps: TraceStep[] }) {
+  const v = steps.find((s) => s.node === "verify")?.detail as
+    | { status?: string; checked?: number; removed?: string[] }
+    | undefined;
+  if (!v?.status) return null;
+  const n = v.checked ?? 0;
+  const text =
+    v.status === "verified"
+      ? n > 0
+        ? `Every figure checked against your data (${n})`
+        : "Answer checked against your data"
+      : v.status === "repaired"
+        ? `Checked against your data · ${v.removed?.length ?? 1} unsupported figure removed`
+        : v.status === "fallback"
+          ? "Showing your exact rows: the written answer couldn't be fully verified"
+          : v.status === "no_rows"
+            ? "No rows matched, so no numbers were reported"
+            : null;
+  if (!text) return null;
+  const good = v.status === "verified" || v.status === "repaired";
+  return (
+    <p className={`flex items-center gap-2 text-xs ${good ? "text-mor-deep" : "text-ink-soft"}`}>
+      <span aria-hidden="true" className={`inline-flex h-4 w-4 items-center justify-center rounded-full ${good ? "bg-mor/15" : "bg-ink/10"}`}>
+        {good ? "✓" : "i"}
+      </span>
+      {text}
+    </p>
+  );
+}
+
 export interface ChatTurn {
   id: string;
   question: string;
@@ -42,7 +73,10 @@ export function ChatMessage({ turn }: ChatMessageProps) {
         )}
 
         {turn.answer && (
-          <AnswerMarkdown text={turn.answer} />
+          <>
+            <AnswerMarkdown text={turn.answer} />
+            {!turn.streaming && <GroundingBadge steps={turn.steps} />}
+          </>
         )}
 
         {turn.chart && turn.result && (
