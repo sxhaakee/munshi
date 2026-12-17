@@ -60,12 +60,12 @@ def test_self_corrects_bad_sql(retail_db, embedder, make_llm):
 
 def test_unsafe_sql_is_never_run(retail_db, embedder, make_llm):
     before = warehouse.run_readonly(retail_db, "SELECT COUNT(*) FROM sales").rows[0][0]
-    llm = make_llm(j("DELETE FROM sales"), j("DROP TABLE sales"))
+    llm = make_llm(j("DELETE FROM sales"), j("DROP TABLE sales"), j("TRUNCATE sales"))
     r = Agent(llm, embedder, retail_db).ask("Clean up my sales table", "t")
     assert r.error and "unsafe" in r.error.lower()
     assert r.result is None and r.answer
     assert "run_sql" not in nodes(r)
-    assert len(llm.seen) == 2  # no extra LLM call after giving up
+    assert len(llm.seen) == 3  # first try + two repairs, then it stops without another call
     assert warehouse.run_readonly(retail_db, "SELECT COUNT(*) FROM sales").rows[0][0] == before
 
 
@@ -102,3 +102,27 @@ def test_stream_emits_steps_then_final(retail_db, embedder, make_llm):
     assert [e["node"] for e in events[:-1]] == [
         "retrieve_schema", "write_sql", "guard_sql", "run_sql", "make_chart", "answer", "verify"
     ]
+
+
+def test_second_repair_rescues_a_broken_query(retail_db, embedder, make_llm):
+    bad = "SELECT nope FROM sales"
+    llm = make_llm(j(bad), j(bad), j(CITY_SQL), "Mangaluru leads.")
+    r = Agent(llm, embedder, retail_db).ask("Which city sells the most?", "t")
+    assert r.answer == "Mangaluru leads." and r.result is not None
+    assert nodes(r).count("fix_sql") == 2
+
+
+def test_answer_language_follows_setting_then_script():
+    from munshi.agent.prompts import answer_language
+
+    assert answer_language("which city sold most?", "kn") == "Kannada"
+    assert answer_language("ಅತಿ ಹೆಚ್ಚು ಮಾರಾಟ?", None) == "Kannada"
+    assert answer_language("सबसे ज़्यादा बिक्री?", "mr") == "Marathi"
+    assert answer_language("sabse zyada kya bika?", None) is None  # mirror Hinglish
+    assert answer_language("top items", "en") is None
+
+
+def test_language_reaches_both_prompts(retail_db, embedder, make_llm):
+    llm = make_llm(j(CITY_SQL), "ಮಂಗಳೂರು.")
+    Agent(llm, embedder, retail_db).ask("Which city sells the most?", "t", language="kn")
+    assert "in Kannada" in llm.seen[0] and "in Kannada" in llm.seen[1]

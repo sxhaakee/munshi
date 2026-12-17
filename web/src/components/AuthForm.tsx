@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -33,6 +34,7 @@ export function AuthForm({ mode }: AuthFormProps) {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const slow = useSlowHint(submitting);
+  const { t } = useT();
 
   const isSignup = mode === "signup";
 
@@ -55,19 +57,15 @@ export function AuthForm({ mode }: AuthFormProps) {
 
   return (
     <AuthShell
-      eyebrow={isSignup ? "Naya khata" : "Swagat hai"}
-      title={isSignup ? "Open your khata with Munshi" : "Sign in to your khata"}
-      subtitle={
-        isSignup
-          ? "50 free questions every month. No card, no setup call."
-          : "Your sheets, your answers, right where you left them."
-      }
+      eyebrow={isSignup ? t("auth.signupEyebrow") : t("auth.loginEyebrow")}
+      title={isSignup ? t("auth.signupTitle") : t("auth.loginTitle")}
+      subtitle={isSignup ? t("auth.signupSub") : t("auth.loginSub")}
     >
       <form onSubmit={handleSubmit} className="space-y-6">
         {isSignup && (
           <Field
             id="name"
-            label="Your name"
+            label={t("auth.name")}
             required
             autoComplete="name"
             value={name}
@@ -77,7 +75,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         )}
         <Field
           id="email"
-          label="Email"
+          label={t("auth.email")}
           type="email"
           required
           autoComplete="email"
@@ -88,18 +86,18 @@ export function AuthForm({ mode }: AuthFormProps) {
         />
         <Field
           id="password"
-          label="Password"
+          label={t("auth.password")}
           type="password"
           required
           minLength={isSignup ? 8 : undefined}
           autoComplete={isSignup ? "new-password" : "current-password"}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          placeholder={isSignup ? "At least 8 characters" : "Your password"}
+          placeholder={isSignup ? t("auth.passwordNew") : t("auth.passwordCurrent")}
           hint={
             !isSignup && (
               <Link href="/forgot-password" className="link-haldi text-sm text-ink-soft">
-                Forgot password?
+                {t("auth.forgot")}
               </Link>
             )
           }
@@ -112,11 +110,11 @@ export function AuthForm({ mode }: AuthFormProps) {
           disabled={submitting}
           className="btn-sindoor inline-flex w-full items-center justify-center px-4 py-3.5 text-base font-semibold disabled:cursor-not-allowed disabled:opacity-70"
         >
-          {submitting ? (isSignup ? "Opening your khata…" : "Signing in…") : isSignup ? "Create free account" : "Sign in"}
+          {submitting ? (isSignup ? t("auth.creating") : t("auth.signingIn")) : isSignup ? t("auth.create") : t("auth.signIn")}
         </button>
         {slow && (
           <p className="text-center text-xs text-ink-soft" role="status">
-            Munshi ji is waking up. The first request can take up to a minute.
+            {t("auth.waking")}
           </p>
         )}
       </form>
@@ -124,23 +122,23 @@ export function AuthForm({ mode }: AuthFormProps) {
       <p className="mt-8 border-t border-dashed border-ink/25 pt-5 text-center text-sm text-ink-soft">
         {isSignup ? (
           <>
-            Already have an account?{" "}
+            {t("auth.haveAccount")}{" "}
             <Link href="/login" className="link-haldi font-semibold text-ink">
-              Sign in
+              {t("auth.signIn")}
             </Link>
           </>
         ) : (
           <>
-            New to Munshi?{" "}
+            {t("auth.newHere")}{" "}
             <Link href="/signup" className="link-haldi font-semibold text-ink">
-              Create a free account
+              {t("auth.createFree")}
             </Link>
           </>
         )}
       </p>
       {isSignup && (
         <p className="mt-4 text-center text-xs leading-5 text-ink-soft">
-          Your data stays yours. We never sell or share it.
+          {t("auth.dataYours")}
         </p>
       )}
     </AuthShell>

@@ -6,36 +6,43 @@ Everything here is ready to paste. **You post it yourself**; it goes out under y
 - `video/promo/out/munshi-promo-16x9-upload.mp4`: for LinkedIn, X and YouTube.
 - `video/promo/out/munshi-promo-4x5-upload.mp4`: for Instagram and mobile-first LinkedIn.
 - Share card: https://munshi.shop/opengraph-image.jpg. It appears automatically when you paste the link.
-- **Record two 20-second phone screen recordings before Day 1.** They're the strongest proof you have:
-  1. Photograph a real bill, open "Photo of a bill or register", show the ✓ checks and save it.
-  2. Tap the mic, ask in Hindi, and show the answer with "✓ Every figure checked against your data".
+- **Record four short phone screen clips before Day 1.** They are the strongest proof you have:
+  1. Photograph a real bill via `+ → Photo of a bill or register`, show the ✓ checks and save it.
+  2. Switch the workspace language to **Kannada** (from the 10-language picker), ask a question by voice or typing, and show the checked answer in Kannada.
+  3. Tap **"Install Munshi app"** (or iPhone `Share → Add to Home Screen`) to show Munshi ji's face appearing as the home-screen app icon with `Ask` and `Upload` shortcuts.
+  4. Upload a messy CSV or paste a Google Sheet link and show the instant **"First look"** card (row count, date range, total in ₹, what was interpreted, 3 suggested questions).
 
-**What Munshi does today** (every claim below is true; keep it that way)
-- Upload a CSV or Excel file, **or a photo of a bill or register page**. Ask in Hindi, English or Hinglish, by
-  typing **or by voice**.
-- Answers give the exact ₹ figure, a chart and the SQL. **Every figure in the answer is checked by code
-  against your data before you see it.** If a figure can't be verified, Munshi shows your raw rows instead.
-- Honest refusals: when the data can't answer (no cost column for profit, a city that isn't in the
-  sheet), it says so instead of guessing.
-- Customer phone numbers, emails, Aadhaar and PAN in spreadsheets are hidden from the AI. Queries are
-  read-only.
-- Photos: the AI copies the table, code checks qty × rate = amount and the printed total, and you edit
-  anything before saving.
-- Free during early access (payments are off): 50 questions a month, no card.
+**What Munshi does today** (every claim below is verified in `docs/_brief.md`; keep it that way)
+- **The munshi who never makes up a number.** Every figure in an answer is checked by code against your own data before you see it. If a figure can't be verified, Munshi shows your raw rows instead.
+- **Four ways to add data (`+` menu):** upload a CSV or Excel file (up to 20 MB), **photograph a bill or register**, **paste a Google Sheet link** (free; contacts only Google hosts, with sharing instructions for private sheets), or load the demo.
+- **Instant "First look" after every upload** (no AI involved): row count, date range, total in Indian format, what the cleaner interpreted (like `"Read 'Tarikh' as dates (day/month/year)"`), and 3 suggested questions built from your own columns.
+- **Understands messy Indian sheets:** cleans Hinglish headers (`Tarikh`, `Saman`, `Rakam`, `Grahak`), day-first dates (`14/11/2026`), and `"₹1,260"` / `Rs` / `"(500)"` amounts automatically.
+- **10 Indian languages across UI, answers, and voice:** English, Hindi, Kannada, Tamil, Telugu, Malayalam, Marathi, Bengali, Gujarati, and Punjabi (plus sign-in pages).
+- **Clean chat answers:** shows `"How I read your question"`, charts with `₹` and lakh/crore labels, Copy, Download CSV (opens in Excel with `₹` and Indic text), 👍/👎 feedback, follow-up chips, and `"How Munshi calculated this"` (SQL collapsed by default — one tap for CAs).
+- **Honest refusals:** when your sheet cannot answer (like profit without a cost column, or asking for customer phone numbers), Munshi refuses instead of guessing.
+- **Privacy and safety:** customer phone numbers and personal columns are hidden from the AI, queries are read-only, each user has an isolated database, and markdown never renders raw HTML.
+- **Installable phone app (PWA):** Munshi ji's face as the app icon, `"Install Munshi app"` button (one tap on Android/desktop; `Share → Add to Home Screen` on iPhone), offline page, and home-screen shortcuts (`Ask`, `Upload`).
+- **Free during early access:** billing is not live yet, so everything is free with no card needed.
 
-**Honest expectation:** launches that work get 50–300 signups in 3 days, mostly from LinkedIn, personal DMs
-and one good Reddit thread. Directories and SEO pay off over weeks, not days. The biggest lever is **replying
-to every comment within an hour**. Watch munshi.shop/admin to see what's working.
+**Why Munshi vs ChatGPT / Julius / Copilot** *(paste in comments and DMs when people ask)*
+- **vs ChatGPT (Free):** ChatGPT free limits you to about 3 file uploads a day, writes code without verifying numbers against your data, and pasting a sheet sends every customer phone number to the AI. Munshi cleans messy Indian sheets, hides PII columns from the AI, and checks every figure in code before you see it.
+- **vs Julius AI:** Julius offers a small free trial (about 15 messages a month or a daily credit allowance), costs roughly $20–45/month after that, and is English-first. Munshi works in 10 Indian languages (UI, answers, and voice), reads bill photos, and is free during early access (priced in rupees later).
+- **vs Microsoft Copilot in Excel / Gemini in Google Sheets:** Copilot needs Microsoft 365 Personal (about ₹689/month in India; free Excel web/mobile does not include it) and Gemini in Google Sheets requires paid Workspace or Google AI plans. Neither cleans Hinglish headers and day-first dates out of the box, reads paper bill photos, or verifies every number in code across 10 Indian languages.
+- *(If someone asks about TallyIra, Vyapar TaxOne, or AccBrain: those are tied to their accounting software or aimed at CAs, while Munshi works on any CSV, Excel, Google Sheet, or bill photo you already have.)*
+
+**Honest expectation:** most early traction comes from LinkedIn, personal DMs, and one good Reddit thread. Directories and SEO pay off over weeks, not days. The biggest lever is **replying to every comment within an hour**. Watch `munshi.shop/admin` for 👍/👎 counts and the questions people disliked.
 
 ---
 
 ## Day 0: before you post (45 minutes)
 
 1. **Smoke test on your phone.** Sign up with a fresh Gmail, then:
-   - load the demo and ask "Total revenue from our Bangalore stores?" (expect ₹3,24,042 and the ✓ badge);
-   - photograph a bill;
-   - ask one question by voice;
-   - try "Forgot password?".
+   - upload a sheet (or load demo) and check the **"First look"** summary;
+   - paste a Google Sheet link;
+   - photograph a bill via `+`;
+   - switch language to **Kannada** or **Hindi** and ask one question by voice;
+   - tap **"Install Munshi app"** (or `Share → Add to Home Screen` on iPhone) and check Munshi ji's face icon;
+   - try `"Forgot password?"`.
    Fix anything odd before strangers arrive.
 2. **Analytics, Search Console and Bing:** follow `docs/SEO-AND-ANALYTICS.md` (about 20 minutes).
 3. **LinkedIn profile:**
@@ -46,72 +53,51 @@ to every comment within an hour**. Watch munshi.shop/admin to see what's working
 
 ## Day 1 (Tuesday or Wednesday, 9:00–10:00 IST)
 
-### LinkedIn post (attach the 16:9 video, or recording 1)
+### LinkedIn post (attach the 16:9 video, or the Kannada / install clip)
 
-> Every shop owner asks the same question every month: "kaunsa maal sabse zyada bika?"
+> The munshi who never makes up a number.
 >
-> The answer is already sitting in an Excel export, or in a pile of bills. Most owners don't know pivot
-> tables, and they shouldn't have to.
+> Every shop owner asks the same questions: how much was udhaar this month, which item sold the most, who is my top customer? The answers are already sitting in an Excel sheet, a Google Sheet, or a pile of paper bills — usually with Hinglish headers like `Tarikh` and `Rakam`, day-first dates, and `₹` signs that break normal tools.
 >
-> So I built **Munshi**, an AI munshi for Indian shops.
+> So I built **Munshi** (`munshi.shop`), an AI munshi for Indian shops and D2C teams.
 >
-> Upload your sales sheet, or just **click a photo of a bill**. Then ask in Hindi, English or Hinglish, by
-> typing or by voice: "Sabse zyada bikri kis sheher mein hui?"
+> Add your data in one tap from the `+` menu: upload a CSV or Excel, **click a photo of a bill**, or **paste a Google Sheet link**. Right away you get a **"First look"** summary (row count, date range, total in ₹, what it interpreted, and 3 suggested questions) before any AI even runs.
 >
-> You get the exact rupee figure, a chart, and the SQL it ran.
+> Then ask by typing or by **voice** across **10 Indian languages** — English, Hindi, Kannada, Tamil, Telugu, Malayalam, Marathi, Bengali, Gujarati, and Punjabi — with the whole workspace, answers, and sign-in pages in your language.
 >
-> The part I'm proudest of: **Munshi doesn't trust its own AI.** Before you see an answer, plain code checks
-> every number in it against your actual data. If a figure isn't really in your data, it's removed, or you
-> see the raw rows instead. When your data can't answer a question, it says so instead of guessing.
+> Here is the part I care about most: **Munshi doesn't trust its own AI with math.** Every figure in an answer is checked by plain code against your data before you see it. If a figure can't be verified, Munshi shows your raw rows instead. If your sheet doesn't have a cost column for profit, it says so instead of guessing.
 >
-> Also: customers' phone numbers, emails, Aadhaar and PAN in your sheets are hidden from the AI, and it
-> can only read your data, never change it.
+> Customer phone numbers and personal columns stay hidden from the AI, queries are read-only, and you can install it on your phone with Munshi ji's face right on your home screen.
 >
-> Free during early access, no card: **munshi.shop**
+> Free during early access, no card needed: **munshi.shop**
 >
-> If you run a shop, a D2C brand or a distribution business, or you're the family member who does "the
-> computer work" for one, try it and tell me what breaks.
+> If you run a shop, help your family with their sheets, or work with Indian SMEs, try it with a messy sheet or bill photo and tell me where it breaks.
 >
 > #IndianStartups #SmallBusiness #AI #Kirana #BuildInPublic
 
-*(If there's a real person behind this, like a relative's or neighbour's shop, replace the first two
-paragraphs with that true story. Real stories get far more reach. Don't invent one.)*
+*(If there's a real person behind this, like a relative's or neighbour's shop, add that true story right after the opening line. Real stories get far more reach. Don't invent one.)*
 
 **First comment (post it yourself right after):**
-> Try it in 30 seconds without your own data: sign up → "Load demo retail data" → ask "top 3 products by
-> sales". Under the hood: Next.js, FastAPI, a LangGraph agent, DuckDB, and a code-based checker that
-> verifies every figure. Happy to talk about the architecture.
+> Try it in 30 seconds without your own data: sign up → `+` → Load demo data, or paste a Google Sheet link. Under the hood: deterministic upload cleaning + instant "First look", a LangGraph + DuckDB read-only agent, code-based verification of every rupee figure, 10 Indian languages, and SQL tucked under "How Munshi calculated this" (hidden by default so shop owners get clean answers, one tap away for CAs). Happy to talk through the architecture or compare notes vs ChatGPT / Julius / Copilot.
 
-### X / Twitter thread (attach recording 1 to tweet 1)
+### X / Twitter thread (attach the bill-photo or Kannada clip to tweet 1)
 
-1. I built an AI munshi for Indian shops. Photograph a bill or upload a sales sheet, ask "sabse zyada kya
-   bika?" in Hindi, and get the exact ₹ figure, a chart and the SQL. Free: munshi.shop 🧵
-2. The problem: every kirana and D2C brand has its data in Excel exports and paper bills. Nobody has time for
-   pivot tables at 10 pm after closing the shutter.
-3. The hard part is trust. AI tools happily invent totals. Munshi runs a real read-only query, then
-   **code** checks every number in the answer against the result (₹, lakh/crore, %). Unverifiable answer?
-   You get the raw rows instead.
-4. Photos too: a free vision model copies the bill, code checks qty × rate = amount and the printed total,
-   and you fix any cell before it's saved.
-5. Privacy: personal columns (phone, email, Aadhaar, PAN) in spreadsheets are hidden from the model. Voice
-   questions use Whisper, so you can just say it in Hindi.
-6. Stack: Next.js 16, FastAPI, LangGraph (schema retrieval → SQL → sqlglot guard → DuckDB → self-repair →
-   answer → verify), all on free tiers. Try it and roast it: munshi.shop
+1. The munshi who never makes up a number. I built Munshi for Indian shops: upload a messy CSV/Excel, photograph a bill, or paste a Google Sheet link — and ask by voice or text in 10 Indian languages. Free during early access: munshi.shop 🧵
+2. Most Indian sheets have Hinglish headers (`Tarikh`, `Rakam`), `14/11/2026` dates, and `"₹1,260"` text. Before any AI runs, Munshi cleans those, hides customer phone numbers, and gives an instant "First look" (rows, date range, ₹ total, 3 suggested questions).
+3. In real user chats, math and date questions are where AI hallucinates most (about 60% in one study). So Munshi runs a read-only query, then **plain code** checks every number against the result. Can't verify? You get the raw rows instead.
+4. Works in 10 Indian languages across the whole UI, answers, and voice: English, Hindi, Kannada, Tamil, Telugu, Malayalam, Marathi, Bengali, Gujarati, and Punjabi. Charts use ₹ and lakh/crore labels, and CSV exports open cleanly in Excel.
+5. For shop owners: SQL stays collapsed under "How Munshi calculated this" (one tap for CAs). For phones: installable web app with Munshi ji's face icon, home-screen shortcuts (`Ask`, `Upload`), and offline fallback.
+6. Privacy & safety: PII columns hidden from the AI, read-only DuckDB per user, 20 MB upload cap, per-email login rate limits, and 111 backend tests + 18/18 live evals passing. Free during early access — try it and roast it: munshi.shop
 
-### Personal DMs (WhatsApp: the highest-converting channel; send 30–50 today)
+### Personal DMs (WhatsApp: send 30–50 today)
 
 **Shop owners and family**
-> Namaste [name] ji! Maine ek tool banaya hai: apni sales ki Excel sheet daalo ya bill ki photo khicho, aur
-> Hindi mein bolke poocho "sabse zyada kya bika?". Turant jawab, chart ke saath, aur har number aapke data
-> se check hota hai. Free hai. Ek baar try karke batayiye? munshi.shop 🙏
+> The munshi who never makes up a number. Namaste [name] ji! Maine apni dukan aur business ke hisaab ke liye **Munshi** banaya hai. Aap apni Excel sheet daal sakte ho, **Google Sheet ka link** paste kar sakte ho, ya sirf **bill ki photo** khinch sakte ho. Upload karte hi turant "First look" milta hai, aur aap **10 Indian languages** (Hindi, Kannada, Tamil, Gujarati, Marathi, English wagairah) mein type ya bolke sawaal pooch sakte ho. Har number aapke data se code check karta hai, customer ke phone number AI se chhupaye jaate hain, aur phone par Munshi ji ke icon ke saath app ki tarah install bhi ho jaata hai. Abhi early access mein bilkul free hai: munshi.shop 🙏 Ek baar try karke batayiye kaisa laga?
 
 **Friends and classmates**
-> Hey! Just launched my project Munshi: an AI analyst for shop sales. Sheets, bill photos, voice in Hindi,
-> and every number is code-checked against the data. Would mean a lot if you tried the demo (2 min) and
-> commented on my LinkedIn post: [link]. Brutal feedback welcome.
+> The munshi who never makes up a number. Hey! Just launched Munshi (`munshi.shop`) — an AI analyst built for Indian shops. You can upload messy CSV/Excel files, click a bill photo, or paste a Google Sheet link, get an instant "First look", and ask in 10 Indian languages (UI + answers + voice). Every rupee figure is code-checked against the data, PII stays hidden from the AI, and it installs as a PWA with Munshi ji's face as the icon. Free during early access. Would mean a lot if you tried it and commented on my LinkedIn post: [link]. Brutal feedback welcome!
 
-Ask **five** shop owners if you can sit with them for 15 minutes while they try it, with a photo of one of
-their own bills. Their words become your next posts.
+Ask **five** shop owners if you can sit with them for 15 minutes while they try it, with a photo of one of their own bills or a sheet on their phone. Their words become your next posts.
 
 ---
 
@@ -121,45 +107,49 @@ their own bills. Their words become your next posts.
 
 **r/developersIndia** (flair *I Made This*, or the weekly showcase thread if the rules require it)
 
-Title: `I built an AI analyst for kirana sales that checks every number it says against the data`
+Title: `I built an AI analyst for Indian shops in 10 languages where code verifies every number`
 
 Body:
-> Live at munshi.shop. Upload a CSV/Excel or a photo of a bill, ask in Hindi/English/Hinglish (typed or by
-> voice), and get the number, a chart and the SQL.
+> The munshi who never makes up a number. Live at `munshi.shop` (free during early access).
 >
-> The engineering bits I'd love feedback on:
-> - LangGraph agent: schema retrieval (with every value of small text columns and date ranges, so
->   "Bangalore" maps to "Bengaluru") → SQL → sqlglot guard (single read-only SELECT) → DuckDB → one
->   self-repair pass → answer → **verify**
-> - The verify step is plain code: it parses every figure in the answer (Indian grouping, lakh/crore, %)
->   and bold names, and matches each against the result with only rounding allowed. Fail → one rewrite with
->   the bad figures named → still failing → render the actual rows. Empty result → answered without the LLM.
-> - Photo → table with a free vision model, then qty × rate and printed-total checks, then human review
-> - PII columns detected at upload and hidden from the model; per-user DuckDB mirrored to Supabase Storage so
->   it runs on free hosting
-> - Evals: 18/18 on cases including spelling variants, Hinglish, relative dates and "data can't answer this"
+> Upload a messy CSV/Excel (up to 20 MB), photograph a paper bill, or paste a Google Sheet link (free; only Google hosts contacted). You immediately get a deterministic **"First look"** (row count, date range, total in ₹, what was cleaned, and 3 suggested questions from your columns) before any LLM runs. Then ask by text or voice across **10 Indian languages** (UI, sign-in, answers, and voice).
 >
-> Free during early access. Where does it break?
+> Engineering details I'd love feedback on:
+> - **Indian upload cleaner:** parses day-first dates (`14/11/2026`), strips `₹`/`Rs`/commas/`"(500)"`, renames Hinglish headers (`Tarikh`, `Rakam`), detects PII columns (like `Mobile No`) and hides them from the LLM, and tells the user what it interpreted.
+> - **Agent flow:** LangGraph schema retrieval → SQL → `sqlglot` guard (single read-only `SELECT`) → per-user DuckDB (`read_only=True`) → up to 2 repair attempts → answer (respecting user language setting or script detection) → **code verifier** (or raw-rows fallback if a figure can't be verified).
+> - **UX & PWA:** SQL tucked under `"How Munshi calculated this"` (hidden by default for owners, one tap for CAs), `"How I read your question"` shown once, ₹/lakh/crore charts, Excel-safe Indic CSV download, 👍/👎 tracked in `/admin`, and an installable PWA with Munshi ji's face icon + `Ask`/`Upload` shortcuts.
+> - **Security & tests:** per-email login rate limit, session revocation on password reset, `/docs` & `/metrics` off in prod, security headers, bcrypt, no raw HTML in markdown. 111 backend tests pass; earlier live eval 18/18; tested end-to-end on a 240-row messy kirana CSV (9/10 first run; the one failure passes after fixes).
+>
+> Honest limit right now: answers take 2–15 s when free-tier rate limits switch models, and billing is off. Where does it break?
 
 **r/IndianEntrepreneur** and **r/smallbusinessindia**
 
-Title: `Free tool: photograph your bills or upload your sales Excel, ask in Hindi, get checked numbers`
+Title: `Free during early access: upload sheets, Google Sheets or bill photos, ask in 10 Indian languages, get code-checked numbers`
 
-Body: the first six paragraphs of the LinkedIn post, then:
-> No card, free while in early access. What would you want to ask your sales data?
+Body:
+> The munshi who never makes up a number.
+>
+> *(Follow with the rest of the LinkedIn post above, then end with:)*
+> No card, free during early access. What would you want to ask your sales or udhaar data?
 
-**r/StartUpIndia:** same as above, with a focus on what you learned building it ("making an AI that
-doesn't make things up").
+**r/StartUpIndia**
+
+Title: `Building an AI munshi for Indian shops that never makes up a number`
+
+Body:
+> The munshi who never makes up a number.
+>
+> *(Follow with the LinkedIn post above, and add one short note on why verification matters: in an AuthenHallu study of real user chats, math and date/time questions had about 60% hallucination rates — so Munshi checks every rupee figure in code against the sheet, or shows the raw rows instead.)*
 
 ### Hacker News (Show HN), 8:30–9:30 pm IST (US morning)
 
 Title: `Show HN: Munshi – sales Q&A for Indian shops where code verifies every number`
 
-Text: the r/developersIndia body. Stay online for two hours to answer comments.
+Text: the `r/developersIndia` body (which opens with `The munshi who never makes up a number.`). Stay online for two hours to answer comments.
 
 ### Peerlist (peerlist.io → Project Spotlight)
 
-Use the r/developersIndia copy plus recording 1.
+Use the `r/developersIndia` copy plus the bill-photo, Kannada-switch, and install-to-home-screen clips.
 
 ---
 
@@ -168,20 +158,19 @@ Use the r/developersIndia copy plus recording 1.
 ### Product Hunt (schedule for 12:01 am PT = 1:31 pm IST)
 
 - **Name:** Munshi
-- **Tagline (60 chars):** `Ask your shop's sales in Hindi. Every number checked.`
-- **Description:** `Upload a CSV or Excel, or photograph a bill. Ask in Hindi, English or Hinglish, typed or by voice. Get the exact ₹ figure, a chart and the SQL, and code checks every number in the answer against your data before you see it. Customer phone numbers, emails, Aadhaar and PAN are hidden from the AI, and every query is read-only. Free during early access.`
+- **Tagline (60 chars):** `The munshi who never makes up a number. 10 Indian languages.`
+- **Description:** `The munshi who never makes up a number. Upload messy CSV/Excel sheets, photograph a paper bill, or paste a Google Sheet link. Get an instant First look summary, then ask by text or voice in 10 Indian languages (UI + answers). Code checks every rupee figure against your data or shows raw rows instead. SQL is one tap away for CAs, customer phone numbers stay hidden from the AI, and you can install it as an app with Munshi ji's face icon. Free during early access.`
 - **Topics:** Analytics, Artificial Intelligence, Small Business
 - **Gallery:**
   - the share card;
-  - a checked answer with the ✓ badge;
-  - the photo review screen with its ✓ checks;
-  - the voice button;
+  - the **"First look"** screen after uploading a messy sheet;
+  - switching to **Kannada** and getting a checked answer with `"How I read your question"`;
+  - the bill photo review screen with its ✓ checks;
+  - the **"Install Munshi app"** clip showing Munshi ji's face icon on the home screen;
   - the 16:9 video.
-- **First comment:** why you built it (your real reason), how the checker works in two lines, and what
-  feedback you'd love.
+- **First comment:** lead with `The munshi who never makes up a number.`, share your real reason for building it (no invented story), explain the code checker in two lines, and ask what breaks for them.
 
-Tell your LinkedIn and WhatsApp circles **when** it's live. Don't ask them to upvote; ask them to try it
-and comment.
+Tell your LinkedIn and WhatsApp circles **when** it's live. Don't ask them to upvote; ask them to try it and comment.
 
 ### Directories (submit all in one sitting, about 45 minutes)
 
@@ -197,27 +186,22 @@ Use the Product Hunt tagline and description everywhere:
 - IndieHackers (Products)
 - Launching Next
 - StartupStash
-- AlternativeTo, listed as an alternative to "Julius AI" and "ChatGPT data analysis"
+- AlternativeTo, listed as an alternative to "Julius AI", "ChatGPT data analysis", and "Microsoft Copilot in Excel"
 - Inc42 Datalabs (submit form)
 
 ### Day-3 LinkedIn follow-up (screenshot of a real checked answer)
 
-> 72 hours since launching Munshi. [N from /admin] people signed up and asked [N] questions. The most
-> common question wasn't what I expected: "[real question]". The bug you found that I fixed: [real fix].
-> What I'm building next: [one thing]. Thank you to everyone who tried it 🙏 munshi.shop
+> The munshi who never makes up a number.
+>
+> 72 hours since launching Munshi (`munshi.shop`, free during early access). [N from /admin] people signed up and asked [N] questions. The most common question wasn't what I expected: "[real question]". One bug you found that I fixed: [real fix]. What I'm building next: [one thing]. Thank you to everyone who tried it 🙏
 
-Only post real numbers from munshi.shop/admin. If they're small, say so: "12 real shop owners" beats a
-vague "lots".
+Only post real numbers from `munshi.shop/admin`. Never invent numbers, user counts, or stories.
 
 ---
 
 ## After launch (weekly, 1 hour)
 
-- **Mondays:** check munshi.shop/admin for signups, active users and grounding. Check Vercel Analytics for
-  which posts sent visitors, and Search Console for what people searched to find you.
-- **One blog post a week.** Topics: GST sales summaries, dead stock, festive-season planning, Tally export
-  tips, "digitise your bills with a phone photo". Share each one on LinkedIn with one chart.
-- **Answer Quora and Reddit questions** like "how to analyse sales data in Excel" with a genuinely useful
-  answer and a link to the relevant blog post.
-- **Post a 60-second Hindi screen video** of a real photo → question → checked answer, as a YouTube Short
-  and an Instagram Reel.
+- **Mondays:** check `munshi.shop/admin` for signups, 👍/👎 counts, and the exact questions people disliked. Check Vercel Analytics for which posts sent visitors, and Search Console for what people searched to find you.
+- **One blog post a week.** Topics: GST sales summaries, dead stock, festive-season planning, Tally export tips, "digitise your bills with a phone photo". Share each one on LinkedIn with one chart.
+- **Answer Quora and Reddit questions** like "how to analyse sales data in Excel" with a genuinely useful answer and a link to the relevant blog post.
+- **Post a 60-second regional phone screen video** (Hindi or Kannada) of a real bill photo or Google Sheet → instant First look → voice question → code-checked answer, as a YouTube Short and an Instagram Reel.

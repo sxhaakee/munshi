@@ -9,12 +9,12 @@ import time
 from pathlib import Path
 from typing import Any
 
-from langgraph.checkpoint.memory import InMemorySaver
 from prometheus_client import CollectorRegistry, Counter, Histogram
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from munshi.agent import Agent
+from munshi.agent.graph import make_checkpointer
 from munshi.config import Settings
 from munshi.db import make_engine, make_session_factory
 from munshi.storage import WarehouseStore
@@ -38,7 +38,7 @@ class AppState:
 
         self._llm = llm
         self._embedder = embedder
-        self.checkpointer = InMemorySaver()
+        self.checkpointer = make_checkpointer()
         self._agents: dict[str, Agent] = {}
         self._rate_windows: dict[str, tuple[int, int]] = {}
         self._lock = threading.Lock()

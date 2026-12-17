@@ -13,7 +13,7 @@ import sqlalchemy as sa
 from fastapi import APIRouter, HTTPException, status
 
 from munshi.api.deps import CurrentUser, DbSession, StateDep
-from munshi.models import Dataset, Message, Thread, TraceStep, User
+from munshi.models import Dataset, Feedback, Message, Thread, TraceStep, User
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -58,6 +58,13 @@ def stats(current_user: CurrentUser, db: DbSession, state: StateDep) -> dict:
         .where(TraceStep.node == "verify", Message.created_at >= since_30)
     ).scalars().all()
 
+    ratings = db.execute(
+        sa.select(Feedback.rating, sa.func.count()).where(Feedback.created_at >= since_30).group_by(Feedback.rating)
+    ).all()
+    disliked = db.execute(
+        sa.select(Feedback.question).where(Feedback.rating == -1).order_by(Feedback.created_at.desc()).limit(10)
+    ).scalars().all()
+
     days = [(today - datetime.timedelta(days=i)).isoformat() for i in range(13, -1, -1)]
     signups_by_day = Counter(_ist_day(u.created_at) for u in users)
     questions_by_day = Counter(_ist_day(m.created_at) for m in msgs)
@@ -86,6 +93,9 @@ def stats(current_user: CurrentUser, db: DbSession, state: StateDep) -> dict:
             "datasets_uploaded": uploads,
         },
         "grounding_30_days": dict(grounding),
+        "feedback_30_days": {"up": sum(c for r, c in ratings if r == 1), "down": sum(c for r, c in ratings if r == -1)},
+        # only the question text of answers people disliked, to find what to fix
+        "disliked_questions": list(disliked),
         "daily": [{"day": d, "signups": signups_by_day.get(d, 0), "questions": questions_by_day.get(d, 0)} for d in days],
         "recent_signups": [
             {

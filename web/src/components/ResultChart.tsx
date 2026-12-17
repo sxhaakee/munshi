@@ -20,6 +20,17 @@ interface ResultChartProps {
 
 type ChartRow = Record<string, JsonPrimitive>;
 
+
+const MONEY = /amount|amt|rakam|revenue|sales|total|price|value|bill|paid|net|gross|income|spend|cost/i;
+const label = (c: string) => c.replace(/_/g, " ");
+const indian = (n: number) => n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+/** Short Indian axis labels: 1.2L, 3.4Cr, 45K (₹ prefix for money columns). */
+function shortIndian(n: number, money: boolean) {
+  const a = Math.abs(n);
+  const s = a >= 1e7 ? `${+(n / 1e7).toFixed(1)}Cr` : a >= 1e5 ? `${+(n / 1e5).toFixed(1)}L` : a >= 1e3 ? `${+(n / 1e3).toFixed(1)}K` : indian(n);
+  return money ? `₹${s}` : s;
+}
+
 export function ResultChart({ chart, result }: ResultChartProps) {
   const xIndex = result.columns.indexOf(chart.x);
   const yIndex = result.columns.indexOf(chart.y);
@@ -37,7 +48,7 @@ export function ResultChart({ chart, result }: ResultChartProps) {
     <div className="rounded-[2px] border border-zari/45 bg-ivory p-4">
       <div className="mb-3 flex items-center justify-between text-xs font-medium text-ink-soft">
         <span>
-          {chart.y} by {chart.x}
+          {label(chart.y)} · {label(chart.x)}
         </span>
         <span className="font-mono uppercase tracking-wider text-mor">{chart.type}</span>
       </div>
@@ -57,9 +68,11 @@ export function ResultChart({ chart, result }: ResultChartProps) {
                 tick={{ fontSize: 12, fill: "#5B5048" }}
                 axisLine={false}
                 tickLine={false}
-                width={56}
+                width={60}
+                tickFormatter={(v: number) => shortIndian(v, MONEY.test(chart.y))}
               />
               <Tooltip
+                formatter={(v) => [MONEY.test(chart.y) ? `₹${indian(Number(v))}` : indian(Number(v)), label(chart.y)]}
                 contentStyle={{
                   backgroundColor: "#FFFDF9",
                   borderColor: "#C9A227",
@@ -90,9 +103,11 @@ export function ResultChart({ chart, result }: ResultChartProps) {
                 tick={{ fontSize: 12, fill: "#5B5048" }}
                 axisLine={false}
                 tickLine={false}
-                width={56}
+                width={60}
+                tickFormatter={(v: number) => shortIndian(v, MONEY.test(chart.y))}
               />
               <Tooltip
+                formatter={(v) => [MONEY.test(chart.y) ? `₹${indian(Number(v))}` : indian(Number(v)), label(chart.y)]}
                 contentStyle={{
                   backgroundColor: "#FFFDF9",
                   borderColor: "#C9A227",

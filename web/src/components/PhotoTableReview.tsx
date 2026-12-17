@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { TableExtraction } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 
 interface PhotoTableReviewProps {
   extraction: TableExtraction;
@@ -25,6 +26,7 @@ function safeName(title: string): string {
  * (qty × rate = amount, items vs printed total) are shown, and every cell stays editable.
  */
 export function PhotoTableReview({ extraction, saving, error, onCancel, onSave }: PhotoTableReviewProps) {
+  const { t } = useT();
   const [name, setName] = useState(safeName(extraction.title));
   const [columns, setColumns] = useState(extraction.columns);
   const [rows, setRows] = useState(extraction.rows);
@@ -42,13 +44,12 @@ export function PhotoTableReview({ extraction, saving, error, onCancel, onSave }
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/55 p-0 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="photo-review-title">
       <div className="ledger-slip flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden bg-ivory">
         <div className="border-b border-ink/20 px-5 pt-5 pb-4 sm:px-6">
-          <p className="eyebrow">Photo to table</p>
+          <p className="eyebrow">{t("photo.eyebrow")}</p>
           <h2 id="photo-review-title" className="font-display mt-2 text-2xl font-semibold text-neel">
-            Check what Munshi read
+            {t("photo.title")}
           </h2>
           <p className="mt-1 text-sm leading-6 text-ink-soft">
-            An AI copied this from your photo. Fix any cell before saving; your questions will be answered from exactly
-            this table.
+            {t("photo.sub")}
           </p>
         </div>
 
@@ -69,7 +70,7 @@ export function PhotoTableReview({ extraction, saving, error, onCancel, onSave }
           )}
 
           <label className="block text-sm font-semibold text-ink" htmlFor="photo-table-name">
-            Save as
+            {t("photo.saveAs")}
           </label>
           <input
             id="photo-table-name"
@@ -119,14 +120,14 @@ export function PhotoTableReview({ extraction, saving, error, onCancel, onSave }
             </table>
           </div>
           <p className="mt-2 text-xs text-ink-soft">
-            {rows.length} rows · read by {extraction.model}. Empty cells are ones the photo didn&apos;t show clearly.
+            {t("photo.rowsInfo", { n: rows.length, model: extraction.model })} {t("photo.privacy")}
           </p>
           {error && <p role="alert" className="mt-3 text-sm text-sindoor">{error}</p>}
         </div>
 
         <div className="flex gap-3 border-t border-ink/20 px-5 py-4 sm:justify-end sm:px-6">
           <button type="button" onClick={onCancel} className="btn-ink flex-1 px-4 py-2.5 text-sm font-semibold sm:flex-none">
-            Cancel
+            {t("photo.cancel")}
           </button>
           <button
             type="button"
@@ -134,7 +135,7 @@ export function PhotoTableReview({ extraction, saving, error, onCancel, onSave }
             disabled={saving || rows.length === 0}
             className="btn-sindoor flex-1 px-5 py-2.5 text-sm font-semibold disabled:opacity-60 sm:flex-none"
           >
-            {saving ? "Saving…" : "Looks right, save"}
+            {saving ? t("photo.saving") : t("photo.save")}
           </button>
         </div>
       </div>

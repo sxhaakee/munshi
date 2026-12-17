@@ -146,3 +146,20 @@ class PasswordReset(Base):
     created_at: Mapped[datetime.datetime] = mapped_column(
         sa.DateTime(timezone=True), default=_utcnow, nullable=False
     )
+
+
+class Feedback(Base):
+    """Thumbs up/down on an answer, to find questions Munshi gets wrong."""
+
+    __tablename__ = "feedback"
+
+    id: Mapped[str] = mapped_column(sa.String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(sa.ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    thread_id: Mapped[str | None] = mapped_column(sa.String(36), nullable=True)
+    question: Mapped[str] = mapped_column(sa.Text, nullable=False)
+    answer: Mapped[str] = mapped_column(sa.Text, default="", nullable=False)
+    rating: Mapped[int] = mapped_column(sa.SmallInteger, nullable=False)
+    comment: Mapped[str | None] = mapped_column(sa.Text, nullable=True)
+    created_at: Mapped[datetime.datetime] = mapped_column(
+        sa.DateTime(timezone=True), default=_utcnow, nullable=False
+    )

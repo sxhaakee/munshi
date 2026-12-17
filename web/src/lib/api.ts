@@ -228,12 +228,27 @@ export interface AdminStats {
     datasets_uploaded: number;
   };
   grounding_30_days: Record<string, number>;
+  feedback_30_days: { up: number; down: number };
+  disliked_questions: string[];
   daily: { day: string; signups: number; questions: number }[];
   recent_signups: { name: string; email: string; plan: string; joined: string; questions_30_days: number }[];
 }
 
 export function getAdminStats(): Promise<AdminStats> {
   return apiFetch<AdminStats>("/admin/stats");
+}
+
+export function importGoogleSheet(url: string): Promise<DatasetResponse> {
+  return apiFetch<DatasetResponse>("/datasets/google-sheet", { method: "POST", body: { url } });
+}
+
+export function sendFeedback(payload: {
+  thread_id: string | null;
+  question: string;
+  answer: string;
+  rating: 1 | -1;
+}): Promise<void> {
+  return apiFetch<void>("/feedback", { method: "POST", body: payload });
 }
 
 export function listDatasets(): Promise<DatasetResponse[]> {
@@ -339,6 +354,7 @@ export async function askThreadStream(
   threadId: string,
   question: string,
   handlers: StreamAskHandlers,
+  language?: string,
 ): Promise<void> {
   const headers = new Headers({
     "Content-Type": "application/json",
@@ -354,7 +370,7 @@ export async function askThreadStream(
     {
       method: "POST",
       headers,
-      body: JSON.stringify({ question }),
+      body: JSON.stringify(language && language !== "en" ? { question, language } : { question }),
       signal: handlers.signal,
     },
   );

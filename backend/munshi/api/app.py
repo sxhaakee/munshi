@@ -14,7 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from sqlalchemy import text
 
-from munshi.api import admin, auth, billing, datasets, media, threads
+from munshi.api import admin, auth, billing, datasets, feedback, media, threads
 from munshi.api.state import AppState
 from munshi.config import Settings
 from munshi.db import init_db
@@ -62,7 +62,16 @@ def create_app(
         finally:
             state.engine.dispose()
 
-    app = FastAPI(title="Munshi API", version="0.1.0", lifespan=lifespan)
+    prod = resolved_settings.env == "production"
+    # interactive API docs are for development; production exposes no schema browser
+    app = FastAPI(
+        title="Munshi API",
+        version="0.1.0",
+        lifespan=lifespan,
+        docs_url=None if prod else "/docs",
+        redoc_url=None,
+        openapi_url=None if prod else "/openapi.json",
+    )
     app.state.container = state
 
     @app.middleware("http")
@@ -76,6 +85,13 @@ def create_app(
             response = await call_next(request)
             status_code = response.status_code
             response.headers["X-Request-ID"] = req_id
+            # an API never needs to be framed, sniffed or cached by shared proxies
+            response.headers["X-Content-Type-Options"] = "nosniff"
+            response.headers["X-Frame-Options"] = "DENY"
+            response.headers["Referrer-Policy"] = "no-referrer"
+            response.headers["Cache-Control"] = response.headers.get("Cache-Control", "no-store")
+            if prod:
+                response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
             return response
         finally:
             route = request.scope.get("route")
@@ -113,7 +129,9 @@ def create_app(
 
     @app.get("/metrics", tags=["ops"])
     def metrics() -> Response:
-        """Expose Prometheus metrics in text exposition format."""
+        """Expose Prometheus metrics in text exposition format (development only)."""
+        if prod:
+            return Response(status_code=404)
         return Response(content=generate_latest(state.registry), media_type=CONTENT_TYPE_LATEST)
 
     app.include_router(auth.router)
@@ -121,5 +139,6 @@ def create_app(
     app.include_router(threads.router)
     app.include_router(media.router)
     app.include_router(admin.router)
+    app.include_router(feedback.router)
     app.include_router(billing.router)
     return app

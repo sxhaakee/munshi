@@ -370,3 +370,110 @@ def test_admin_stats_only_for_admins(client, settings):
     assert body["activity"]["users_who_loaded_demo"] == 1
     assert len(body["daily"]) == 14 and body["daily"][-1]["questions"] == 1
     assert {s["email"] for s in body["recent_signups"]} == {"asha@example.com", "ravi@example.com"}
+
+
+# ---------- security ----------
+def test_password_reset_signs_out_old_sessions(client, monkeypatch):
+    import time
+
+    import munshi.api.auth as auth_mod
+
+    sent = {}
+    monkeypatch.setattr(auth_mod, "send_email", lambda s, to, subj, text, html: sent.update(text=text))
+    old = signup(client)
+    assert client.get("/me", headers=old).status_code == 200
+    time.sleep(1.1)  # JWT iat has 1-second resolution
+    client.post("/auth/forgot", json={"email": "asha@example.com"})
+    token = sent["text"].split("token=")[1].split()[0]
+    new = client.post("/auth/reset", json={"token": token, "password": "brand-new-pass"}).json()["access_token"]
+    assert client.get("/me", headers=old).status_code == 401
+    assert client.get("/me", headers={"Authorization": f"Bearer {new}"}).status_code == 200
+
+
+def test_login_is_rate_limited_per_email(settings, llm, embedder):
+    settings.rate_limit_per_minute = 3
+    with TestClient(create_app(settings, llm=llm, embedder=embedder)) as c:
+        signup(c)
+        codes = [c.post("/auth/login", json={"email": "asha@example.com", "password": "wrong-pass"}).status_code for _ in range(4)]
+        assert codes[:3] == [401, 401, 401] and codes[3] == 429
+
+
+def test_security_headers_and_prod_hides_docs(client, settings, llm, embedder):
+    r = client.get("/healthz")
+    assert r.headers["X-Content-Type-Options"] == "nosniff" and r.headers["X-Frame-Options"] == "DENY"
+    assert client.get("/docs").status_code == 200
+    prod = settings.model_copy(update={"env": "production", "jwt_secret": "x" * 40})
+    with TestClient(create_app(prod, llm=llm, embedder=embedder)) as c:
+        assert c.get("/docs").status_code == 404 and c.get("/openapi.json").status_code == 404
+        assert c.get("/metrics").status_code == 404
+        assert "Strict-Transport-Security" in c.get("/healthz").headers
+
+
+def test_upload_size_limit(client, monkeypatch):
+    import munshi.api.datasets as ds_mod
+
+    monkeypatch.setattr(ds_mod, "MAX_UPLOAD_BYTES", 100)
+    h = signup(client)
+    r = client.post("/datasets", headers=h, files={"file": ("big.csv", b"a,b\n" + b"1,2\n" * 100, "text/csv")})
+    assert r.status_code == 413
+
+
+# ---------- messy real-world sheets ----------
+def test_messy_indian_sheet_is_cleaned_and_explained(client):
+    h = signup(client)
+    csv = (
+        "Tarikh,Saman,Rakam,Payment Mode,Mobile No\n"
+        "14/11/2026,Toor Dal 1kg,\"₹1,240\",UPI,9876543210\n"
+        "02/11/2026,Sugar 1kg,₹48,Cash,9876543211\n"
+        "25/10/2026,Atta 5kg,\"Rs. 2,600/-\",UPI,9876543212\n"
+    ).encode()
+    r = client.post("/datasets", headers=h, files={"file": ("dukaan.csv", csv, "text/csv")})
+    assert r.status_code == 201, r.text
+    body = r.json()
+    types = {c["name"]: c["dtype"] for c in body["columns"]}
+    assert types["tarikh"] == "DATE" and types["rakam"] in {"BIGINT", "INTEGER"}
+    assert {c["name"]: c["pii"] for c in body["columns"]}["mobile_no"] is True
+    look = body["first_look"]
+    assert any("dates (day/month/year)" in n for n in look["notes"])
+    assert any("₹" in n or "numbers" in n for n in look["notes"])
+    assert "total rakam: 3,888" in look["facts"]
+    assert look["suggestions"]
+
+
+# ---------- Google Sheets ----------
+SHEET = "https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789/edit#gid=42"
+
+
+@respx.mock
+def test_google_sheet_import(client):
+    route = respx.get(
+        "https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789/export?format=csv&gid=42"
+    ).mock(return_value=httpx.Response(200, content=b"item,amount\nrice,340\ndal,165\n", headers={"content-type": "text/csv"}))
+    h = signup(client)
+    r = client.post("/datasets/google-sheet", headers=h, json={"url": SHEET})
+    assert r.status_code == 201, r.text
+    assert route.called and r.json()["row_count"] == 2
+
+
+@respx.mock
+def test_google_sheet_private_or_foreign_links_are_refused(client):
+    respx.get(url__startswith="https://docs.google.com/").mock(
+        return_value=httpx.Response(200, content=b"<html>Sign in</html>", headers={"content-type": "text/html"})
+    )
+    h = signup(client)
+    r = client.post("/datasets/google-sheet", headers=h, json={"url": SHEET})
+    assert r.status_code == 400 and "Anyone with the link" in r.json()["detail"]
+    r = client.post("/datasets/google-sheet", headers=h, json={"url": "https://evil.example.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/x"})
+    assert r.status_code == 400
+
+
+# ---------- feedback ----------
+def test_feedback_is_recorded_and_counted(client, settings):
+    settings.admin_emails = ["asha@example.com"]
+    h = signup(client)
+    r = client.post("/feedback", headers=h, json={"question": "top city?", "answer": "Mangaluru", "rating": -1})
+    assert r.status_code == 204
+    assert client.post("/feedback", headers=h, json={"question": "x", "rating": 5}).status_code == 422
+    stats = client.get("/admin/stats", headers=h).json()
+    assert stats["feedback_30_days"] == {"up": 0, "down": 1}
+    assert stats["disliked_questions"] == ["top city?"]

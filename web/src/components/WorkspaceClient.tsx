@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ApiError,
@@ -9,53 +9,38 @@ import {
   clearStoredToken,
   createThread,
   deleteDataset,
+  extractTableFromPhoto,
   getMe,
   getStoredToken,
   getThreadMessages,
   getThreadTraces,
+  importGoogleSheet,
   listDatasets,
   listThreads,
   loadDemoDatasets,
   uploadDataset,
-  extractTableFromPhoto,
   type TableExtraction,
 } from "@/lib/api";
+import { LanguagePicker, useT } from "@/lib/i18n";
 import { formatNumber, formatPlanName } from "@/lib/plans";
-import type {
-  AgentResult,
-  DatasetResponse,
-  MeResponse,
-  MessageResponse,
-  ThreadResponse,
-  TraceStep,
-} from "@/lib/types";
+import type { AgentResult, DatasetResponse, MeResponse, MessageResponse, ThreadResponse, TraceStep } from "@/lib/types";
+import { ChatMessage, MunshiAvatar, type ChatTurn } from "./ChatMessage";
+import { Composer, type AttachAction } from "./chat/Composer";
+import { EmptyState } from "./chat/EmptyState";
+import { FirstLookCard, type FirstLook } from "./chat/FirstLookCard";
+import { GoogleSheetDialog } from "./chat/GoogleSheetDialog";
+import { InstallApp } from "./InstallApp";
 import { PhotoTableReview } from "./PhotoTableReview";
-import { VoiceButton } from "./VoiceButton";
-import { BrandLogo } from "./BrandLogo";
-import { ChatMessage, type ChatTurn } from "./ChatMessage";
 import { UpgradeModal } from "./UpgradeModal";
 
-const EXAMPLE_QUESTIONS = [
-  "Which city had the highest total sales?",
-  "Show monthly revenue trend",
-  "What are the top 5 products by revenue?",
-];
-
 function messageToTurn(msg: MessageResponse, steps: TraceStep[] = []): ChatTurn {
-  return {
-    id: msg.id,
-    question: msg.question,
-    answer: msg.answer,
-    sql: msg.sql,
-    chart: msg.chart,
-    result: null,
-    steps,
-    error: msg.error,
-  };
+  return { id: msg.id, question: msg.question, answer: msg.answer, sql: msg.sql, chart: msg.chart, result: null, steps, error: msg.error };
 }
 
 export function WorkspaceClient() {
   const router = useRouter();
+  const params = useSearchParams();
+  const { t, lang } = useT();
   const [me, setMe] = useState<MeResponse | null>(null);
   const [datasets, setDatasets] = useState<DatasetResponse[]>([]);
   const [threads, setThreads] = useState<ThreadResponse[]>([]);
@@ -64,22 +49,23 @@ export function WorkspaceClient() {
 
   const [loadingWorkspace, setLoadingWorkspace] = useState(true);
   const [loadingMessages, setLoadingMessages] = useState(false);
-  const [uploadingDataset, setUploadingDataset] = useState(false);
-  const [loadingDemo, setLoadingDemo] = useState(false);
+  const [busyData, setBusyData] = useState<null | "sheet" | "photo" | "demo" | "gsheet">(null);
   const [creatingThread, setCreatingThread] = useState(false);
   const [streaming, setStreaming] = useState(false);
 
   const [questionInput, setQuestionInput] = useState("");
-  const [sidebarError, setSidebarError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [upgradeModalMessage, setUpgradeModalMessage] = useState<string | null>(null);
+  const [firstLook, setFirstLook] = useState<FirstLook | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
-  const [readingPhoto, setReadingPhoto] = useState(false);
   const [photoTable, setPhotoTable] = useState<TableExtraction | null>(null);
   const [photoSaving, setPhotoSaving] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetError, setSheetError] = useState<string | null>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const activeStreamAbortRef = useRef<AbortController | null>(null);
   const turnSeqRef = useRef(0);
@@ -92,22 +78,18 @@ export function WorkspaceClient() {
     };
   }, []);
 
+  const errText = useCallback(
+    (err: unknown, fallback: string) => (err instanceof ApiError ? err.detail : err instanceof TypeError ? t("err.network") : fallback),
+    [t],
+  );
+
   const loadThreadConversation = useCallback(async (threadId: string) => {
     setLoadingMessages(true);
     try {
-      const [messages, traces] = await Promise.all([
-        getThreadMessages(threadId),
-        getThreadTraces(threadId),
-      ]);
-      const mapped = messages.map((msg, idx) =>
-        messageToTurn(msg, idx === messages.length - 1 ? traces : []),
-      );
-      setTurns(mapped);
+      const [messages, traces] = await Promise.all([getThreadMessages(threadId), getThreadTraces(threadId)]);
+      setTurns(messages.map((msg, idx) => messageToTurn(msg, idx === messages.length - 1 ? traces : [])));
     } catch (err) {
-      if (err instanceof ApiError && err.status === 401) {
-        return;
-      }
-      setTurns([]);
+      if (!(err instanceof ApiError && err.status === 401)) setTurns([]);
     } finally {
       setLoadingMessages(false);
     }
@@ -121,98 +103,94 @@ export function WorkspaceClient() {
 
   useEffect(() => {
     let active = true;
-
     async function init() {
-      const token = getStoredToken();
-      if (!token) {
+      if (!getStoredToken()) {
         router.replace("/login");
         return;
       }
-
       try {
-        const [meRes, dsRes, thRes] = await Promise.all([
-          getMe(),
-          listDatasets(),
-          listThreads(),
-        ]);
-        if (!active) {
-          return;
-        }
+        const [meRes, dsRes, thRes] = await Promise.all([getMe(), listDatasets(), listThreads()]);
+        if (!active) return;
         setMe(meRes);
         setDatasets(dsRes);
         setThreads(thRes);
-
         if (thRes.length > 0) {
-          const initialThreadId = thRes[0].id;
-          setActiveThreadId(initialThreadId);
-          await loadThreadConversation(initialThreadId);
+          setActiveThreadId(thRes[0].id);
+          await loadThreadConversation(thRes[0].id);
         }
       } catch {
         // 401 redirects to /login via api.ts
       } finally {
-        if (active) {
-          setLoadingWorkspace(false);
-        }
+        if (active) setLoadingWorkspace(false);
       }
     }
-
     void init();
     return () => {
       active = false;
     };
   }, [router, loadThreadConversation]);
 
+  // home-screen shortcut "Upload"
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [turns]);
+    if (!loadingWorkspace && params.get("upload") === "1") fileInputRef.current?.click();
+  }, [loadingWorkspace, params]);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [turns, firstLook]);
 
   async function handleSelectThread(threadId: string) {
-    if (streaming) {
-      return;
-    }
+    if (streaming) return;
     setActiveThreadId(threadId);
     setMobileSidebarOpen(false);
+    setFirstLook(null);
     await loadThreadConversation(threadId);
   }
 
   async function handleCreateThread() {
-    if (streaming || creatingThread) {
-      return;
-    }
+    if (streaming || creatingThread) return;
     setCreatingThread(true);
-    setSidebarError(null);
+    setNotice(null);
     try {
-      const thread = await createThread({ title: "New chat" });
+      const thread = await createThread({ title: t("side.newChat") });
       setThreads((prev) => [thread, ...prev]);
       setActiveThreadId(thread.id);
       setTurns([]);
+      setFirstLook(null);
       setMobileSidebarOpen(false);
     } catch (err) {
-      setSidebarError(err instanceof ApiError ? err.detail : "Failed to create thread");
+      setNotice(errText(err, t("err.generic")));
     } finally {
       setCreatingThread(false);
     }
   }
 
+  function afterUpload(ds: DatasetResponse) {
+    if (ds.first_look) setFirstLook({ name: ds.name, ...ds.first_look });
+    setMobileSidebarOpen(false);
+  }
+
+  function handleLimit(err: unknown): boolean {
+    if (err instanceof ApiError && err.status === 402) {
+      setUpgradeModalMessage(err.detail);
+      return true;
+    }
+    return false;
+  }
+
   async function handleUploadFile(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (!file) {
-      return;
-    }
-    setSidebarError(null);
-    setUploadingDataset(true);
+    if (!file) return;
+    setNotice(null);
+    setBusyData("sheet");
     try {
-      await uploadDataset(file);
+      afterUpload(await uploadDataset(file));
       await refreshMeAndDatasets();
     } catch (err) {
-      if (err instanceof ApiError && err.status === 402) {
-        setUpgradeModalMessage(err.detail);
-      } else {
-        setSidebarError(err instanceof ApiError ? err.detail : "Failed to upload dataset");
-      }
+      if (!handleLimit(err)) setNotice(errText(err, t("err.upload")));
     } finally {
-      setUploadingDataset(false);
+      setBusyData(null);
     }
   }
 
@@ -220,16 +198,16 @@ export function WorkspaceClient() {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    setSidebarError(null);
-    setReadingPhoto(true);
+    setNotice(null);
+    setBusyData("photo");
     try {
       setPhotoError(null);
       setPhotoTable(await extractTableFromPhoto(file));
       setMobileSidebarOpen(false);
     } catch (err) {
-      setSidebarError(err instanceof ApiError ? err.detail : "Couldn't read that photo. Please try again.");
+      setNotice(errText(err, t("err.photo")));
     } finally {
-      setReadingPhoto(false);
+      setBusyData(null);
     }
   }
 
@@ -237,41 +215,62 @@ export function WorkspaceClient() {
     setPhotoSaving(true);
     setPhotoError(null);
     try {
-      await uploadDataset(file);
+      afterUpload(await uploadDataset(file));
       await refreshMeAndDatasets();
       setPhotoTable(null);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 402) {
-        setPhotoTable(null);
-        setUpgradeModalMessage(err.detail);
-      } else {
-        setPhotoError(err instanceof ApiError ? err.detail : "Couldn't save the table.");
-      }
+      if (handleLimit(err)) setPhotoTable(null);
+      else setPhotoError(errText(err, t("err.upload")));
     } finally {
       setPhotoSaving(false);
     }
   }
 
-  async function handleLoadDemo() {
-    setSidebarError(null);
-    setLoadingDemo(true);
+  async function importSheet(url: string) {
+    setBusyData("gsheet");
+    setSheetError(null);
     try {
-      await loadDemoDatasets();
+      afterUpload(await importGoogleSheet(url));
       await refreshMeAndDatasets();
+      setSheetOpen(false);
     } catch (err) {
-      setSidebarError(err instanceof ApiError ? err.detail : "Failed to load demo datasets");
+      if (handleLimit(err)) setSheetOpen(false);
+      else setSheetError(errText(err, t("err.upload")));
     } finally {
-      setLoadingDemo(false);
+      setBusyData(null);
     }
   }
 
+  async function handleLoadDemo() {
+    setNotice(null);
+    setBusyData("demo");
+    try {
+      await loadDemoDatasets();
+      await refreshMeAndDatasets();
+      setMobileSidebarOpen(false);
+    } catch (err) {
+      setNotice(errText(err, t("err.generic")));
+    } finally {
+      setBusyData(null);
+    }
+  }
+
+  function attach(action: AttachAction) {
+    if (action === "sheet") fileInputRef.current?.click();
+    else if (action === "photo") photoInputRef.current?.click();
+    else if (action === "gsheet") {
+      setSheetError(null);
+      setSheetOpen(true);
+    } else void handleLoadDemo();
+  }
+
   async function handleDeleteDataset(name: string) {
-    setSidebarError(null);
+    setNotice(null);
     try {
       await deleteDataset(name);
       await refreshMeAndDatasets();
     } catch (err) {
-      setSidebarError(err instanceof ApiError ? err.detail : "Failed to delete dataset");
+      setNotice(errText(err, t("err.generic")));
     }
   }
 
@@ -283,11 +282,9 @@ export function WorkspaceClient() {
 
   async function submitQuestion(rawQuestion: string) {
     const question = rawQuestion.trim();
-    if (!question || streaming) {
-      return;
-    }
-
+    if (!question || streaming) return;
     setQuestionInput("");
+    setFirstLook(null);
     let targetThreadId = activeThreadId;
 
     if (!targetThreadId) {
@@ -298,99 +295,55 @@ export function WorkspaceClient() {
         setActiveThreadId(created.id);
         targetThreadId = created.id;
       } catch (err) {
-        setSidebarError(err instanceof ApiError ? err.detail : "Could not start chat thread");
+        setNotice(errText(err, t("err.generic")));
         return;
       }
     }
 
     turnSeqRef.current += 1;
     const turnId = `live-${turnSeqRef.current}`;
-    const optimisticTurn: ChatTurn = {
-      id: turnId,
-      question,
-      answer: "",
-      sql: null,
-      chart: null,
-      result: null,
-      steps: [],
-      error: null,
-      streaming: true,
-    };
-
-    setTurns((prev) => [...prev, optimisticTurn]);
+    setTurns((prev) => [...prev, { id: turnId, question, answer: "", sql: null, chart: null, result: null, steps: [], error: null, streaming: true }]);
     setStreaming(true);
 
     const controller = new AbortController();
     activeStreamAbortRef.current = controller;
     let receivedFinal = false;
+    const patch = (fn: (turn: ChatTurn) => ChatTurn) => setTurns((prev) => prev.map((x) => (x.id === turnId ? fn(x) : x)));
 
     try {
-      await askThreadStream(targetThreadId, question, {
-        signal: controller.signal,
-        onStep: (step: TraceStep) => {
-          setTurns((prev) =>
-            prev.map((t) =>
-              t.id === turnId ? { ...t, steps: [...t.steps, step] } : t,
-            ),
-          );
+      await askThreadStream(
+        targetThreadId,
+        question,
+        {
+          signal: controller.signal,
+          onStep: (step: TraceStep) => patch((x) => ({ ...x, steps: [...x.steps, step] })),
+          onFinal: (result: AgentResult) => {
+            receivedFinal = true;
+            patch((x) => ({
+              ...x,
+              answer: result.answer,
+              sql: result.sql,
+              result: result.result,
+              chart: result.chart,
+              steps: result.steps.length > 0 ? result.steps : x.steps,
+              error: result.error,
+              streaming: false,
+            }));
+          },
         },
-        onFinal: (result: AgentResult) => {
-          receivedFinal = true;
-          setTurns((prev) =>
-            prev.map((t) =>
-              t.id === turnId
-                ? {
-                    ...t,
-                    answer: result.answer,
-                    sql: result.sql,
-                    result: result.result,
-                    chart: result.chart,
-                    steps: result.steps.length > 0 ? result.steps : t.steps,
-                    error: result.error,
-                    streaming: false,
-                  }
-                : t,
-            ),
-          );
-        },
-      });
-
+        lang,
+      );
       if (!receivedFinal) {
-        setTurns((prev) =>
-          prev.map((t) =>
-            t.id === turnId
-              ? {
-                  ...t,
-                  streaming: false,
-                  error: t.error ?? "The response stream ended unexpectedly.",
-                }
-              : t,
-          ),
-        );
+        patch((x) => ({ ...x, streaming: false, error: x.error ?? t("err.generic") }));
       } else {
-        try {
-          const updatedMe = await getMe();
-          setMe(updatedMe);
-        } catch {
-          // Ignore secondary usage refresh failure.
-        }
+        getMe().then(setMe).catch(() => {});
       }
     } catch (err) {
       if (err instanceof ApiError && err.status === 402) {
-        setTurns((prev) => prev.filter((t) => t.id !== turnId));
+        setTurns((prev) => prev.filter((x) => x.id !== turnId));
         setUpgradeModalMessage(err.detail);
       } else if (!(err instanceof DOMException && err.name === "AbortError")) {
-        const message =
-          err instanceof ApiError
-            ? err.detail
-            : err instanceof Error
-              ? err.message
-              : "Something went wrong while running your question.";
-        setTurns((prev) =>
-          prev.map((t) =>
-            t.id === turnId ? { ...t, streaming: false, error: message } : t,
-          ),
-        );
+        patch((x) => ({ ...x, streaming: false, error: errText(err, t("err.generic")) }));
       }
     } finally {
       activeStreamAbortRef.current = null;
@@ -398,148 +351,30 @@ export function WorkspaceClient() {
     }
   }
 
-  function handleFormSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    void submitQuestion(questionInput);
-  }
-
-  function handleKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      void submitQuestion(questionInput);
-    }
-  }
+  const dataBusyLabel =
+    busyData === "sheet" ? t("side.uploading") : busyData === "photo" ? t("side.readingPhoto") : busyData === "demo" ? t("side.loadingDemo") : busyData === "gsheet" ? t("sheet.importing") : null;
 
   const sidebarContent = (
     <div className="flex h-full flex-col bg-ivory">
-      <div className="border-b border-zari/40 p-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-neel">
-            Datasets
-          </h2>
-          {me && (
-            <span
-              className="font-mono text-xs text-ink-soft"
-              title="Your own uploads on this plan. Demo tables don't count."
-            >
-              {me.usage.datasets_used} / {me.usage.datasets_limit} uploads
-            </span>
-          )}
-        </div>
-
-        <div className="mt-3 flex flex-col gap-2">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".csv,.xlsx"
-            onChange={handleUploadFile}
-            className="hidden"
-          />
-          <button
-            type="button"
-            disabled={uploadingDataset}
-            onClick={() => fileInputRef.current?.click()}
-            className="btn-sindoor inline-flex w-full items-center justify-center rounded-[2px] px-3 py-2 text-xs font-medium disabled:opacity-60"
-          >
-            {uploadingDataset ? "Uploading..." : "Upload CSV or Excel"}
-          </button>
-          <input
-            ref={photoInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={handlePhoto}
-            className="hidden"
-          />
-          <button
-            type="button"
-            disabled={readingPhoto}
-            onClick={() => photoInputRef.current?.click()}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-[2px] border border-sindoor/60 bg-ivory px-3 py-2 text-xs font-medium text-sindoor transition-colors hover:bg-sindoor/5 disabled:opacity-60"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path d="M4 7h3l2-3h6l2 3h3v13H4z" />
-              <circle cx="12" cy="13" r="3.5" />
-            </svg>
-            {readingPhoto ? "Reading your photo…" : "Photo of a bill or register"}
-          </button>
-          <button
-            type="button"
-            disabled={loadingDemo}
-            onClick={handleLoadDemo}
-            className="inline-flex w-full items-center justify-center rounded-[2px] border border-zari/55 bg-khadi px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-sindoor hover:bg-khadi-deep disabled:opacity-60"
-          >
-            {loadingDemo ? "Loading demo data..." : "Load demo retail data"}
-          </button>
-        </div>
-
-        {sidebarError && (
-          <div className="mt-3 rounded-[2px] border border-sindoor/35 bg-sindoor/10 px-3 py-2 text-xs text-sindoor">
-            {sidebarError}
-          </div>
-        )}
-
-        <ul className="mt-3 max-h-52 space-y-1.5 overflow-y-auto">
-          {datasets.length === 0 ? (
-            <li className="rounded-[2px] border border-dashed border-zari/50 px-3 py-2.5 text-xs text-ink-soft">
-              No datasets uploaded yet.
-            </li>
-          ) : (
-            datasets.map((ds) => (
-              <li
-                key={ds.id}
-                className="flex items-center justify-between gap-2 rounded-[2px] border border-zari/45 bg-khadi/65 px-3 py-2"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="truncate text-xs font-medium text-ink">
-                      {ds.name}
-                    </span>
-                    {ds.is_demo && (
-                      <span className="shrink-0 rounded border border-zari/40 bg-haldi/20 px-1.5 py-0.5 text-[10px] font-medium text-ink">
-                        Demo
-                      </span>
-                    )}
-                  </div>
-                  <p className="font-mono text-[11px] text-ink-soft">
-                    {formatNumber(ds.row_count)} rows · {ds.columns.length} cols
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleDeleteDataset(ds.name)}
-                  aria-label={`Delete dataset ${ds.name}`}
-                  className="shrink-0 rounded-[2px] p-1 text-ink-soft transition-colors hover:bg-khadi-deep hover:text-sindoor"
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
-                  </svg>
-                </button>
-              </li>
-            ))
-          )}
-        </ul>
+      <div className="p-3">
+        <button
+          type="button"
+          disabled={creatingThread || streaming}
+          onClick={handleCreateThread}
+          className="btn-sindoor inline-flex w-full items-center justify-center gap-2 rounded-[6px] px-3 py-2.5 text-sm font-semibold disabled:opacity-60"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          {t("side.newChat")}
+        </button>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col p-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-neel">
-            Threads
-          </h2>
-          <button
-            type="button"
-            disabled={creatingThread || streaming}
-            onClick={handleCreateThread}
-            className="rounded-[2px] border border-zari/50 bg-khadi/60 px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:border-sindoor hover:bg-khadi-deep disabled:opacity-50"
-          >
-            New chat
-          </button>
-        </div>
-
-        <ul className="mt-3 flex-1 space-y-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto px-3">
+        <h2 className="px-1 pt-2 font-mono text-[0.68rem] uppercase tracking-[0.16em] text-ink-soft">{t("side.chats")}</h2>
+        <ul className="mt-2 space-y-0.5">
           {threads.length === 0 ? (
-            <li className="px-2 py-2 text-xs text-ink-soft">
-              Ask a question to start a thread.
-            </li>
+            <li className="px-2 py-2 text-xs text-ink-soft">{t("side.noChats")}</li>
           ) : (
             threads.map((thread) => {
               const selected = thread.id === activeThreadId;
@@ -548,11 +383,7 @@ export function WorkspaceClient() {
                   <button
                     type="button"
                     onClick={() => handleSelectThread(thread.id)}
-                    className={`w-full truncate rounded-[2px] px-3 py-2 text-left text-xs font-medium transition-colors ${
-                      selected
-                        ? "bg-mor/12 text-mor ring-1 ring-mor/30"
-                        : "text-ink-soft hover:bg-khadi hover:text-ink"
-                    }`}
+                    className={`w-full truncate rounded-[6px] px-3 py-2 text-left text-sm transition-colors ${selected ? "bg-khadi-deep font-medium text-ink" : "text-ink-soft hover:bg-khadi hover:text-ink"}`}
                   >
                     {thread.title}
                   </button>
@@ -561,182 +392,156 @@ export function WorkspaceClient() {
             })
           )}
         </ul>
+
+        <div className="mt-6 flex items-center justify-between px-1">
+          <h2 className="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-ink-soft">{t("side.yourData")}</h2>
+          {me && (
+            <span className="font-mono text-[0.68rem] text-ink-soft" title={t("side.uploadsHint")}>
+              {t("side.uploads", { used: me.usage.datasets_used, limit: me.usage.datasets_limit })}
+            </span>
+          )}
+        </div>
+        <ul className="mt-2 space-y-1">
+          {datasets.map((ds) => (
+            <li key={ds.id} className="group flex items-center justify-between gap-2 rounded-[6px] px-3 py-2 hover:bg-khadi">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="truncate text-sm text-ink">{ds.name}</span>
+                  {ds.is_demo && <span className="shrink-0 rounded border border-zari/40 bg-haldi/20 px-1.5 py-0.5 text-[10px] font-medium text-ink">{t("side.demoBadge")}</span>}
+                </div>
+                <p className="font-mono text-[11px] text-ink-soft">{t("side.rowsCols", { rows: formatNumber(ds.row_count), cols: ds.columns.length })}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleDeleteDataset(ds.name)}
+                aria-label={t("side.remove", { name: ds.name })}
+                className="shrink-0 rounded-[2px] p-1 text-ink-soft opacity-60 transition hover:text-sindoor group-hover:opacity-100"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
+                </svg>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-2 grid grid-cols-2 gap-1.5 pb-4">
+          {([
+            ["sheet", t("side.uploadSheet")],
+            ["photo", t("side.photoBill")],
+            ["gsheet", t("side.googleSheet")],
+            ["demo", t("side.demo")],
+          ] as [AttachAction, string][]).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              disabled={busyData !== null}
+              onClick={() => attach(id)}
+              className="rounded-[6px] border border-zari/55 bg-ivory px-2 py-2 text-left text-xs leading-4 text-ink transition-colors hover:border-sindoor/60 disabled:opacity-50"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 border-t border-zari/40 p-3">
+        <LanguagePicker />
+        <InstallApp />
       </div>
     </div>
   );
 
   if (loadingWorkspace) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-khadi text-sm text-ink-soft">
-        Loading workspace...
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-khadi text-sm text-ink-soft">
+        <MunshiAvatar size={64} />
+        {t("app.loading")}
       </div>
     );
   }
 
+  const lastAnswered = [...turns].reverse().find((x) => !x.streaming)?.id;
+
   return (
     <div className="flex h-[100dvh] flex-col overflow-hidden bg-khadi text-ink">
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-ink/15 bg-transparent px-4 sm:px-6">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setMobileSidebarOpen(true)}
-            aria-label="Open sidebar"
-            className="rounded-[2px] p-1.5 text-ink-soft hover:bg-khadi md:hidden"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <input ref={fileInputRef} type="file" accept=".csv,.xlsx" onChange={handleUploadFile} className="hidden" />
+      <input ref={photoInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhoto} className="hidden" />
+
+      <header className="flex h-14 shrink-0 items-center justify-between border-b border-ink/10 px-3 sm:px-5">
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={() => setMobileSidebarOpen(true)} aria-label={t("nav.openMenu")} className="rounded-[6px] p-2 text-ink hover:bg-khadi-deep md:hidden">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
-          <BrandLogo href="/" />
-        </div>
-
-        <div className="flex items-center gap-2.5 sm:gap-3">
-          {me && (
-            <div className="flex items-center gap-2 text-xs text-ink-soft">
-              <span className="hidden rounded-full border border-zari/50 bg-khadi px-2.5 py-1 font-medium text-neel min-[420px]:inline">
-                {formatPlanName(me.plan)}
-              </span>
-              <span className="hidden font-mono sm:inline">
-                {formatNumber(me.usage.questions_used)} / {formatNumber(me.usage.questions_limit)} questions
-              </span>
-            </div>
-          )}
-
-          <Link
-            href="/billing"
-            className="btn-sindoor whitespace-nowrap rounded-[2px] px-3 py-1.5 text-xs font-medium"
-          >
-            Upgrade
+          <Link href="/" className="flex items-center gap-2">
+            <MunshiAvatar size={30} />
+            <span className="font-devanagari text-lg text-sindoor">मुंशी</span>
+            <span className="font-display text-lg font-semibold text-ink">Munshi</span>
           </Link>
-
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="whitespace-nowrap rounded-[2px] border border-zari/55 bg-khadi px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-sindoor hover:bg-khadi-deep sm:px-3"
-          >
-            Sign out
+        </div>
+        <div className="flex items-center gap-2">
+          {me && (
+            <span className="hidden font-mono text-xs text-ink-soft sm:inline">
+              {formatPlanName(me.plan)} · {t("nav.questionsUsed", { used: formatNumber(me.usage.questions_used), limit: formatNumber(me.usage.questions_limit) })}
+            </span>
+          )}
+          <Link href="/billing" className="btn-sindoor whitespace-nowrap rounded-[6px] px-3 py-1.5 text-xs font-semibold">
+            {t("nav.upgrade")}
+          </Link>
+          <button type="button" onClick={handleSignOut} aria-label={t("nav.signOut")} title={t("nav.signOut")} className="rounded-[6px] p-2 text-ink-soft hover:bg-khadi-deep hover:text-ink">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+            </svg>
           </button>
         </div>
       </header>
 
       <div className="flex min-h-0 flex-1">
-        <aside className="hidden w-72 shrink-0 border-r border-zari/40 md:block">
-          {sidebarContent}
-        </aside>
+        <aside className="hidden w-72 shrink-0 border-r border-zari/40 md:block">{sidebarContent}</aside>
 
         {mobileSidebarOpen && (
           <div className="fixed inset-0 z-40 flex md:hidden">
-            <div
-              className="fixed inset-0 bg-ink/45"
-              onClick={() => setMobileSidebarOpen(false)}
-            />
-            <aside className="relative z-50 h-full w-72 max-w-[85vw] border-r border-zari/45 bg-ivory shadow-xl">
-              {sidebarContent}
-            </aside>
+            <div className="fixed inset-0 bg-ink/45" onClick={() => setMobileSidebarOpen(false)} />
+            <aside className="relative z-50 h-full w-80 max-w-[85vw] bg-ivory shadow-xl">{sidebarContent}</aside>
           </div>
         )}
 
         <main className="flex min-w-0 flex-1 flex-col">
           <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
-            <div className="mx-auto max-w-3xl space-y-6">
-              {loadingMessages ? (
-                <div className="py-12 text-center text-sm text-ink-soft">
-                  Loading conversation...
+            <div className="mx-auto max-w-3xl space-y-8">
+              {(notice || dataBusyLabel) && (
+                <div role="status" className={`rounded-[6px] px-4 py-3 text-sm ${notice ? "border border-sindoor/35 bg-sindoor/[0.07] text-sindoor-deep" : "border border-zari/50 bg-ivory text-ink-soft"}`}>
+                  {notice ?? dataBusyLabel}
                 </div>
-              ) : turns.length === 0 ? (
-                <div className="rounded-[2px] border border-zari/55 bg-ivory p-6 shadow-2xs sm:p-8">
-                  <h1 className="font-display text-xl font-semibold text-neel">
-                    Ask your business data anything.
-                  </h1>
-                  <p className="mt-2 text-sm leading-6 text-ink-soft">
-                    {datasets.length === 0
-                      ? "Upload a CSV or Excel sheet from the sidebar, or load the sample retail dataset to try Munshi right away."
-                      : "Ask a question in plain English. Munshi writes read-only SQL, verifies safety, and charts the result."}
-                  </p>
-
-                  {datasets.length === 0 ? (
-                    <div className="mt-5 flex flex-wrap gap-3">
-                      <button
-                        type="button"
-                        disabled={loadingDemo}
-                        onClick={handleLoadDemo}
-                        className="btn-sindoor rounded-[2px] px-4 py-2 text-sm font-medium disabled:opacity-60"
-                      >
-                        {loadingDemo ? "Loading demo data..." : "Load demo retail data"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        className="rounded-[2px] border border-zari/60 bg-khadi px-4 py-2 text-sm font-medium text-ink hover:border-sindoor hover:bg-khadi-deep"
-                      >
-                        Upload CSV or Excel
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="mt-5 flex flex-wrap gap-2">
-                      {EXAMPLE_QUESTIONS.map((sample) => (
-                        <button
-                          key={sample}
-                          type="button"
-                          onClick={() => void submitQuestion(sample)}
-                          className="rounded-[2px] border border-zari/50 bg-khadi px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-mor/50 hover:bg-mor/10 hover:text-mor"
-                        >
-                          {sample}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ) : (
-                turns.map((turn) => <ChatMessage key={turn.id} turn={turn} />)
               )}
+
+              {loadingMessages ? (
+                <div className="flex justify-center py-16">
+                  <MunshiAvatar size={48} />
+                </div>
+              ) : turns.length === 0 && !firstLook ? (
+                <EmptyState name={me?.name} hasData={datasets.length > 0} suggestions={[]} busy={streaming || busyData !== null} onAsk={(q) => void submitQuestion(q)} onAttach={attach} />
+              ) : (
+                turns.map((turn) => (
+                  <ChatMessage key={turn.id} turn={turn} threadId={activeThreadId} isLast={turn.id === lastAnswered} onFollowUp={(q) => void submitQuestion(q)} />
+                ))
+              )}
+
+              {firstLook && <FirstLookCard look={firstLook} busy={streaming} onAsk={(q) => void submitQuestion(q)} onClose={() => setFirstLook(null)} />}
               <div ref={chatEndRef} />
             </div>
           </div>
 
-          <div className="shrink-0 border-t border-zari/45 bg-ivory px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-4">
-            <form onSubmit={handleFormSubmit} className="mx-auto flex max-w-3xl items-end gap-2 sm:gap-3">
-              <textarea
-                rows={1}
-                value={questionInput}
-                onChange={(e) => setQuestionInput(e.target.value)}
-                onKeyDown={handleKeyDown}
-                disabled={streaming}
-                placeholder="Ask about your sales…"
-                aria-label="Your question"
-                className="max-h-36 min-h-[44px] min-w-0 flex-1 resize-none rounded-[2px] border border-zari/60 bg-ivory/70 px-3 py-2.5 text-base sm:px-4 sm:text-sm text-ink placeholder:text-ink-soft/60 focus:border-sindoor focus:outline-none focus:ring-2 focus:ring-haldi/35 disabled:bg-khadi"
-              />
-              <VoiceButton
-                disabled={streaming}
-                onText={(text) => setQuestionInput((prev) => (prev.trim() ? `${prev.trim()} ${text}` : text))}
-              />
-              <button
-                type="submit"
-                disabled={streaming || questionInput.trim().length === 0}
-                className="btn-sindoor inline-flex h-[44px] shrink-0 items-center justify-center rounded-[2px] px-4 text-sm sm:px-5 font-medium disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {streaming ? "Running..." : "Send"}
-              </button>
-            </form>
+          <div className="shrink-0 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-8 sm:pb-4">
+            <Composer value={questionInput} onChange={setQuestionInput} onSubmit={() => void submitQuestion(questionInput)} onAttach={attach} busy={streaming} />
           </div>
         </main>
       </div>
 
-      {photoTable && (
-        <PhotoTableReview
-          extraction={photoTable}
-          saving={photoSaving}
-          error={photoError}
-          onCancel={() => setPhotoTable(null)}
-          onSave={savePhotoTable}
-        />
-      )}
-
-      <UpgradeModal
-        open={upgradeModalMessage !== null}
-        message={upgradeModalMessage}
-        onClose={() => setUpgradeModalMessage(null)}
-      />
+      {photoTable && <PhotoTableReview extraction={photoTable} saving={photoSaving} error={photoError} onCancel={() => setPhotoTable(null)} onSave={savePhotoTable} />}
+      {sheetOpen && <GoogleSheetDialog busy={busyData === "gsheet"} error={sheetError} onCancel={() => setSheetOpen(false)} onImport={importSheet} />}
+      <UpgradeModal open={upgradeModalMessage !== null} message={upgradeModalMessage} onClose={() => setUpgradeModalMessage(null)} />
     </div>
   );
 }

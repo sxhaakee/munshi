@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { LanguagePicker, useT } from "@/lib/i18n";
 import { BrandLogo } from "../BrandLogo";
 
 interface AuthShellProps {
@@ -14,6 +17,7 @@ interface AuthShellProps {
  * On phones the photo becomes a short banner and the form sheet overlaps it.
  */
 export function AuthShell({ eyebrow, title, subtitle, children }: AuthShellProps) {
+  const { t } = useT();
   return (
     <div className="min-h-[100svh] bg-khadi lg:grid lg:grid-cols-[1.05fr_1fr]">
       {/* ---------- left page: shop + Munshi ji ---------- */}
@@ -74,6 +78,9 @@ export function AuthShell({ eyebrow, title, subtitle, children }: AuthShellProps
 
       {/* ---------- right page: the form ---------- */}
       <main className="relative -mt-8 px-4 pb-14 sm:-mt-10 sm:px-6 lg:mt-0 lg:flex lg:flex-col lg:items-center lg:justify-center lg:px-12 lg:py-16">
+        <div className="mx-auto mb-3 flex w-full max-w-[27rem] justify-end">
+          <LanguagePicker className="rounded-[6px] bg-ivory/80 px-2 py-1 backdrop-blur" />
+        </div>
         <div className="ledger-card mx-auto w-full max-w-[27rem] px-5 py-8 sm:px-8 sm:py-10">
           <span className="eyebrow">{eyebrow}</span>
           <h1 className="font-display mt-3 text-[1.85rem] font-semibold leading-tight tracking-tight text-neel sm:text-[2.1rem]">
@@ -83,7 +90,7 @@ export function AuthShell({ eyebrow, title, subtitle, children }: AuthShellProps
           <div className="mt-7">{children}</div>
         </div>
         <p className="mx-auto mt-6 max-w-[27rem] text-center text-xs text-ink-soft">
-          Made in India by{" "}
+          {t("auth.madeBy")}{" "}
           <a className="link-haldi" href="https://shakeebportfolio.vercel.app" target="_blank" rel="noreferrer">
             Mohammed Shakeeb
           </a>

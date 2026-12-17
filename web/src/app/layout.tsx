@@ -11,6 +11,8 @@ import {
 } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { ServiceWorker } from "@/components/InstallApp";
+import { LanguageProvider } from "@/lib/i18n";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -78,6 +80,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: SITE.title, description: SITE.description },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   category: "business",
+  appleWebApp: { capable: true, title: "Munshi", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
@@ -94,8 +97,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${fraunces.variable} ${inter.variable} ${tiroDevanagari.variable} ${notoKannada.variable} ${notoTamil.variable} ${notoBengali.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="relative min-h-full bg-khadi text-ink flex flex-col selection:bg-haldi/35 selection:text-ink">
-        {children}
+        <LanguageProvider>{children}</LanguageProvider>
         {/* cookieless page-view analytics and real-user speed metrics (free on Vercel Hobby) */}
+        <ServiceWorker />
         <Analytics />
         <SpeedInsights />
       </body>

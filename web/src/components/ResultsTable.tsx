@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/lib/i18n";
 import type { JsonPrimitive, QueryResult } from "@/lib/types";
 
 interface ResultsTableProps {
@@ -20,6 +21,7 @@ function formatCell(value: JsonPrimitive): string {
 }
 
 export function ResultsTable({ result }: ResultsTableProps) {
+  const { t } = useT();
   const [open, setOpen] = useState(false);
 
   if (result.columns.length === 0) {
@@ -48,9 +50,9 @@ export function ResultsTable({ result }: ResultsTableProps) {
           >
             <path d="M9 18l6-6-6-6" />
           </svg>
-          <span>Results ({result.rows.length} {result.rows.length === 1 ? "row" : "rows"})</span>
+          <span>{t("answer.results", { n: result.rows.length })}</span>
         </span>
-        <span className="text-ink-soft">{open ? "Hide" : "Show"}</span>
+        <span className="text-ink-soft">{open ? t("answer.hide") : t("answer.show")}</span>
       </button>
 
       {open && (

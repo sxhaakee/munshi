@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -9,6 +10,7 @@ import { AuthShell } from "./AuthShell";
 import { Field, FormError, errorText } from "./Field";
 
 export function ForgotPasswordForm() {
+  const { t } = useT();
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
@@ -31,30 +33,28 @@ export function ForgotPasswordForm() {
 
   return (
     <AuthShell
-      eyebrow="Chaabi kho gayi?"
-      title="Reset your password"
-      subtitle="Tell us your email. Munshi ji will send a one-time link to your inbox (Gmail or any other)."
+      eyebrow={t("auth.forgotEyebrow")}
+      title={t("auth.forgotTitle")}
+      subtitle={t("auth.forgotSub")}
     >
       {sent ? (
         <div role="status" className="space-y-4">
-          <span className="stamp stamp--mor">Link sent</span>
+          <span className="stamp stamp--mor">{t("auth.linkSent")}</span>
           <p className="text-[0.95rem] leading-6 text-ink">
-            If <strong className="font-semibold">{email}</strong> has a Munshi account, a reset link is on its way. It
-            works once, for 30 minutes.
+            {t("auth.linkSentBody", { email })}
           </p>
           <p className="text-sm leading-6 text-ink-soft">
-            Not there in two minutes? Check Spam or Promotions, or{" "}
+            {t("auth.checkSpam")}{" "}
             <button type="button" onClick={() => setSent(false)} className="link-haldi font-semibold text-ink">
-              try again
+              {t("auth.tryAgain")}
             </button>
-            .
           </p>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-6">
           <Field
             id="email"
-            label="Email"
+            label={t("auth.email")}
             type="email"
             required
             autoComplete="email"
@@ -69,19 +69,19 @@ export function ForgotPasswordForm() {
             disabled={submitting}
             className="btn-sindoor inline-flex w-full items-center justify-center px-4 py-3.5 text-base font-semibold disabled:opacity-70"
           >
-            {submitting ? "Sending…" : "Send reset link"}
+            {submitting ? t("auth.sending") : t("auth.sendLink")}
           </button>
           {slow && (
             <p className="text-center text-xs text-ink-soft" role="status">
-              Munshi ji is waking up. The first request can take up to a minute.
+              {t("auth.waking")}
             </p>
           )}
         </form>
       )}
       <p className="mt-8 border-t border-dashed border-ink/25 pt-5 text-center text-sm text-ink-soft">
-        Remembered it?{" "}
+        {t("auth.remembered")}{" "}
         <Link href="/login" className="link-haldi font-semibold text-ink">
-          Back to sign in
+          {t("auth.backToSignIn")}
         </Link>
       </p>
     </AuthShell>
@@ -89,6 +89,7 @@ export function ForgotPasswordForm() {
 }
 
 export function ResetPasswordForm() {
+  const { t } = useT();
   const router = useRouter();
   const token = useSearchParams().get("token") ?? "";
   const [password, setPassword] = useState("");
@@ -100,7 +101,7 @@ export function ResetPasswordForm() {
     event.preventDefault();
     setError(null);
     if (password !== confirm) {
-      setError("The two passwords don't match.");
+      setError(t("auth.mismatch"));
       return;
     }
     setSubmitting(true);
@@ -117,40 +118,40 @@ export function ResetPasswordForm() {
 
   return (
     <AuthShell
-      eyebrow="Nayi chaabi"
-      title="Choose a new password"
-      subtitle="At least 8 characters. You'll be signed in straight after."
+      eyebrow={t("auth.resetEyebrow")}
+      title={t("auth.resetTitle")}
+      subtitle={t("auth.resetSub")}
     >
       {!token ? (
         <div className="space-y-4">
-          <FormError message="This page needs the link from your reset email." />
+          <FormError message={t("auth.needLink")} />
           <Link href="/forgot-password" className="btn-sindoor inline-flex w-full justify-center px-4 py-3.5 font-semibold">
-            Get a new link
+            {t("auth.newLink")}
           </Link>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-6">
           <Field
             id="password"
-            label="New password"
+            label={t("auth.newPassword")}
             type="password"
             required
             minLength={8}
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="At least 8 characters"
+            placeholder={t("auth.passwordNew")}
           />
           <Field
             id="confirm"
-            label="Type it again"
+            label={t("auth.confirmPassword")}
             type="password"
             required
             minLength={8}
             autoComplete="new-password"
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
-            placeholder="Same as above"
+            placeholder={t("auth.passwordNew")}
           />
           <FormError message={error} />
           <button
@@ -158,12 +159,12 @@ export function ResetPasswordForm() {
             disabled={submitting}
             className="btn-sindoor inline-flex w-full items-center justify-center px-4 py-3.5 text-base font-semibold disabled:opacity-70"
           >
-            {submitting ? "Saving…" : "Save and sign in"}
+            {submitting ? t("auth.saving") : t("auth.saveSignIn")}
           </button>
           {error?.includes("expired") && (
             <p className="text-center text-sm">
               <Link href="/forgot-password" className="link-haldi font-semibold text-ink">
-                Send me a new link
+                {t("auth.newLink")}
               </Link>
             </p>
           )}

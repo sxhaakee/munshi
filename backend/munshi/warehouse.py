@@ -61,6 +61,8 @@ class TableProfile:
     name: str
     row_count: int
     columns: list[ColumnProfile]
+    notes: list[str] = field(default_factory=list)  # what upload cleaning interpreted
+    structured_notes: list[dict[str, str]] = field(default_factory=list)  # same, for translated UI
 
 
 @dataclass
@@ -111,22 +113,113 @@ def _is_pii_value(value: Any) -> bool:
     return bool(_PHONE_RE.match(compact))
 
 
-def _coerce_date_columns(df: pd.DataFrame) -> pd.DataFrame:
+_DATE_FORMATS = (
+    "%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d/%m/%y", "%d-%m-%y",
+    "%m/%d/%Y", "%m-%d-%Y", "%d %b %Y", "%d-%b-%Y", "%d %B %Y", "%d-%b-%y", "%b %d, %Y",
+)
+_DATEISH_RE = re.compile(r"^\s*(\d{1,4}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{1,2}[\s\-][A-Za-z]{3,9}[\s\-,]+\d{2,4}|[A-Za-z]{3,9}\s\d{1,2},\s\d{4})\s*$")
+_MONEY_JUNK_RE = re.compile(r"(?i)(₹|rs\.?|inr|/-|,|\s)")
+
+
+def _clean_name(name: Any, i: int, seen: set[str]) -> str:
+    base = re.sub(r"\W+", "_", str(name).strip().lower(), flags=re.UNICODE).strip("_") or f"column_{i + 1}"
+    if base[0].isdigit():
+        base = f"c_{base}"
+    out, n = base, 2
+    while out in seen:
+        out, n = f"{base}_{n}", n + 1
+    seen.add(out)
+    return out
+
+
+def _parse_numbers(series: pd.Series) -> pd.Series | None:
+    """'₹1,260', 'Rs. 1,23,456/-', '(500)' -> numbers, if nearly every value is one."""
+    text = series.dropna().astype(str).str.strip()
+    text = text[text != ""]
+    if text.empty or not text.str.contains(r"\d").all():
+        return None
+    cleaned = series.astype("string").str.strip()
+    negative = cleaned.str.match(r"^\(.*\)$", na=False)
+    cleaned = cleaned.str.replace(r"[()]", "", regex=True).str.replace(_MONEY_JUNK_RE, "", regex=True)
+    nums = pd.to_numeric(cleaned.replace("", pd.NA), errors="coerce")
+    if nums.notna().sum() < 0.95 * len(text):
+        return None
+    nums = nums.where(~negative, -nums)
+    if (nums.dropna() % 1 == 0).all():
+        return nums.astype("Int64")
+    return nums.astype("float64")
+
+
+def _parse_dates(series: pd.Series) -> tuple[pd.Series, str] | None:
+    text = series.dropna().astype(str).str.strip()
+    text = text[text != ""]
+    if text.empty or text.map(lambda v: bool(_DATEISH_RE.match(v))).mean() < 0.9:
+        return None
+    # Day-first is the Indian default; switch to month-first only if the data proves it.
+    parts = text.str.extract(r"^(\d{1,2})[/.\-](\d{1,2})[/.\-]")
+    first = pd.to_numeric(parts[0], errors="coerce")
+    second = pd.to_numeric(parts[1], errors="coerce")
+    month_first = bool((second > 12).any() and not (first > 12).any())
+    formats = [f for f in _DATE_FORMATS if not (month_first and f.startswith("%d/%m"))]
+    if month_first:
+        formats.insert(0, "%m/%d/%Y")
+    best, best_fmt, best_hits = None, "", 0
+    for fmt in formats:
+        parsed = pd.to_datetime(series.astype("string").str.strip(), format=fmt, errors="coerce")
+        hits = int(parsed.notna().sum())
+        if hits > best_hits:
+            best, best_fmt, best_hits = parsed, fmt, hits
+    if best is None or best_hits < 0.9 * len(text):
+        return None
+    return best.dt.date, best_fmt
+
+
+_FMT_CODE = {"%m/%d/%Y": "mdy", "%m-%d-%Y": "mdy", "%Y-%m-%d": "ymd"}
+_FMT_LABEL = {"%d/%m/%Y": "day/month/year", "%d-%m-%Y": "day-month-year", "%d.%m.%Y": "day.month.year",
+              "%d/%m/%y": "day/month/year", "%d-%m-%y": "day-month-year", "%m/%d/%Y": "month/day/year",
+              "%m-%d-%Y": "month-day-year", "%Y-%m-%d": "year-month-day"}
+
+
+def clean_dataframe(df: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
+    """Make an uploaded sheet queryable and say what was interpreted.
+
+    Renames headers to safe identifiers, reads Indian-format dates and ₹/comma amounts as real
+    dates and numbers. Returns the cleaned frame and human-readable notes."""
+    notes: list[str] = []
+    structured_notes: list[dict[str, str]] = []
+    seen: set[str] = set()
     out = df.copy()
-    for col in out.columns:
+    out.columns = [_clean_name(c, i, seen) for i, c in enumerate(df.columns)]
+    out = out.dropna(how="all")
+    for orig, col in zip(df.columns, out.columns, strict=False):
         series = out[col]
+        if pd.api.types.is_datetime64_any_dtype(series):
+            if (series.dropna().dt.normalize() == series.dropna()).all():
+                out[col] = series.dt.date
+            continue
         if not (pd.api.types.is_object_dtype(series) or pd.api.types.is_string_dtype(series)):
             continue
-        non_null = series.dropna()
-        if non_null.empty:
+        dates = _parse_dates(series)
+        if dates is not None:
+            out[col], fmt = dates
+            if fmt != "%Y-%m-%d":
+                notes.append(f"Read “{orig}” as dates ({_FMT_LABEL.get(fmt, fmt)}).")
+                structured_notes.append({"kind": "dates", "col": str(orig), "fmt": _FMT_CODE.get(fmt, "dmy")})
             continue
-        as_str = non_null.astype(str).str.strip()
-        if as_str.map(lambda s: bool(_ISO_DATE_RE.match(s))).all():
-            try:
-                out[col] = pd.to_datetime(series, format="%Y-%m-%d").dt.date
-            except (ValueError, TypeError):
-                continue
-    return out
+        nums = _parse_numbers(series)
+        if nums is not None:
+            had_symbols = series.dropna().astype(str).str.contains(r"₹|[Rr]s|,|/-|\(").any()
+            out[col] = nums
+            if had_symbols:
+                notes.append(f"Read “{orig}” as numbers (removed ₹, commas and symbols).")
+                structured_notes.append({"kind": "numbers", "col": str(orig)})
+    out.attrs["structured_notes"] = structured_notes
+    return out, notes
+
+
+def _coerce_date_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """Kept for callers that only need the cleaned frame."""
+    return clean_dataframe(df)[0]
 
 
 def _quote_ident(ident: str) -> str:
@@ -193,7 +286,7 @@ def _ingest_dataframe(db_path: str | Path, table: str, df: pd.DataFrame) -> Tabl
     path = Path(db_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     safe_table = sanitize_table_name(table)
-    prepared = _coerce_date_columns(df)
+    prepared, notes = clean_dataframe(df)
 
     con = duckdb.connect(str(path))
     try:
@@ -201,6 +294,8 @@ def _ingest_dataframe(db_path: str | Path, table: str, df: pd.DataFrame) -> Tabl
         con.execute(f"CREATE OR REPLACE TABLE {_quote_ident(safe_table)} AS SELECT * FROM _munshi_ingest_df")
         con.unregister("_munshi_ingest_df")
         profile = _profile_table(con, safe_table)
+        profile.notes = notes
+        profile.structured_notes = list(prepared.attrs.get("structured_notes", []))
     finally:
         con.close()
 
@@ -293,3 +388,53 @@ def run_readonly(db_path: str | Path, sql: str, max_rows: int = 1000) -> QueryRe
         return QueryResult(columns=columns, rows=rows, truncated=truncated)
     finally:
         con.close()
+
+
+_MONEY_NAME_RE = re.compile(r"amount|amt|rakam|revenue|sales|total|price|value|bill|paid|net|gross|income|kimat|राशि|रकम", re.IGNORECASE)
+_CATEGORY_HINT_RE = re.compile(r"item|product|saman|samaan|category|city|store|branch|customer|grahak|party|payment|mode|brand|sku|name", re.IGNORECASE)
+
+
+def first_look(db_path: str | Path, profile: TableProfile) -> dict[str, Any]:
+    """Deterministic facts about a fresh upload and questions it can answer (no LLM involved)."""
+    cols = profile.columns
+    q = _quote_ident
+    date_col = next((c for c in cols if c.dtype.upper().startswith(("DATE", "TIMESTAMP")) and c.value_range), None)
+    numeric = [c for c in cols if c.dtype.upper() in _NUMERIC_TYPES and not c.pii]
+    money = next((c for c in numeric if _MONEY_NAME_RE.search(c.name)), None)
+    money = money or next((c for c in numeric if not c.name.endswith("id") and c.name not in {"qty", "quantity"}), None)
+    cats = [c for c in cols if c.values and not c.pii]
+    cat = next((c for c in cats if _CATEGORY_HINT_RE.search(c.name)), cats[0] if cats else None)
+
+    structured: dict[str, Any] = {"rows": profile.row_count, "notes": profile.structured_notes, "suggestions": []}
+    facts: list[str] = [f"{profile.row_count:,} rows"]
+    if date_col and date_col.value_range:
+        facts.append(f"{date_col.name}: {date_col.value_range[0]} to {date_col.value_range[1]}")
+        structured["range"] = {"col": date_col.name, "from": date_col.value_range[0], "to": date_col.value_range[1]}
+    total = None
+    if money:
+        res = run_readonly(db_path, f"SELECT SUM({q(money.name)}) FROM {q(profile.name)}")
+        total = res.rows[0][0] if res.rows else None
+        if total is not None:
+            from munshi.grounding import format_indian
+
+            value = format_indian(float(total), 0 if float(total).is_integer() else 2)
+            facts.append(f"total {money.name.replace('_', ' ')}: {value}")
+            structured["total"] = {"col": money.name.replace("_", " "), "value": value}
+    label = lambda c: c.name.replace("_", " ")
+    suggestions: list[str] = []
+    sug: list[dict[str, str]] = []
+    if money and cat:
+        suggestions.append(f"Top 5 {label(cat)} by {label(money)}")
+        sug.append({"kind": "top", "cat": label(cat), "money": label(money)})
+    if money and date_col:
+        suggestions.append(f"{label(money).capitalize()} by month")
+        sug.append({"kind": "month", "money": label(money)})
+    if money and len(cats) > 1:
+        other = next(c for c in cats if c is not cat)
+        suggestions.append(f"{label(money).capitalize()} by {label(other)}")
+        sug.append({"kind": "by", "cat": label(other), "money": label(money)})
+    if not suggestions and cat:
+        suggestions.append(f"How many rows for each {label(cat)}?")
+        sug.append({"kind": "count", "cat": label(cat)})
+    structured["suggestions"] = sug[:3]
+    return {"facts": facts, "notes": profile.notes, "suggestions": suggestions[:3], "structured": structured}

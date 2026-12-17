@@ -64,6 +64,22 @@ class ResetPasswordRequest(BaseModel):
     password: str = Field(min_length=8, max_length=128)
 
 
+class GoogleSheetRequest(BaseModel):
+    """A Google Sheets link shared as "Anyone with the link"."""
+
+    url: str = Field(min_length=20, max_length=500)
+
+
+class FeedbackRequest(BaseModel):
+    """Thumbs up/down on an answer."""
+
+    thread_id: str | None = Field(default=None, max_length=36)
+    question: str = Field(min_length=1, max_length=4000)
+    answer: str = Field(default="", max_length=2000)
+    rating: Literal[1, -1]
+    comment: str | None = Field(default=None, max_length=1000)
+
+
 class TokenResponse(BaseModel):
     """Bearer access token response."""
 
@@ -99,6 +115,7 @@ class DatasetResponse(BaseModel):
     columns: list[dict[str, Any]]
     is_demo: bool
     created_at: str
+    first_look: dict[str, Any] | None = None  # only on upload: what was understood + starter questions
 
 
 class ThreadCreateRequest(BaseModel):
@@ -119,6 +136,7 @@ class AskRequest(BaseModel):
     """Question submission payload."""
 
     question: str = Field(min_length=1, max_length=4000)
+    language: str | None = Field(default=None, pattern=r"^(en|hi|kn|ta|te|ml|mr|bn|gu|pa)$")
 
 
 class SubscribeRequest(BaseModel):

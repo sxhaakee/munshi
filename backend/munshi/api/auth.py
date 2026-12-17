@@ -75,6 +75,11 @@ def login(
     state: StateDep,
 ) -> TokenResponse:
     """Verify user credentials and issue a Bearer JWT."""
+    if not state.check_rate_limit(f"login:{req.email}"):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many sign-in attempts. Wait a minute and try again.",
+        )
     user = db.execute(sa.select(User).where(User.email == req.email)).scalar_one_or_none()
     if user is None or not bcrypt.checkpw(
         req.password.encode("utf-8"), user.password_hash.encode("utf-8")

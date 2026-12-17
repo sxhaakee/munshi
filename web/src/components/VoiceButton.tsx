@@ -2,6 +2,7 @@
 
 import { useRef, useState, useSyncExternalStore } from "react";
 import { transcribeVoice } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 
 const noop = () => () => {};
 
@@ -15,6 +16,7 @@ export function VoiceButton({ onText, disabled }: { onText: (text: string) => vo
     () => typeof window !== "undefined" && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined",
     () => false,
   );
+  const { t } = useT();
   const [state, setState] = useState<"idle" | "recording" | "working">("idle");
   const [error, setError] = useState<string | null>(null);
   const recRef = useRef<MediaRecorder | null>(null);
@@ -38,9 +40,9 @@ export function VoiceButton({ onText, disabled }: { onText: (text: string) => vo
         try {
           const { text } = await transcribeVoice(blob);
           if (text) onText(text);
-          else setError("Didn't catch that. Try again?");
+          else setError(t("composer.voiceEmpty"));
         } catch {
-          setError("Couldn't hear that. Try again?");
+          setError(t("composer.voiceError"));
         } finally {
           setState("idle");
         }
@@ -50,11 +52,11 @@ export function VoiceButton({ onText, disabled }: { onText: (text: string) => vo
       setState("recording");
       timer.current = setTimeout(() => rec.state === "recording" && rec.stop(), 30000); // 30 s max
     } catch {
-      setError("Microphone permission is needed for voice questions.");
+      setError(t("composer.micPermission"));
     }
   }
 
-  const label = state === "recording" ? "Stop and use what I said" : state === "working" ? "Listening…" : "Ask by voice";
+  const label = state === "recording" ? t("composer.voiceStop") : state === "working" ? t("composer.listening") : t("composer.voice");
 
   return (
     <div className="relative">
@@ -64,10 +66,10 @@ export function VoiceButton({ onText, disabled }: { onText: (text: string) => vo
         disabled={disabled || state === "working"}
         aria-label={label}
         title={label}
-        className={`inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[2px] border transition-colors disabled:opacity-50 ${
+        className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-50 ${
           state === "recording"
-            ? "border-sindoor bg-sindoor text-khadi motion-safe:animate-pulse"
-            : "border-zari/60 bg-ivory text-ink hover:border-sindoor hover:text-sindoor"
+            ? "bg-sindoor text-khadi motion-safe:animate-pulse"
+            : "text-ink hover:bg-khadi-deep hover:text-sindoor"
         }`}
       >
         {state === "working" ? (

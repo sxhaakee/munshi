@@ -94,6 +94,21 @@ export function AdminDashboard() {
                   : `${g.verified ?? 0} verified first time · ${g.repaired ?? 0} corrected by the checker · ${g.fallback ?? 0} shown as raw rows · ${g.no_rows ?? 0} with no matching rows`}
               </p>
             </div>
+            <div className="ledger-slip mt-3 px-4 py-4">
+              <p className="text-sm font-semibold text-ink">
+                Feedback, last 30 days: 👍 {stats.feedback_30_days.up} · 👎 {stats.feedback_30_days.down}
+              </p>
+              {stats.disliked_questions.length > 0 && (
+                <>
+                  <p className="mt-2 text-xs text-ink-soft">Questions people disliked the answer to (fix these first):</p>
+                  <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-ink">
+                    {stats.disliked_questions.map((q, i) => (
+                      <li key={i}>{q}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
             <h2 className="font-display mt-10 text-xl font-semibold text-neel">Newest users</h2>
             <p className="mt-1 text-sm text-ink-soft">Write to the first ones personally; their feedback is gold.</p>
             <div className="mt-3 overflow-x-auto border border-ink/60 bg-ivory">

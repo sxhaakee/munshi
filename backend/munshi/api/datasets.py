@@ -15,9 +15,11 @@ from sqlalchemy.orm import Session
 
 from munshi import warehouse
 from munshi.api.deps import CurrentUser, DbSession, StateDep
-from munshi.api.schemas import DatasetResponse
+from munshi.api.schemas import DatasetResponse, GoogleSheetRequest
+from munshi.api.state import AppState
 from munshi.demo_data import make_retail_csvs
-from munshi.models import Dataset
+from munshi.gsheets import SheetImportError, fetch_google_sheet_csv
+from munshi.models import Dataset, User
 from munshi.plans import get_plan
 from munshi.warehouse import TableProfile
 
@@ -106,6 +108,9 @@ async def load_demo_datasets(
     return [_serialize_dataset(ds) for ds in datasets]
 
 
+MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # 20 MB: protects the server's memory on free hosting
+
+
 @router.post("", response_model=DatasetResponse, status_code=status.HTTP_201_CREATED)
 async def upload_dataset(
     file: Annotated[UploadFile, File(...)],
@@ -121,7 +126,36 @@ async def upload_dataset(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Unsupported file type; only .csv and .xlsx are allowed",
         )
+    data = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=status.HTTP_413_CONTENT_TOO_LARGE, detail="File is over 20 MB. Split it or remove extra columns.")
+    return await _ingest_upload(filename, data, current_user, db, state)
 
+
+@router.post("/google-sheet", response_model=DatasetResponse, status_code=status.HTTP_201_CREATED)
+async def import_google_sheet(
+    req: GoogleSheetRequest,
+    current_user: CurrentUser,
+    db: DbSession,
+    state: StateDep,
+) -> DatasetResponse:
+    """Import a Google Sheet shared as "Anyone with the link" (read via its CSV export)."""
+    if not state.check_rate_limit(f"gsheet:{current_user.id}"):
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many imports; try again shortly")
+    try:
+        name, data = await run_in_threadpool(fetch_google_sheet_csv, req.url, MAX_UPLOAD_BYTES)
+    except SheetImportError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return await _ingest_upload(f"{name}.csv", data, current_user, db, state)
+
+
+async def _ingest_upload(
+    filename: str,
+    data: bytes,
+    current_user: User,
+    db: Session,
+    state: AppState,
+) -> DatasetResponse:
     table_name = warehouse.sanitize_table_name(Path(filename).stem)
     plan = get_plan(current_user.plan)
 
@@ -141,7 +175,6 @@ async def upload_dataset(
             detail="Dataset limit reached. Please upgrade your plan.",
         )
 
-    data = await file.read()
     db_path = state.user_db_path(current_user.id)
     try:
         profile = await run_in_threadpool(warehouse.ingest_file, db_path, table_name, filename, data)
@@ -169,7 +202,12 @@ async def upload_dataset(
     db.commit()
     db.refresh(ds)
     state.warehouse_changed(current_user.id)
-    return _serialize_dataset(ds)
+    out = _serialize_dataset(ds)
+    try:
+        out.first_look = await run_in_threadpool(warehouse.first_look, db_path, profile)
+    except Exception:  # noqa: BLE001 - a summary must never fail the upload
+        out.first_look = {"facts": [f"{profile.row_count:,} rows"], "notes": profile.notes, "suggestions": []}
+    return out
 
 
 @router.get("", response_model=list[DatasetResponse])

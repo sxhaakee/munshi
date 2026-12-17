@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n";
 import { useState } from "react";
 
 interface FieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -13,6 +14,7 @@ const inputClass =
 
 /** Ledger-line input: a label above a single inked rule, like writing in the bahi. */
 export function Field({ id, label, hint, type = "text", ...rest }: FieldProps) {
+  const { t } = useT();
   const [shown, setShown] = useState(false);
   const isPassword = type === "password";
 
@@ -33,7 +35,7 @@ export function Field({ id, label, hint, type = "text", ...rest }: FieldProps) {
             className="absolute bottom-2 right-0 px-1 py-0.5 font-mono text-[0.7rem] uppercase tracking-[0.14em] text-ink-soft hover:text-sindoor"
             aria-label={shown ? "Hide password" : "Show password"}
           >
-            {shown ? "Hide" : "Show"}
+            {shown ? t("auth.hide") : t("auth.show")}
           </button>
         )}
       </div>

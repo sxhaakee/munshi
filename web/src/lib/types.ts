@@ -42,6 +42,7 @@ export interface DatasetResponse {
   columns: DatasetColumn[];
   is_demo: boolean;
   created_at: string;
+  first_look?: { facts: string[]; notes: string[]; suggestions: string[]; structured?: FirstLookStructured } | null;
 }
 
 export interface ThreadCreateRequest {
@@ -128,4 +129,13 @@ export interface ValidationErrorItem {
 
 export interface ApiErrorBody {
   detail?: string | ValidationErrorItem[];
+}
+
+/** Language-neutral facts about a fresh upload, phrased by the UI in the user's language. */
+export interface FirstLookStructured {
+  rows: number;
+  range?: { col: string; from: string; to: string };
+  total?: { col: string; value: string };
+  notes: { kind: "dates" | "numbers"; col: string; fmt?: "dmy" | "mdy" | "ymd" }[];
+  suggestions: { kind: "top" | "month" | "by" | "count"; cat?: string; money?: string }[];
 }

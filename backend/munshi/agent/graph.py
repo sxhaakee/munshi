@@ -17,10 +17,11 @@ from langchain_core.embeddings import Embeddings
 from langchain_core.language_models.chat_models import BaseChatModel
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.graph import END, StateGraph
 
 from munshi import grounding, sql_guard, warehouse
-from munshi.agent.prompts import answer_messages, fix_sql_messages, write_sql_messages
+from munshi.agent.prompts import answer_language, answer_messages, fix_sql_messages, write_sql_messages
 from munshi.agent.types import AgentResult, Step
 from munshi.schema_index import SchemaIndex
 from munshi.sql_guard import UnsafeSQL
@@ -29,9 +30,18 @@ from munshi.warehouse import QueryResult, TableProfile
 logger = logging.getLogger(__name__)
 
 _FIXED_FAILURE_ANSWER = (
-    "I couldn't safely run a query to answer that question. "
-    "Please try rephrasing it as a question about your business data."
+    "I tried a few ways but couldn't work that one out from your data, so I won't guess. "
+    "Could you ask it a little differently? For example, name the column or the period: "
+    "\"total sales in September\" or \"top 5 items by amount\"."
 )
+
+
+def make_checkpointer() -> InMemorySaver:
+    """Conversation memory that only deserialises Munshi's own result types."""
+    serde = JsonPlusSerializer(
+        allowed_msgpack_modules=[("munshi.warehouse", "QueryResult"), ("munshi.agent.types", "Step")]
+    )
+    return InMemorySaver(serde=serde)
 _FENCE_RE = re.compile(r"^```(?:json)?\s*\n?(.*?)\n?```\s*$", re.DOTALL | re.IGNORECASE)
 _DATE_STR_RE = re.compile(
     r"^\d{4}-\d{2}(?:-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?)?$"
@@ -52,6 +62,7 @@ class _AgentState(TypedDict):
     error_kind: str | None
     fix_attempts: int
     note: str | None
+    language: str | None
     steps: list[Step]
 
 
@@ -152,7 +163,7 @@ def _format_schema_context(
     return "\n".join(s for s in sections if s)
 
 
-def _initial_state(question: str) -> _AgentState:
+def _initial_state(question: str, language: str | None = None) -> _AgentState:
     return {
         "question": question,
         "history": [],
@@ -166,6 +177,7 @@ def _initial_state(question: str) -> _AgentState:
         "error_kind": None,
         "fix_attempts": 0,
         "note": None,
+        "language": language,
         "steps": [],
     }
 
@@ -191,13 +203,13 @@ class Agent:
         db_path: str | Path,
         checkpointer: BaseCheckpointSaver[Any] | None = None,
         max_rows: int = 1000,
-        max_fix_attempts: int = 1,
+        max_fix_attempts: int = 2,
         on_step: Callable[[Step], None] | None = None,
     ) -> None:
         self._llm = llm
         self._embedder = embedder
         self._db_path = Path(db_path)
-        self._checkpointer = checkpointer if checkpointer is not None else InMemorySaver()
+        self._checkpointer = checkpointer if checkpointer is not None else make_checkpointer()
         self._max_rows = max_rows
         self._max_fix_attempts = max_fix_attempts
         self._on_step = on_step
@@ -232,7 +244,9 @@ class Agent:
 
     def _node_write_sql(self, state: _AgentState) -> dict[str, Any]:
         t0 = time.perf_counter()
-        msgs = write_sql_messages(state["question"], state["schema_context"], state.get("history", []))
+        msgs = write_sql_messages(
+            state["question"], state["schema_context"], state.get("history", []), state.get("language")
+        )
         resp = self._llm.invoke(msgs)
         sql, reply = _parse_sql_json(str(resp.content))
         if sql is None:
@@ -367,13 +381,16 @@ class Agent:
             answer_text = grounding.no_rows_answer(note)
             verify = {"status": "no_rows", "checked": 0}
         else:
-            answer_text = self._draft_answer(question, sql, result, note)
+            language = state.get("language")
+            answer_text = self._draft_answer(question, sql, result, note, language=language)
             check = grounding.verify_answer(answer_text, result, question, note)
             if check.ok:
                 verify = {"status": "verified", "checked": check.checked}
             else:
                 first_unsupported = check.unsupported
-                answer_text = self._draft_answer(question, sql, result, note, unsupported=check.unsupported)
+                answer_text = self._draft_answer(
+                    question, sql, result, note, unsupported=check.unsupported, language=language
+                )
                 check = grounding.verify_answer(answer_text, result, question, note)
                 if check.ok:
                     verify = {"status": "repaired", "checked": check.checked, "removed": first_unsupported}
@@ -403,9 +420,16 @@ class Agent:
         result: QueryResult,
         note: str | None,
         unsupported: list[str] | None = None,
+        language: str | None = None,
     ) -> str:
         msgs = answer_messages(
-            question, sql, result, max_rows_in_prompt=_MAX_ANSWER_ROWS, note=note, unsupported=unsupported
+            question,
+            sql,
+            result,
+            max_rows_in_prompt=_MAX_ANSWER_ROWS,
+            note=note,
+            unsupported=unsupported,
+            language=language,
         )
         return str(self._llm.invoke(msgs).content).strip()
 
@@ -465,16 +489,17 @@ class Agent:
         graph.add_edge("answer", END)
         return graph.compile(checkpointer=self._checkpointer)
 
-    def ask(self, question: str, thread_id: str) -> AgentResult:
+    def ask(self, question: str, thread_id: str, language: str | None = None) -> AgentResult:
         """Run the agent on a question within a thread and return the final AgentResult."""
         config = {"configurable": {"thread_id": thread_id}}
-        final_state = self._graph.invoke(_initial_state(question), config=config)
+        initial = _initial_state(question, answer_language(question, language))
+        final_state = self._graph.invoke(initial, config=config)
         return _to_agent_result(final_state)
 
-    def stream(self, question: str, thread_id: str) -> Iterator[dict[str, Any]]:
+    def stream(self, question: str, thread_id: str, language: str | None = None) -> Iterator[dict[str, Any]]:
         """Stream step events as nodes finish, followed by a final result event."""
         config = {"configurable": {"thread_id": thread_id}}
-        initial = _initial_state(question)
+        initial = _initial_state(question, answer_language(question, language))
         seen = 0  # a node may add more than one step (answer + verify)
         for chunk in self._graph.stream(initial, config=config, stream_mode="updates"):
             if not isinstance(chunk, dict):

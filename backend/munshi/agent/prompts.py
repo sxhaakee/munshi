@@ -70,8 +70,7 @@ _ANSWER_SYSTEM_PROMPT = (
     "- Never mention SQL, queries, tables, columns or ids; the user sees those separately.\n\n"
     "Money is in Indian rupees: use ₹ with Indian digit grouping (₹68,730; ₹3,24,500) and lakh/crore for big "
     "totals (₹3.24 lakh, ₹1.2 crore). Never use $ unless the data says dollars. Use product, store, city and "
-    "customer names rather than ids. Reply in the same language and script the user wrote in, but always write "
-    "numbers with Western digits (0-9)."
+    "customer names rather than ids. Write numbers with Western digits (0-9). Never nest bold markers."
 )
 
 
@@ -87,15 +86,43 @@ def _history_messages(history: list[dict[str, str]], limit: int = 6) -> list[Bas
     return msgs
 
 
+LANGUAGE_NAMES = {
+    "en": "English", "hi": "Hindi", "kn": "Kannada", "ta": "Tamil", "te": "Telugu", "ml": "Malayalam",
+    "mr": "Marathi", "bn": "Bengali", "gu": "Gujarati", "pa": "Punjabi",
+}
+_SCRIPTS = (
+    ("\u0c80", "\u0cff", "kn"), ("\u0b80", "\u0bff", "ta"), ("\u0c00", "\u0c7f", "te"), ("\u0d00", "\u0d7f", "ml"),
+    ("\u0980", "\u09ff", "bn"), ("\u0a80", "\u0aff", "gu"), ("\u0a00", "\u0a7f", "pa"), ("\u0900", "\u097f", "hi"),
+)
+
+
+def answer_language(question: str, preferred: str | None) -> str | None:
+    """Language the reply must be written in: the user's setting, else the script they typed in.
+    None means 'mirror the question' (English, or Hinglish written in Latin letters)."""
+    if preferred and preferred != "en" and preferred in LANGUAGE_NAMES:
+        return LANGUAGE_NAMES[preferred]
+    for lo, hi, code in _SCRIPTS:
+        if any(lo <= ch <= hi for ch in question):
+            return "Marathi" if code == "hi" and preferred == "mr" else LANGUAGE_NAMES[code]
+    return None
+
+
+def _language_line(language: str | None) -> str:
+    if not language:
+        return "Reply in the same language and style the user wrote in (English, or Hinglish in Latin letters)."
+    return f"Write every word of the reply in {language}, in its own script. Keep numbers in Western digits (0-9)."
+
+
 def write_sql_messages(
     question: str,
     schema_context: str,
     history: list[dict[str, str]],
+    language: str | None = None,
 ) -> list[BaseMessage]:
     """Build chat messages for generating initial SQL or a non-data reply."""
-    messages: list[BaseMessage] = [
-        SystemMessage(content=_SQL_SYSTEM_PROMPT.format(schema_context=schema_context, today=datetime.date.today().isoformat())),
-    ]
+    system = _SQL_SYSTEM_PROMPT.format(schema_context=schema_context, today=datetime.date.today().isoformat())
+    system += "\n\nLanguage for \"reply\" and \"note\": " + _language_line(language)
+    messages: list[BaseMessage] = [SystemMessage(content=system)]
     messages.extend(_history_messages(history))
     messages.append(HumanMessage(content=question))
     return messages
@@ -127,6 +154,7 @@ def answer_messages(
     max_rows_in_prompt: int = 50,
     note: str | None = None,
     unsupported: list[str] | None = None,
+    language: str | None = None,
 ) -> list[BaseMessage]:
     """Build chat messages for summarizing query results into a natural-language answer.
 
@@ -146,7 +174,11 @@ def answer_messages(
         f"Query result (JSON):\n{json.dumps(payload, default=str)}"
     )
     if note:
-        user_content += f"\n\nAssumption used for this query (mention it briefly in your answer): {note}"
+        user_content += (
+            f"\n\nAssumption used for this query: {note}\n(The user already sees this assumption next to the "
+            "answer; do not repeat or restate it.)"
+        )
+    user_content += "\n\n" + _language_line(language)
     if unsupported:
         user_content += (
             "\n\nYour previous draft used these figures or names that are NOT in the query result: "

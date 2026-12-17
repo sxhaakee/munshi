@@ -211,7 +211,7 @@ async def ask_thread(
     def _run_agent() -> tuple[dict[str, Any], float]:
         t0 = time.perf_counter()
         agent = state.get_agent(current_user.id)
-        result = agent.ask(req.question, thread_id=thread_id)
+        result = agent.ask(req.question, thread_id=thread_id, language=req.language)
         return result.to_dict(), time.perf_counter() - t0
 
     result_dict, elapsed = await run_in_threadpool(_run_agent)
@@ -250,7 +250,7 @@ async def ask_thread_stream(
         try:
             t0 = time.perf_counter()
             agent = state.get_agent(user_id)
-            for item in agent.stream(req.question, thread_id=thread_id):
+            for item in agent.stream(req.question, thread_id=thread_id, language=req.language):
                 loop.call_soon_threadsafe(queue.put_nowait, ("item", item))
             elapsed = time.perf_counter() - t0
             loop.call_soon_threadsafe(queue.put_nowait, ("done", elapsed))

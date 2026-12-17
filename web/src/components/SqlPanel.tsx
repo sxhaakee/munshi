@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/lib/i18n";
 
 interface SqlPanelProps {
   sql: string;
 }
 
 export function SqlPanel({ sql }: SqlPanelProps) {
+  const { t } = useT();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -39,7 +41,8 @@ export function SqlPanel({ sql }: SqlPanelProps) {
           >
             <path d="M9 18l6-6-6-6" />
           </svg>
-          <span>SQL</span>
+          <span>{t("answer.howCalculated")}</span>
+          <span className="font-mono text-[10px] uppercase tracking-wider text-ink-soft">SQL</span>
         </button>
 
         <button
@@ -47,7 +50,7 @@ export function SqlPanel({ sql }: SqlPanelProps) {
           onClick={handleCopy}
           className="rounded-[2px] border border-zari/45 bg-khadi/60 px-2.5 py-1 text-xs font-medium text-ink-soft transition-colors hover:border-sindoor hover:text-ink"
         >
-          {copied ? "Copied" : "Copy"}
+          {copied ? t("answer.copied") : t("answer.copy")}
         </button>
       </div>
 

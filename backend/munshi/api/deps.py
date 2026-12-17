@@ -7,13 +7,14 @@ from collections.abc import Iterator
 from typing import Annotated
 
 import jwt
+import sqlalchemy as sa
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from munshi.api.state import AppState
 from munshi.config import Settings
-from munshi.models import User
+from munshi.models import PasswordReset, User
 
 _bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -79,6 +80,14 @@ def get_current_user(
     user = db.get(User, user_id)
     if user is None:
         raise unauth
+    # a password reset signs out every session issued before it
+    reset_at = db.execute(
+        sa.select(sa.func.max(PasswordReset.used_at)).where(PasswordReset.user_id == user.id)
+    ).scalar_one_or_none()
+    if reset_at is not None:
+        reset_ts = (reset_at if reset_at.tzinfo else reset_at.replace(tzinfo=datetime.UTC)).timestamp()
+        if float(payload.get("iat", 0)) < int(reset_ts):
+            raise unauth
     return user
 
 
