@@ -2,7 +2,7 @@
 
 Munshi (Hindi/Urdu for a business bookkeeper) turns messy spreadsheets, bill photos, and Google Sheets into code-checked rupee figures and charts for Indian small businesses.
 
-Live: [https://munshi.shop](https://munshi.shop) · Product review: [docs/PRODUCT-REVIEW.md](docs/PRODUCT-REVIEW.md) · Launch kit: [marketing/LAUNCH-KIT.md](marketing/LAUNCH-KIT.md) · Made in India by [Mohammed Shakeeb](https://shakeebportfolio.vercel.app)
+Live: [https://munshi.shop](https://munshi.shop) · Made in India by [Mohammed Shakeeb](https://shakeebportfolio.vercel.app)
 
 ![Munshi landing page: Munshi ji at his ledger in a kirana shop](docs/screenshots/hero.jpg)
 
@@ -40,7 +40,7 @@ Built for Indian shop data, it handles Hinglish headers, bill photos, and 10 Ind
 
 ### How it compares
 
-*Competitor pricing and limits reflect December 2026 web research in [docs/PRODUCT-REVIEW.md](docs/PRODUCT-REVIEW.md).*
+*Competitor pricing and limits are from public sources as of December 2026; figures vary by source.*
 
 | Tool | Free to use | Indian languages | Checks every number | Customer data hidden from AI | Price |
 |---|---|---|---|---|---|

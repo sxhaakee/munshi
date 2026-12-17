@@ -15,3 +15,7 @@ video/promo/hf/stage/
 video/promo/out/
 video/brand/out/
 video/brand/out-face/
+
+# internal: founder review and go-to-market plans stay off the public repo
+marketing/
+docs/PRODUCT-REVIEW.md
