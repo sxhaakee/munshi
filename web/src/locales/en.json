@@ -160,5 +160,7 @@
   "first.sugTop": "Top 5 {cat} by {money}",
   "first.sugMonth": "{money} by month",
   "first.sugBy": "{money} by {cat}",
-  "first.sugCount": "How many rows for each {cat}?"
+  "first.sugCount": "How many rows for each {cat}?",
+  "err.retryPhoto": "Try another photo",
+  "err.retryFile": "Choose another file"
 }

@@ -160,5 +160,7 @@
   "first.sugTop": "{money} அடிப்படையில் டாப் 5 {cat}",
   "first.sugMonth": "மாத வாரியான {money}",
   "first.sugBy": "{cat} அடிப்படையில் {money}",
-  "first.sugCount": "ஒவ்வொரு {cat}-க்கும் எத்தனை வரிசைகள்?"
+  "first.sugCount": "ஒவ்வொரு {cat}-க்கும் எத்தனை வரிசைகள்?",
+  "err.retryPhoto": "வேறு போட்டோ போடுங்கள்",
+  "err.retryFile": "வேறு ஃபைல் தேர்ந்தெடுங்கள்"
 }

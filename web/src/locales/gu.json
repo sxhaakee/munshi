@@ -160,5 +160,7 @@
   "first.sugTop": "{money} મુજબ ટોપ 5 {cat}",
   "first.sugMonth": "મહિના મુજબ {money}",
   "first.sugBy": "{cat} મુજબ {money}",
-  "first.sugCount": "દરેક {cat} માટે કેટલી હરોળ છે?"
+  "first.sugCount": "દરેક {cat} માટે કેટલી હરોળ છે?",
+  "err.retryPhoto": "બીજો ફોટો મૂકો",
+  "err.retryFile": "બીજી ફાઇલ પસંદ કરો"
 }

@@ -160,5 +160,7 @@
   "first.sugTop": "{money} नुसार टॉप 5 {cat}",
   "first.sugMonth": "महिन्यानुसार {money}",
   "first.sugBy": "{cat} नुसार {money}",
-  "first.sugCount": "प्रत्येक {cat} साठी किती ओळी आहेत?"
+  "first.sugCount": "प्रत्येक {cat} साठी किती ओळी आहेत?",
+  "err.retryPhoto": "दुसरा फोटो टाका",
+  "err.retryFile": "दुसरी फाइल निवडा"
 }

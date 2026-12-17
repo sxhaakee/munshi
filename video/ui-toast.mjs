@@ -1,0 +1,22 @@
+// Pick a non-bill photo in the workspace and screenshot the error near the question box.
+import {openBrowser} from '@remotion/renderer'; import fs from 'node:fs';
+const [origin, image, out, w, h, mob] = process.argv.slice(2);
+const b = await openBrowser('chrome', {});
+const p = await b.newPage({context: () => null, logLevel: 'error', indent: false, pageIndex: 0, onBrowserLog: null, onLog: () => {}});
+const c = p._client(); const send = async (m, a) => { const r = await c.send(m, a); return r.value ?? r; };
+const js = async (e) => (await send('Runtime.evaluate', {expression: e, returnByValue: true, awaitPromise: true})).result?.value;
+await send('Emulation.setDeviceMetricsOverride', {width: +w, height: +h, deviceScaleFactor: 1, mobile: mob === '1'});
+await p.goto({url: origin + '/favicon.ico', timeout: 30000, options: {waitUntil: 'load'}});
+await js(`localStorage.setItem('munshi_token', ${JSON.stringify(process.env.TOKEN)}); localStorage.setItem('munshi_lang','en')`);
+await p.goto({url: origin + '/app', timeout: 40000, options: {waitUntil: 'load'}});
+for (let i = 0; i < 40 && !(await js('!!document.querySelector("textarea")')); i++) await new Promise((r) => setTimeout(r, 500));
+const {root} = await send('DOM.getDocument', {depth: -1});
+const {nodeId} = await send('DOM.querySelector', {nodeId: root.nodeId, selector: 'input[type=file][accept^="image"]'});
+await send('DOM.setFileInputFiles', {nodeId, files: [image]});
+await new Promise((r) => setTimeout(r, 1200));
+let r = await send('Page.captureScreenshot', {format: 'jpeg', quality: 80}); fs.writeFileSync(`${out}-busy.jpg`, Buffer.from(r.data, 'base64'));
+for (let i = 0; i < 90 && !(await js('!!document.querySelector("[role=alert]")')); i++) await new Promise((r) => setTimeout(r, 1000));
+await new Promise((r) => setTimeout(r, 400));
+r = await send('Page.captureScreenshot', {format: 'jpeg', quality: 80}); fs.writeFileSync(`${out}-error.jpg`, Buffer.from(r.data, 'base64'));
+console.log('alert text:', await js('document.querySelector("[role=alert]")?.textContent'));
+await b.close({silent: true}); process.exit(0);

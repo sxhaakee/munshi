@@ -160,5 +160,7 @@
   "first.sugTop": "{money} के हिसाब से टॉप 5 {cat}",
   "first.sugMonth": "महीने के हिसाब से {money}",
   "first.sugBy": "{cat} के हिसाब से {money}",
-  "first.sugCount": "हर {cat} की कितनी लाइनें हैं?"
+  "first.sugCount": "हर {cat} की कितनी लाइनें हैं?",
+  "err.retryPhoto": "दूसरी फोटो लें",
+  "err.retryFile": "दूसरी फ़ाइल चुनें"
 }

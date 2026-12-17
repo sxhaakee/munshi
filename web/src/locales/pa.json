@@ -160,5 +160,7 @@
   "first.sugTop": "{money} ਦੇ ਹਿਸਾਬ ਨਾਲ ਟੌਪ 5 {cat}",
   "first.sugMonth": "ਮਹੀਨੇ ਦੇ ਹਿਸਾਬ ਨਾਲ {money}",
   "first.sugBy": "{cat} ਦੇ ਹਿਸਾਬ ਨਾਲ {money}",
-  "first.sugCount": "ਹਰ {cat} ਦੀਆਂ ਕਿੰਨੀਆਂ ਲਾਈਨਾਂ ਹਨ?"
+  "first.sugCount": "ਹਰ {cat} ਦੀਆਂ ਕਿੰਨੀਆਂ ਲਾਈਨਾਂ ਹਨ?",
+  "err.retryPhoto": "ਕੋਈ ਹੋਰ ਫੋਟੋ ਪਾਓ",
+  "err.retryFile": "ਕੋਈ ਹੋਰ ਫਾਈਲ ਚੁਣੋ"
 }

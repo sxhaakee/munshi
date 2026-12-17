@@ -160,5 +160,7 @@
   "first.sugTop": "{money} অনুযায়ী সেরা 5টি {cat}",
   "first.sugMonth": "মাস অনুযায়ী {money}",
   "first.sugBy": "{cat} অনুযায়ী {money}",
-  "first.sugCount": "প্রতিটি {cat}-এর কয়টি সারি আছে?"
+  "first.sugCount": "প্রতিটি {cat}-এর কয়টি সারি আছে?",
+  "err.retryPhoto": "অন্য ছবি দিন",
+  "err.retryFile": "অন্য ফাইল বেছে নিন"
 }

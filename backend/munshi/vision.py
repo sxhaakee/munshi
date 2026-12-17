@@ -209,10 +209,17 @@ def extract_table(settings: Settings, image: bytes, mime: str) -> Extraction:
 
     columns = [str(c).strip() or f"column_{i + 1}" for i, c in enumerate(data.get("columns") or [])]
     if not columns:
-        raise VisionError("I couldn't find a table in that photo. Try a straight, well-lit photo of one page.")
+        raise VisionError(
+            "This photo doesn't look like a bill or register, so there's nothing to read. "
+            "Try a straight, well-lit photo of one bill, invoice or ledger page."
+        )
     width = len(columns)
     rows = [[("" if c is None else str(c)).strip() for c in (r + [""] * width)[:width]] for r in data.get("rows") or [] if isinstance(r, list)]
     rows = [r for r in rows if any(r)]
+    if not rows:
+        raise VisionError(
+            "I could see headings but no rows to read. Try a closer, straighter photo of the page."
+        )
     warnings, checks = audit(columns, rows, data.get("printed_totals") or [])
     warnings = [f"Couldn't read: {u}" for u in (data.get("unreadable") or []) if str(u).strip()] + warnings
     title = str(data.get("title") or "photo_table").strip()[:60]

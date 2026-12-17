@@ -4,6 +4,8 @@ Munshi (Hindi/Urdu for a business bookkeeper) turns messy spreadsheets, bill pho
 
 Live: [https://munshi.shop](https://munshi.shop) · Product review: [docs/PRODUCT-REVIEW.md](docs/PRODUCT-REVIEW.md) · Launch kit: [marketing/LAUNCH-KIT.md](marketing/LAUNCH-KIT.md) · Made in India by [Mohammed Shakeeb](https://shakeebportfolio.vercel.app)
 
+![Munshi landing page: Munshi ji at his ledger in a kirana shop](docs/screenshots/hero.jpg)
+
 ## Product brief
 
 Every number in a Munshi answer is checked by code against your actual data before you see it, and if it cannot be verified, Munshi shows the raw rows instead.
@@ -20,6 +22,12 @@ Built for Indian shop data, it handles Hinglish headers, bill photos, and 10 Ind
 - **Every figure code-checked:** Code verifies every rupee number against the query result and falls back to raw rows if verification fails.
 - **Copy, CSV, and feedback:** Copy answers, download Excel-ready CSVs (preserving `₹` and Indic text), and rate answers with 👍/👎 buttons sent to `/admin`.
 - **Installable phone app (PWA):** Installs with Munshi ji's face icon via one-tap install on Android/desktop or `Share → Add to Home Screen` on iPhone, with `Ask`/`Upload` shortcuts and an offline page.
+
+![A checked answer: top 5 items with every figure verified, a ₹ chart, copy, CSV, feedback and follow-ups](docs/screenshots/answer.jpg)
+
+*On a phone, in Kannada: First look after an upload, the answer with its chart and follow-ups, and a friendly error when a photo isn't a bill.*
+
+![Munshi on a phone in Kannada, and an error shown above the question box](docs/screenshots/phone.jpg)
 
 ### Tested end to end
 
@@ -57,7 +65,6 @@ File uploads are capped at 20 MB, and `/docs`, `/openapi.json`, and `/metrics` a
 
 ## How it works (technical)
 
-![Chat with streamed agent steps, answer and chart](docs/screenshots/chat-bar.jpg)
 
 ### Why it's trustworthy
 
@@ -76,7 +83,7 @@ File uploads are capped at 20 MB, and `/docs`, `/openapi.json`, and `/metrics` a
 - **Google Sheets import:** Imports sheets directly from Google hosts only and shows sharing instructions for private sheets.
 - **Model fallbacks & free-tier hosting:** Uses Groq model fallbacks when free-tier rate limits trigger, and mirrors data to Supabase Storage for free hosting.
 
-![Self-correcting query and line chart](docs/screenshots/self-correct-line.jpg)
+![First look after uploading a messy kirana sheet: dates and ₹ amounts read correctly, with suggested questions](docs/screenshots/first-look.jpg)
 
 ### Stack
 

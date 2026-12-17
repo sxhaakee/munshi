@@ -160,5 +160,7 @@
   "first.sugTop": "{money} ಪ್ರಕಾರ ಟಾಪ್ 5 {cat}",
   "first.sugMonth": "ತಿಂಗಳವಾರು {money}",
   "first.sugBy": "{cat} ಪ್ರಕಾರ {money}",
-  "first.sugCount": "ಪ್ರತಿ {cat} ಗೆ ಎಷ್ಟು ಸಾಲುಗಳಿವೆ?"
+  "first.sugCount": "ಪ್ರತಿ {cat} ಗೆ ಎಷ್ಟು ಸಾಲುಗಳಿವೆ?",
+  "err.retryPhoto": "ಬೇರೆ ಫೋಟೋ ಹಾಕಿ",
+  "err.retryFile": "ಬೇರೆ ಫೈಲ್ ಆರಿಸಿ"
 }

@@ -55,6 +55,7 @@ export function WorkspaceClient() {
 
   const [questionInput, setQuestionInput] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
+  const [retry, setRetry] = useState<AttachAction | null>(null);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [upgradeModalMessage, setUpgradeModalMessage] = useState<string | null>(null);
   const [firstLook, setFirstLook] = useState<FirstLook | null>(null);
@@ -188,7 +189,10 @@ export function WorkspaceClient() {
       afterUpload(await uploadDataset(file));
       await refreshMeAndDatasets();
     } catch (err) {
-      if (!handleLimit(err)) setNotice(errText(err, t("err.upload")));
+      if (!handleLimit(err)) {
+        setNotice(errText(err, t("err.upload")));
+        setRetry("sheet");
+      }
     } finally {
       setBusyData(null);
     }
@@ -206,6 +210,7 @@ export function WorkspaceClient() {
       setMobileSidebarOpen(false);
     } catch (err) {
       setNotice(errText(err, t("err.photo")));
+      setRetry("photo");
     } finally {
       setBusyData(null);
     }
@@ -255,7 +260,16 @@ export function WorkspaceClient() {
     }
   }
 
+  // errors near the question box fade after 10 s; progress stays until done
+  useEffect(() => {
+    if (!notice) return;
+    const id = setTimeout(() => setNotice(null), 10000);
+    return () => clearTimeout(id);
+  }, [notice]);
+
   function attach(action: AttachAction) {
+    setNotice(null);
+    setRetry(null);
     if (action === "sheet") fileInputRef.current?.click();
     else if (action === "photo") photoInputRef.current?.click();
     else if (action === "gsheet") {
@@ -510,11 +524,6 @@ export function WorkspaceClient() {
         <main className="flex min-w-0 flex-1 flex-col">
           <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
             <div className="mx-auto max-w-3xl space-y-8">
-              {(notice || dataBusyLabel) && (
-                <div role="status" className={`rounded-[6px] px-4 py-3 text-sm ${notice ? "border border-sindoor/35 bg-sindoor/[0.07] text-sindoor-deep" : "border border-zari/50 bg-ivory text-ink-soft"}`}>
-                  {notice ?? dataBusyLabel}
-                </div>
-              )}
 
               {loadingMessages ? (
                 <div className="flex justify-center py-16">
@@ -533,7 +542,36 @@ export function WorkspaceClient() {
             </div>
           </div>
 
-          <div className="shrink-0 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-8 sm:pb-4">
+          <div className="relative shrink-0 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-8 sm:pb-4">
+            {(notice || dataBusyLabel) && (
+              <div className="pointer-events-none absolute inset-x-3 bottom-full z-20 sm:inset-x-8">
+                <div
+                  role={notice ? "alert" : "status"}
+                  className={`pointer-events-auto mx-auto mb-2 flex max-w-3xl items-start gap-3 rounded-[12px] border px-4 py-3 text-sm shadow-[0_12px_28px_-16px_rgba(31,26,23,0.5)] motion-safe:animate-[toast-in_.25s_ease-out] ${
+                    notice ? "border-sindoor/40 bg-[#FFF4F0] text-sindoor-deep" : "border-zari/60 bg-ivory text-ink"
+                  }`}
+                >
+                  {notice ? (
+                    <span aria-hidden="true" className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sindoor text-xs font-bold text-khadi">!</span>
+                  ) : (
+                    <span aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 rounded-full border-2 border-mor/30 border-t-mor motion-safe:animate-spin" />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="leading-5">{notice ?? dataBusyLabel}</p>
+                    {notice && retry && (
+                      <button type="button" onClick={() => attach(retry)} className="mt-2 rounded-full border border-sindoor/50 bg-ivory px-3 py-1 text-xs font-semibold text-sindoor-deep hover:bg-sindoor hover:text-khadi">
+                        {retry === "photo" ? t("err.retryPhoto") : t("err.retryFile")}
+                      </button>
+                    )}
+                  </div>
+                  {notice && (
+                    <button type="button" onClick={() => setNotice(null)} aria-label={t("photo.cancel")} className="-mr-1 shrink-0 px-1 text-base leading-5 opacity-70 hover:opacity-100">
+                      ×
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
             <Composer value={questionInput} onChange={setQuestionInput} onSubmit={() => void submitQuestion(questionInput)} onAttach={attach} busy={streaming} />
           </div>
         </main>

@@ -160,5 +160,7 @@
   "first.sugTop": "{money} ప్రకారం టాప్ 5 {cat}",
   "first.sugMonth": "నెలవారీ {money}",
   "first.sugBy": "{cat} ప్రకారం {money}",
-  "first.sugCount": "ప్రతి {cat} కు ఎన్ని వరుసలు ఉన్నాయి?"
+  "first.sugCount": "ప్రతి {cat} కు ఎన్ని వరుసలు ఉన్నాయి?",
+  "err.retryPhoto": "వేరే ఫోటో పెట్టండి",
+  "err.retryFile": "వేరే ఫైల్ ఎంచుకోండి"
 }
