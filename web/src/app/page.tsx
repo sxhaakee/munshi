@@ -14,6 +14,7 @@ import {
 } from "@/components/landing/BelowFoldIslands";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { Masthead } from "@/components/landing/Masthead";
+import { ScrollMotion } from "@/components/landing/ScrollMotion";
 import { SITE } from "@/lib/site";
 
 const JSON_LD = {
@@ -69,6 +70,7 @@ export default function HomePage() {
       />
 
       <Masthead />
+      <ScrollMotion />
 
       <main className="flex-1">
         <HeroSection />

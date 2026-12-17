@@ -161,13 +161,14 @@ export function HowItWorks() {
             alt="Munshi ji points at the three steps with his pen"
             say="Bas teen kadam!"
             from="left"
+            parallax={0.08}
             className="w-44 shrink-0 sm:w-56"
           />
           <div className="max-w-2xl pb-2">
             <span className="eyebrow">
               How it works
             </span>
-            <h2 className="font-display mt-2.5 text-3xl font-semibold tracking-tight text-neel sm:text-4xl">
+            <h2 data-motion="heading" className="font-display mt-2.5 text-3xl font-semibold tracking-tight text-neel sm:text-4xl">
               From spreadsheet to verified answer in three steps.
             </h2>
           </div>

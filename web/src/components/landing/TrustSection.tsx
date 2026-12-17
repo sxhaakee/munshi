@@ -72,10 +72,10 @@ export function TrustSection() {
           <span className="eyebrow">
             Trust &amp; Guardrails
           </span>
-          <h2 className="font-display mt-2.5 text-3xl font-semibold tracking-tight text-neel sm:text-4xl">
+          <h2 data-motion="heading" className="font-display mt-2.5 text-3xl font-semibold tracking-tight text-neel sm:text-4xl">
             Do taale, ek chaabi nahi.
           </h2>
-          <p className="font-devanagari mt-2 text-xl text-sindoor">
+          <p data-motion="rise" data-motion-delay="0.15" className="font-devanagari mt-2 text-xl text-sindoor">
             दो ताले, एक चाबी नहीं।
           </p>
           <p className="mt-3 text-base leading-7 text-ink-soft">
@@ -102,7 +102,7 @@ export function TrustSection() {
             <p className="absolute left-2 top-0 z-10 -rotate-2 border border-ink/80 bg-ivory px-3 py-1.5 font-display text-base italic text-neel shadow-[0_12px_24px_-16px_rgba(31,26,23,0.35)]">
               “Chaabi sirf aapke paas.”
             </p>
-            <div className="relative w-full overflow-hidden rounded-t-[999px] border border-ink/70 bg-[radial-gradient(ellipse_at_50%_35%,#FFF6E4_0%,#F3E4C6_60%,#EAD6AF_100%)] px-4 pt-16">
+            <div data-motion="wipe" className="relative w-full overflow-hidden rounded-t-[999px] border border-ink/70 bg-[radial-gradient(ellipse_at_50%_35%,#FFF6E4_0%,#F3E4C6_60%,#EAD6AF_100%)] px-4 pt-16">
               <div className="flex justify-center">
                 <MunshiJi pose="keys" alt="Munshi ji holds up two brass keys" className="w-64 translate-y-2 sm:w-72" />
               </div>

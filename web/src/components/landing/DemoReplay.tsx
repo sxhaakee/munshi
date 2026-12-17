@@ -101,10 +101,10 @@ export function DemoReplay() {
           <span className="eyebrow">
             Inside the workspace
           </span>
-          <h2 className="font-display mt-2.5 text-3xl font-semibold tracking-tight text-neel sm:text-4xl">
+          <h2 data-motion="heading" className="font-display mt-2.5 text-3xl font-semibold tracking-tight text-neel sm:text-4xl">
             Every answer shows its working.
           </h2>
-          <p className="mt-3 text-base text-ink-soft">
+          <p data-motion="rise" data-motion-delay="0.15" className="mt-3 text-base text-ink-soft">
             A live replay of how Munshi traces each step, charts your sheet, and
             exposes the read-only SQL underneath.
           </p>

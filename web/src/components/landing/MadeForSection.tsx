@@ -139,6 +139,7 @@ export function MadeForSection() {
             pose="namaste"
             alt="Munshi ji greets you with a namaste"
             say="Namaste! Main hoon aapka Munshi."
+            parallax={0.1}
             className="w-24 sm:w-40 lg:w-48"
           />
         </div>
@@ -147,7 +148,7 @@ export function MadeForSection() {
           <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="eyebrow">Made for</p>
-              <h2 className="font-display mt-1 text-2xl font-semibold tracking-tight text-neel sm:text-3xl">
+              <h2 data-motion="heading" className="font-display mt-1 text-2xl font-semibold tracking-tight text-neel sm:text-3xl">
                 From neighbourhood kirana to multi-city distribution.
               </h2>
             </div>

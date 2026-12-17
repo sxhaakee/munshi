@@ -87,10 +87,10 @@ export function LandingPricing() {
           <span className="eyebrow">
             Pricing
           </span>
-          <h2 className="font-display mt-2.5 text-3xl font-semibold tracking-tight text-neel sm:text-4xl">
+          <h2 data-motion="heading" className="font-display mt-2.5 text-3xl font-semibold tracking-tight text-neel sm:text-4xl">
             Simple, predictable pricing in INR.
           </h2>
-          <p className="mt-3 text-base text-ink-soft">
+          <p data-motion="rise" data-motion-delay="0.15" className="mt-3 text-base text-ink-soft">
             Start free with 50 questions a month. Upgrade when your team needs more
             volume and larger sheets.
             {isLive ? " Live plan rates loaded from Munshi." : ""}
@@ -101,6 +101,7 @@ export function LandingPricing() {
           alt="Munshi ji presses a red rubber stamp"
           say="Pro pe shubh mohar!"
           bubbleSide="left"
+          parallax={0.08}
           className="mt-16 w-52 self-center sm:w-60 md:mt-0 md:self-end"
         />
         </div>
@@ -110,11 +111,7 @@ export function LandingPricing() {
           className="mt-10 grid gap-6 md:grid-cols-3"
         >
           {plans.map((plan) => (
-            <LedgerPricingCard
-              key={plan.id}
-              plan={plan}
-              highlighted={plan.id === "pro"}
-            />
+            <LedgerPricingCard key={plan.id} plan={plan} highlighted={plan.id === "pro"} />
           ))}
         </div>
       </div>

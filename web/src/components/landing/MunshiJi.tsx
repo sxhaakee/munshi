@@ -28,11 +28,13 @@ type Props = {
   className?: string;
   /** Direction he enters from. */
   from?: "below" | "left" | "right";
+  /** Scroll-linked drift (fraction of his height), handled by ScrollMotion; 0 = none. */
+  parallax?: number;
   /** Called with the timeline position when the entrance finishes (to sync other effects). */
   onEntered?: () => void;
 };
 
-export function MunshiJi({ pose, alt, say, bubbleSide = "right", className = "w-48", from = "below", onEntered }: Props) {
+export function MunshiJi({ pose, alt, say, bubbleSide = "right", className = "w-48", from = "below", onEntered, parallax = 0 }: Props) {
   const scopeRef = useRef<HTMLDivElement>(null);
   const p = POSES[pose];
 
@@ -75,7 +77,7 @@ export function MunshiJi({ pose, alt, say, bubbleSide = "right", className = "w-
   );
 
   return (
-    <div ref={scopeRef} className={`relative ${className}`}>
+    <div ref={scopeRef} data-parallax={parallax || undefined} className={`relative ${className}`}>
       {say && (
         <div
           data-bubble

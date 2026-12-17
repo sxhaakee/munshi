@@ -419,7 +419,7 @@ export function EkDinEkDukaan() {
           Ek din, ek dukaan ·{" "}
           <span className="font-devanagari text-sm tracking-normal">एक दिन, एक दुकान</span>
         </span>
-        <h2 className="font-display mt-2 text-3xl font-semibold tracking-tight text-neel">
+        <h2 data-motion="heading" className="font-display mt-2 text-3xl font-semibold tracking-tight text-neel">
           One day, one shop.
         </h2>
       </div>

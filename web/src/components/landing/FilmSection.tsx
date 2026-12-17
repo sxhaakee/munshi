@@ -61,14 +61,14 @@ export function FilmSection() {
     <section aria-labelledby="film-heading" className="px-5 py-20 sm:px-6 md:py-28">
       <div className="mx-auto max-w-6xl">
         <p className="eyebrow">51 seconds · इक्यावन सेकंड</p>
-        <h2 id="film-heading" className="font-display mt-3 text-3xl font-semibold tracking-tight text-neel md:text-5xl">
+        <h2 id="film-heading" data-motion="heading" className="font-display mt-3 text-3xl font-semibold tracking-tight text-neel md:text-5xl">
           Watch your munshi work.
         </h2>
-        <p className="mt-3 max-w-xl text-base leading-7 text-ink-soft">
+        <p data-motion="rise" data-motion-delay="0.15" className="mt-3 max-w-xl text-base leading-7 text-ink-soft">
           A question in Hindi, a checked answer with the chart and the SQL, and your customers&apos; personal data kept
           out of sight. Turn the sound on to hear Munshi ji.
         </p>
-        <div className="relative mt-8 overflow-hidden border border-ink/70 bg-ink shadow-[0_24px_48px_-28px_rgba(31,26,23,0.5)]">
+        <div data-motion="zoom" className="relative mt-8 overflow-hidden border border-ink/70 bg-ink shadow-[0_24px_48px_-28px_rgba(31,26,23,0.5)]">
           <div className="relative aspect-video w-full">
             <video
               ref={videoRef}
