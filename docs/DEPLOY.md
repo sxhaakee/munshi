@@ -52,11 +52,14 @@ Delete any parking/old A, AAAA or CNAME records for `@`, `www` and `api`, then a
 DNS takes minutes to a few hours. Vercel and Render issue HTTPS certificates by themselves once they see it.
 
 ## 4. Keep-alive
-Nothing to do: once pushed, `.github/workflows/keepalive.yml` runs every 5 minutes (GitHub → Actions →
-keep-alive shows the runs; **Run workflow** triggers one by hand). GitHub can delay a scheduled run by a few
-minutes, which is still inside Render's 15-minute window. If the repo gets no commits for 60 days GitHub
-disables the schedule and emails you; click **Enable workflow** in the Actions tab.
-Optional backup: a free cron-job.org job hitting the same URL every 5 minutes.
+Nothing to do. The API keeps itself awake: `backend/munshi/keepalive.py` requests its own public `/readyz`
+every 10 minutes (`MUNSHI_KEEPALIVE_URL`, falling back to Render's `RENDER_EXTERNAL_URL`). The request goes
+out through Render's proxy, so it counts as activity, and `/readyz` runs `SELECT 1`, so Supabase doesn't pause.
+One free service running all month uses about 744 of Render's 750 free instance hours.
+
+`.github/workflows/keepalive.yml` is only a backup. GitHub throttles scheduled workflows, so its
+"every 5 minutes" cron really runs every few hours; it still wakes the API after a crash. If the repo gets
+no commits for 60 days GitHub disables it; click **Enable workflow** in the Actions tab.
 
 ## 5. Check it end to end
 Open https://munshi.shop → sign up → load the demo data → ask "which city sold the most?". Then in Render

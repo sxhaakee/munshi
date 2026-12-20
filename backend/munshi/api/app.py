@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 import uuid
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from typing import Any
 
 import structlog
@@ -18,6 +19,7 @@ from munshi.api import admin, auth, billing, datasets, feedback, media, threads
 from munshi.api.state import AppState
 from munshi.config import Settings
 from munshi.db import init_db
+from munshi.keepalive import keepalive_target, run_keepalive
 
 _logging_configured = False
 
@@ -57,9 +59,19 @@ def create_app(
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         init_db(state.engine)
+        keepalive_task: asyncio.Task[None] | None = None
+        target = keepalive_target(resolved_settings)
+        if target:
+            keepalive_task = asyncio.create_task(
+                run_keepalive(target, resolved_settings.keepalive_interval_seconds)
+            )
         try:
             yield
         finally:
+            if keepalive_task:
+                keepalive_task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await keepalive_task
             state.engine.dispose()
 
     prod = resolved_settings.env == "production"

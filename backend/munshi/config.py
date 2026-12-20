@@ -56,6 +56,11 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     # Who may open /admin (JSON list of emails), e.g. MUNSHI_ADMIN_EMAILS='["you@gmail.com"]'
     admin_emails: list[str] = Field(default_factory=list)
+    # Keep-alive: free Render instances sleep after 15 idle minutes, so the API pings its own public
+    # URL. Uses MUNSHI_KEEPALIVE_URL if set, else Render's RENDER_EXTERNAL_URL + /readyz. Off when neither is set.
+    keepalive_url: str | None = None
+    render_external_url: str | None = Field(default=None, validation_alias=AliasChoices("RENDER_EXTERNAL_URL"))
+    keepalive_interval_seconds: int = 600
     # Free Groq models for reading photos of bills/registers and for voice questions
     vision_model: str = "qwen/qwen3.8-27b"
     speech_model: str = "whisper-large-v3-turbo"

@@ -1,5 +1,6 @@
-# Free-tier keep-alive: Render's free API sleeps after 15 idle minutes and Supabase pauses a free
-# project after a week without database activity. /readyz wakes the API and runs SELECT 1.
+# Backup keep-alive. The main one runs inside the API (backend/munshi/keepalive.py pings /readyz every
+# 10 minutes), because GitHub throttles scheduled workflows: this "every 5 minutes" cron actually ran
+# about every 4-5 hours. It still helps to wake the API after a crash and to touch Supabase daily.
 # Free on public repos. GitHub disables schedules after 60 days with no commits: re-enable in the Actions tab.
 name: keep-alive
 on:
