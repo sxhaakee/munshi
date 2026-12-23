@@ -2,20 +2,21 @@ import type { MetadataRoute } from "next";
 import { POSTS } from "@/content/posts";
 import { SITE } from "@/lib/site";
 
+/**
+ * Google uses <lastmod> only while it stays truthful, so bump a page's date when its content really
+ * changes (never `new Date()`), and ignores <priority> and <changefreq>, so those are left out.
+ */
+const PAGES = [
+  { path: "", updated: "2026-12-17" },
+  { path: "/signup", updated: "2026-12-15" },
+  { path: "/login", updated: "2026-12-15" },
+];
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages: MetadataRoute.Sitemap = [
-    { url: SITE.url, changeFrequency: "weekly", priority: 1 },
-    { url: `${SITE.url}/signup`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${SITE.url}/blog`, changeFrequency: "weekly", priority: 0.7 },
-    { url: `${SITE.url}/login`, changeFrequency: "yearly", priority: 0.3 },
-  ];
+  const newestPost = POSTS.map((p) => p.date).sort().at(-1);
   return [
-    ...pages,
-    ...POSTS.map((p) => ({
-      url: `${SITE.url}/blog/${p.slug}`,
-      lastModified: new Date(p.date),
-      changeFrequency: "monthly" as const,
-      priority: 0.6,
-    })),
+    ...PAGES.map((p) => ({ url: `${SITE.url}${p.path}`, lastModified: p.updated })),
+    { url: `${SITE.url}/blog`, lastModified: newestPost },
+    ...POSTS.map((p) => ({ url: `${SITE.url}/blog/${p.slug}`, lastModified: p.date })),
   ];
 }
