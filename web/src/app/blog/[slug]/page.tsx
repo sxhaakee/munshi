@@ -17,22 +17,39 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
     title: post.title,
     description: post.description,
     alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: { type: "article", title: post.title, description: post.description, publishedTime: post.date, authors: [SITE.author.name] },
+    openGraph: { type: "article", title: post.title, description: post.description, url: `/blog/${post.slug}`, siteName: SITE.name, locale: "en_IN", images: [SITE.ogImage], publishedTime: post.date, authors: [SITE.author.url] },
+    twitter: { card: "summary_large_image", title: post.title, description: post.description, images: [SITE.ogImage] },
   };
 }
 
 export default async function BlogPost({ params }: PageProps<"/blog/[slug]">) {
   const post = getPost((await params).slug);
   if (!post) notFound();
+  const url = `${SITE.url}/blog/${post.slug}`;
+  const others = POSTS.filter((p) => p.slug !== post.slug).slice(0, 3);
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: post.title,
-    description: post.description,
-    datePublished: post.date,
-    author: { "@type": "Person", name: SITE.author.name, url: SITE.author.url },
-    publisher: { "@type": "Organization", name: SITE.name, url: SITE.url },
-    mainEntityOfPage: `${SITE.url}/blog/${post.slug}`,
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        headline: post.title,
+        description: post.description,
+        image: `${SITE.url}${SITE.ogImage.url}`,
+        datePublished: post.date,
+        inLanguage: "en-IN",
+        author: { "@type": "Person", name: SITE.author.name, url: SITE.author.url },
+        publisher: { "@type": "Organization", name: SITE.name, url: SITE.url, logo: `${SITE.url}/icons/icon-512.png` },
+        mainEntityOfPage: url,
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE.url },
+          { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE.url}/blog` },
+          { "@type": "ListItem", position: 3, name: post.title, item: url },
+        ],
+      },
+    ],
   };
   return (
     <div className="min-h-screen bg-khadi">
@@ -43,6 +60,7 @@ export default async function BlogPost({ params }: PageProps<"/blog/[slug]">) {
           All posts
         </Link>
       </header>
+      <main>
       <article className="mx-auto max-w-3xl px-5 pb-20 sm:px-6">
         <p className="eyebrow mt-4">{post.readMinutes} min read</p>
         <h1 className="font-display mt-3 text-[2.1rem] font-semibold leading-tight tracking-tight text-neel sm:text-5xl">
@@ -58,7 +76,7 @@ export default async function BlogPost({ params }: PageProps<"/blog/[slug]">) {
         </p>
         <div className="mt-8 border-t-2 border-b border-ink pt-1" />
         <div className="mt-8">
-          <AnswerMarkdown text={post.body} />
+          <AnswerMarkdown text={post.body} article />
         </div>
         <aside className="ledger-card mt-12 px-5 py-7 sm:px-8">
           <p className="font-display text-2xl font-semibold text-neel">Ask your own sheet.</p>
@@ -69,7 +87,22 @@ export default async function BlogPost({ params }: PageProps<"/blog/[slug]">) {
             Start free
           </Link>
         </aside>
+        <nav aria-labelledby="more-guides" className="mt-12">
+          <h2 id="more-guides" className="font-display text-2xl font-semibold text-neel">
+            More guides
+          </h2>
+          <ul className="mt-4 space-y-3">
+            {others.map((p) => (
+              <li key={p.slug}>
+                <Link href={`/blog/${p.slug}`} className="link-haldi leading-7 text-ink">
+                  {p.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </article>
+      </main>
     </div>
   );
 }

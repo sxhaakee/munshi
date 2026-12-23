@@ -1,5 +1,6 @@
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { SITE } from "@/lib/site";
 
 /**
  * Munshi's answer, rendered from the model's markdown (bold, lists, small tables, headings).
@@ -37,10 +38,25 @@ const components: Components = {
   hr: () => <hr className="my-4 border-dashed border-ink/25" />,
 };
 
-export function AnswerMarkdown({ text }: { text: string }) {
+/** Blog posts: "##" is a real H2 under the page's H1, and links to our own pages stay in this tab. */
+const articleComponents: Components = {
+  ...components,
+  h2: ({ children }) => <h2 className="font-display mt-8 mb-2 text-2xl font-semibold text-neel first:mt-0">{children}</h2>,
+  h3: ({ children }) => <h3 className="font-display mt-5 mb-1.5 text-xl font-semibold text-neel first:mt-0">{children}</h3>,
+  a: ({ children, href }) => {
+    const own = href?.startsWith("/") || href?.startsWith(SITE.url);
+    return (
+      <a href={href} {...(own ? {} : { target: "_blank", rel: "noreferrer noopener" })} className="link-haldi">
+        {children}
+      </a>
+    );
+  },
+};
+
+export function AnswerMarkdown({ text, article = false }: { text: string; article?: boolean }) {
   return (
     <div className="text-[1.02rem] leading-[1.75] text-ink sm:text-[1.06rem]">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={article ? articleComponents : components}>
         {text}
       </ReactMarkdown>
     </div>

@@ -12,6 +12,7 @@ import {
   DynamicStorySection,
   DynamicTrustSection,
 } from "@/components/landing/BelowFoldIslands";
+import { GuidesSection } from "@/components/landing/GuidesSection";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { Masthead } from "@/components/landing/Masthead";
 import { ScrollMotion } from "@/components/landing/ScrollMotion";
@@ -20,6 +21,8 @@ import { SITE } from "@/lib/site";
 const JSON_LD = {
   "@context": "https://schema.org",
   "@graph": [
+    // tells Google which site name to show in results
+    { "@type": "WebSite", name: SITE.name, alternateName: ["Munshi AI", "munshi.shop"], url: `${SITE.url}/`, inLanguage: "en-IN" },
     {
       "@type": "SoftwareApplication",
       name: SITE.name,
@@ -89,6 +92,7 @@ export default function HomePage() {
         <DynamicDemoReplay />
         <KolamDivider bgClass="bg-khadi-deep/25" />
         <DynamicLandingPricing />
+        <GuidesSection />
         <KolamDivider bgClass="bg-khadi-deep/40" strokeColor="#B3261E" dotColor="#E3A018" />
         <DynamicFinalCta />
       </main>

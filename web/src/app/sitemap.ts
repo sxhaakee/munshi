@@ -7,7 +7,7 @@ import { SITE } from "@/lib/site";
  * changes (never `new Date()`), and ignores <priority> and <changefreq>, so those are left out.
  */
 const PAGES = [
-  { path: "", updated: "2026-12-17" },
+  { path: "", updated: "2026-12-23" },
   { path: "/signup", updated: "2026-12-15" },
   { path: "/login", updated: "2026-12-15" },
 ];

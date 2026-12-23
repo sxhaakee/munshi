@@ -2,12 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
 import { POSTS } from "@/content/posts";
+import { SITE } from "@/lib/site";
+
+const title = "Blog: sales analysis for Indian shops";
+const description =
+  "Practical guides for kirana owners, retailers and D2C brands: analyse sales sheets without formulas, protect customer data, and find what really sells.";
 
 export const metadata: Metadata = {
-  title: "Blog: sales analysis for Indian shops",
-  description:
-    "Practical guides for kirana owners, retailers and D2C brands: analyse sales sheets without formulas, protect customer data, and find what really sells.",
+  title,
+  description,
   alternates: { canonical: "/blog" },
+  openGraph: { type: "website", url: "/blog", siteName: SITE.name, locale: "en_IN", title, description, images: [SITE.ogImage] },
+  twitter: { card: "summary_large_image", title, description, images: [SITE.ogImage] },
 };
 
 const fmt = (d: string) =>
